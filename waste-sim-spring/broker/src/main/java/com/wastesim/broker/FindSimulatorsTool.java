@@ -316,6 +316,35 @@ public class FindSimulatorsTool implements McpToolProvider {
                                         .map(a -> a.axis() + "='" + a.current() + "'" + (a.changesPurpose() ? "(목적 바뀜)" : ""))
                                         .toList());
                     }
+                    // 후보를 막는 것이 발화에 없거나 카드 지표와 닿지 않는 결과 지표뿐이면 서버 능력이 아니라 해석의
+                    // 문제일 수 있다. "그 지표는 못 봅니다" 대신 무엇을 보고 싶었는지부터 묻게 한다 — Ollama 30b 가
+                    // "쓰레기 수거" · "민원 창구를 4개로 운영하는 시뮬레이션" 같은 요청 구절을 지표 칸에 넣어 실행할 수
+                    // 있던 요청 12회가 후보 없음으로 끝났다(2026-11-05 행동 표). 카드가 못 한다고 적은 지표(MISMATCH)는 그대로 둔다.
+                    List<String> unsaid = new ArrayList<>();
+                    if (profile.requirements() != null && !utterances.isEmpty())
+                        profile.requirements().path("requiredOutputs").forEach(o -> {
+                            if (!com.wastesim.evidence.EvidenceGuard.found(o.asText(), utterances)) unsaid.add(o.asText());
+                        });
+                    Predicate<RequestAdjustment> doubtfulOutput = a -> a.axis().startsWith("requiredOutputs.")
+                            && (a.classification() == Classification.AMBIGUOUS
+                                || unsaid.contains(a.axis().substring("requiredOutputs.".length())));
+                    List<MatchResult> unblockable = suggestions.stream().filter(m -> !m.requestAdjustments().isEmpty()
+                            && m.requestAdjustments().stream().allMatch(doubtfulOutput)).toList();
+                    if (!unblockable.isEmpty()) {
+                        List<String> doubtful = unblockable.stream().flatMap(m -> m.requestAdjustments().stream())
+                                .map(a -> a.axis().substring("requiredOutputs.".length())).distinct().toList();
+                        List<String> unblocked = unblockable.stream().map(MatchResult::serverId).toList();
+                        var check = root.putObject("interpretationCheck");
+                        check.put("field", "requiredOutputs");
+                        check.set("doubtful", mapper.valueToTree(doubtful));
+                        check.set("unsaid", mapper.valueToTree(unsaid));
+                        check.set("unblocks", mapper.valueToTree(unblocked));
+                        root.put("nextStep", "요구의 결과 지표 " + doubtful + " 는 발화에 없거나 시뮬레이터 지표와 닿지 않습니다. "
+                                + "사용자에게 지원하지 않는다고 전하기 전에 무엇을 보고 싶은지 먼저 물으십시오. 특정 결과를 말하지 "
+                                + "않았다면 requiredOutputs 에서 빼고, 말했다면 그 말로 고쳐 다시 조회하면 " + unblocked
+                                + " 를 쓸 수 있습니다. 그 결과를 원한다고 확인되면: " + root.path("nextStep").asText());
+                        callLog.info("[4 매칭] 의심스러운 결과 지표 {} 만 고치면 {} 사용 가능 → 해석 확인 질문", doubtful, unblocked);
+                    }
                     root.set("suggestions", mapper.valueToTree(suggestions));
                     root.put("note", (matches.isEmpty()
                             ? "도메인 '" + profile.domain() + "' 을 다루는 서버가 등록돼 있지 않습니다. "

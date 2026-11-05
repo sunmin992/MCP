@@ -128,6 +128,28 @@ class BrokerToolsTest {
     }
 
     @Test
+    void 지표가_발화에_없거나_카드와_닿지_않을_뿐이면_거절_전에_무엇을_볼지_묻게_한다() throws Exception {
+        String args = """
+            {"domain":"쓰레기수거","userUtterances":["%s"],
+             "requirements":{"requiredOutputs":["%s"],"evidence":{"requiredOutputs":"%s"}}}""";
+        String unsaid = "쓰레기 수거 시뮬레이션 해줘";
+        JsonNode out = call(find, mapper.readTree(args.formatted(unsaid, "탄소 배출량", unsaid)));
+        assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
+        assertEquals("[\"jangnyang-waste-sim\"]", out.path("interpretationCheck").path("unblocks").toString(), out.toString());
+        assertEquals("[\"탄소 배출량\"]", out.path("interpretationCheck").path("unsaid").toString());
+        assertTrue(out.path("nextStep").asText().startsWith("요구의 결과 지표 [탄소 배출량]"), out.path("nextStep").asText());
+
+        // 30b 가 요청 구절을 지표 칸에 넣은 경우 — 발화에는 있지만 카드 지표와 닿지 않는다
+        JsonNode phrase = call(find, mapper.readTree(args.formatted(unsaid, "쓰레기 수거", unsaid)));
+        assertEquals("[\"쓰레기 수거\"]", phrase.path("interpretationCheck").path("doubtful").toString(), phrase.toString());
+
+        String said = "쓰레기 수거 시뮬레이션으로 수거 예산 보여줘";
+        JsonNode real = call(find, mapper.readTree(args.formatted(said, "수거 예산", said)));
+        assertEquals("ADJUST_REQUEST", real.path("verdict").asText());
+        assertTrue(real.path("interpretationCheck").isMissingNode(), "카드가 못 한다고 적은 지표면 그대로 전한다: " + real);
+    }
+
+    @Test
     void 결과와_조건을_사용자_말로_받아_카드의_이름으로_대응시킨다() throws Exception {
         JsonNode r = call(find, mapper.readTree("""
             {"domain":"쓰레기수거","requirements":{"requiredOutputs":["평균 민원 수","차량 가동률"],
