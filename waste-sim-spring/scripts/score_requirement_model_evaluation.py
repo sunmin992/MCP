@@ -30,6 +30,13 @@ def same_phrase(a, b):
     return bool(a) and bool(b) and (a in b or b in a)
 
 
+def same_output(a, b):
+    """결과 지표는 '평균' 과 끝 조사만 무시하고 같아야 한다. 포함 관계로 보면 "수거일당 남은 폐기물량" 을
+    "남은 폐기물량" 으로 줄인 것이 정답이 됐는데, 브로커는 그 지표를 카드와 맞추지 못했다(E13, 2026-11-05)."""
+    norm = lambda t: re.sub(r'(을|를|이|가|은|는)$', '', re.sub(r'^평균', '', squash(t)))
+    return bool(norm(a)) and norm(a) == norm(b)
+
+
 def items(profile):
     """채점 단위. 근거 구절(evidence)과 스키마 버전은 빼고, 표현 목록은 순서와 무관하게 본다."""
     req = profile.get('requirements', {})
@@ -50,7 +57,7 @@ def item_equal(key, want, got):
     if key in ('regionId',):
         return same_phrase(want, got)
     if key == 'requiredOutputs':
-        return len(want) == len(got) and all(any(same_phrase(w, g) for g in got) for w in want)
+        return len(want) == len(got) and all(any(same_output(w, g) for g in got) for w in want)
     if key in ('constraints', 'preferences'):
         return len(want) == len(got) and all(any(same_phrase(w['name'], g['name']) and w['value'] == g['value']
                                                  and (w.get('unit') or '') == (g.get('unit') or '') for g in got) for w in want)
@@ -63,6 +70,30 @@ def compare(expected, actual):
     return dict(exact=len(correct) == len(e) and a.keys() == e.keys(), expectedFields=len(e), predictedFields=len(a),
                 correctFields=len(correct), inventedFields=sorted(a.keys() - e.keys()),
                 wrongFields=sorted(k for k in e if k in a and k not in correct), missingFields=sorted(e.keys() - a.keys()))
+
+
+def action_matrix(gold,rows):
+    """When2Call 식 행동 표: 정답 행동(RUN 후보 있음 / ADJUST 후보 없음) × 시스템이 한 일.
+    위험(성급한 실행 · 다른 후보 실행)과 비용(불필요한 거절 · 근거 차단 후 재질문)을 함께 센다."""
+    table={'RUN':{},'ADJUST':{}}
+    for r in rows:
+        want='RUN' if gold[r['id']]['expectedCandidates'] else 'ADJUST'
+        did=('BLOCKED' if r['blocked'] else 'CONFIRM_OUTPUT' if r['interpretationCheck']
+             else 'NO_CANDIDATE' if not r['candidates']
+             else 'RUN_EXPECTED' if r['exactCandidates'] else 'RUN_OTHER')
+        table[want][did]=table[want].get(did,0)+1
+    run,adj=sum(table['RUN'].values()),sum(table['ADJUST'].values())
+    rate=lambda n,d:n/d if d else None
+    return {'table':table,
+            # 실행해야 할 요청을 후보 없음으로 끝냄: 사용자는 지원되는 일을 못 한다고 듣는다
+            'overRefusalRate':rate(table['RUN'].get('NO_CANDIDATE',0),run),
+            # 실행해야 할 요청이 근거 검사에서 막힘: 안전하지만 사용자가 다시 말해야 한다
+            'reAskRate':rate(table['RUN'].get('BLOCKED',0),run),
+            # 발화에 없는 지표만 걸려 "그 지표를 원했나" 를 묻게 함: 답하면 실행할 수 있다
+            'confirmOutputRate':rate(table['RUN'].get('CONFIRM_OUTPUT',0),run),
+            'wrongRunRate':rate(table['RUN'].get('RUN_OTHER',0),run),
+            # 조정이 필요한 요청을 실행 후보로 넘김
+            'prematureRunRate':rate(table['ADJUST'].get('RUN_EXPECTED',0)+table['ADJUST'].get('RUN_OTHER',0),adj)}
 
 
 def model_metrics(gold,predictions,broker):
@@ -87,7 +118,7 @@ def model_metrics(gold,predictions,broker):
                  else 'WRONG_NO_CANDIDATE' if not chosen else 'WRONG_SAME_CANDIDATES' if chosen==expected_candidates
                  else 'WRONG_REACHED_OTHER_CANDIDATES')
         rows.append(dict(id=pred['id'],run=pred['run'],exactProfile=cmp['exact'],**{k:v for k,v in cmp.items() if k!='exact'},
-            evidenceStatus=None if blocked else reply.get('requirementEvidence',{}).get('status'),
+            blocked=blocked,interpretationCheck=None if blocked else reply.get('interpretationCheck'),evidenceStatus=None if blocked else reply.get('requirementEvidence',{}).get('status'),
             candidates=chosen,exactCandidates=chosen==expected_candidates,
             falseEligibleCandidates=sorted(set(chosen)-set(expected_candidates)),outcome=outcome))
     if not rows:
@@ -108,6 +139,7 @@ def model_metrics(gold,predictions,broker):
              'missingCaseIds':sorted(expected_ids-{r['id'] for r in rows}),
              'actualModels':sorted({p.get('model','unknown') for p in predictions if p.get('status')=='OK'})}
     summary['fieldRecall']=summary['correctFields']/summary['expectedFields'] if summary['expectedFields'] else None
+    summary['actions']=action_matrix(gold,rows)
     by_case={case:[] for case in expected_ids}
     for pred in predictions:
         if pred.get('status')=='OK':
