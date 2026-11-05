@@ -26,9 +26,21 @@ class NeighborhoodScenarioTest {
         a.putObject("values").put("days",2).put("seeds",1);
         return a;
     }
-    private JsonNode create(ObjectNode args) throws Exception {
+    private JsonNode call(ObjectNode args) throws Exception {
         var result = tool.call(args); assertTrue(result.ready(),result.toString());
         return json.readTree(result.result().toString());
+    }
+    /** 사용자가 정할 결정의 기본값 목록을 받으면, 사용자가 "그대로 해줘" 라고 답한 것으로 두고 다시 부른다. */
+    static JsonNode consentingToDefaults(ObjectNode args, java.util.function.Function<ObjectNode, JsonNode> call) {
+        var out = call.apply(args);
+        if (!out.path("state").asText().equals("NEEDS_CHOICE")) return out;
+        if (args.has("userUtterances")) ((com.fasterxml.jackson.databind.node.ArrayNode) args.get("userUtterances")).add("그대로 해줘");
+        var evidence = args.has("evidence") ? (ObjectNode) args.get("evidence") : args.putObject("evidence");
+        out.path("choices").forEach(c -> evidence.put(c.path("answerKey").asText(), "그대로 해줘"));
+        return call.apply(args);
+    }
+    private JsonNode create(ObjectNode args) {
+        return consentingToDefaults(args, a -> { try { return call(a); } catch (Exception e) { throw new RuntimeException(e); } });
     }
     @Test void arbitraryNamesProduceExplicitAssumedBlocksWithoutCodeOrCatalogChanges() throws Exception {
         for (String name : List.of("덕명동","사용자가 지정한 처음 보는 동네","Somewhere-123")) {
@@ -140,6 +152,28 @@ class NeighborhoodScenarioTest {
         assertTrue(roles.path("assumptions").has("travelTimeMode"));
         for (String g : List.of("intentGiven","intentDefaults","dataFromRegion","dataGaps","assumptions"))
             roles.path(g).fieldNames().forEachRemaining(k -> assertFalse(k.isBlank()));
+    }
+
+    @Test void userDecisionsAreAskedWithTheirDefaultsInsteadOfFilledSilently() throws Exception {
+        var a=args("덕명동"); ((ObjectNode)a.get("values")).put("truckCount",2);
+        a.putArray("userUtterances").add("덕명동에서 차량 2대로 이틀 동안 1회만 돌려줘");
+        a.putObject("evidence").put("days","이틀 동안").put("seeds","1회만").put("truckCount","차량 2대");
+        var asked=call(a);
+        assertEquals("NEEDS_CHOICE",asked.path("state").asText(),asked.toPrettyString());
+        assertFalse(asked.has("scenarioId"),"묻기 전에는 시나리오를 만들지 않는다");
+        var keys=new java.util.HashSet<String>();
+        asked.path("choices").forEach(c -> { keys.add(c.path("answerKey").asText()); assertTrue(c.has("defaultValue"),c.toString()); });
+        // 사용자가 정할 결정(INTENT)만 묻는다. 말한 값 · 지역 자료 · 모델 가정은 묻지 않는다.
+        assertTrue(keys.containsAll(List.of("truckType","collectionTimeMinutes","trafficMode","complaintThreshold")),keys.toString());
+        assertFalse(keys.contains("truckCount")); assertFalse(keys.contains("days"));
+        assertFalse(keys.contains("numBuildings")); assertFalse(keys.contains("travelTimeMode"));
+
+        // 사용자가 하지 않은 말로 동의를 대면 다시 묻는다
+        keys.forEach(k -> ((ObjectNode)a.get("evidence")).put(k,"그대로 해줘"));
+        assertEquals("NEEDS_CHOICE",call(a).path("state").asText());
+        ((com.fasterxml.jackson.databind.node.ArrayNode)a.get("userUtterances")).add("기본값 그대로 해줘");
+        var out=call(a); assertTrue(out.path("valid").asBoolean(),out.toPrettyString());
+        assertTrue(out.path("decisionRoles").path("intentDefaults").has("collectionTimeMinutes"),"동의한 기본값은 확인 화면에 기본값으로 남는다");
     }
 
     @Test void confirmScreenShowsSpokenInterpretationAndRequiresAcknowledgement() throws Exception {

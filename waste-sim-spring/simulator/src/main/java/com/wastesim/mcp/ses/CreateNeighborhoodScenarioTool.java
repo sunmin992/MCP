@@ -36,7 +36,8 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                 + "공개 지도(OpenStreetMap)에서 그 지역을 찾아 실제 주거 블록(최대 26개 건물)의 건물 수·추정 세대 수·도로 이동시간으로 구성하고, "
                 + "지도 자료를 못 구하면 공통 기본값의 가상 블록으로 구성한다. 같은 이름의 지역이 여러 곳이면 state=NEEDS_REGION과 "
                 + "regionCandidates를 돌려주니 사용자에게 어느 곳인지 묻고 고른 regionName으로 다시 호출한다. 동 전체나 실측 민원을 예측하지 않는다. "
-                + "요청한 값만 values 또는 requirements로 넘기고 나머지는 서버 템플릿 기본값으로 채운다. "
+                + "요청한 값만 values 또는 requirements로 넘긴다. 사용자가 정할 결정을 말하지 않았으면 state=NEEDS_CHOICE와 "
+                + "choices(기본값 목록)를 돌려주니 사용자에게 보이고 답을 받아 다시 호출한다. 지역 자료 · 모델 가정은 서버가 채운다. "
                 + "브로커 selection을 그대로 전달한다. UNCONFIRMED 상태로 만들며 confirmUrl을 사용자에게 보여 주고 "
                 + "확인 후 get_scenario_status → run_scenario_by_token으로 실행한다. 이 도구는 승인하거나 실행하지 않는다. "
                 + "추가 구성 정보가 필요하면 missingInputs의 질문을 전달한다. 비교 실험은 기존 plan_subtasks/build_scenario를 사용한다.";
@@ -124,6 +125,28 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                 var out = json.createObjectNode().put("valid", false).put("state", "NEEDS_INPUT");
                 out.set("missingInputs", json.valueToTree(plan.instances().stream().filter(i ->
                         i.status() == SubtaskStatus.UNFILLED || i.status() == SubtaskStatus.DEFERRED).toList()));
+                out.set("region", region);
+                return ToolResult.ok(json.writeValueAsString(out));
+            }
+            // 사용자가 정할 결정(INTENT)을 기본값으로 채운 것은 사용자가 그 목록을 보고 "그대로 해줘" 처럼 동의해야 쓴다.
+            // 시스템이 처리하는 결정(DATA · ASSUMPTION)과 달리 조용히 채우지 않는다 — 마지막 승인 화면만으로는 사용자가
+            // 자기가 정해야 했던 값인지 알기 어렵다.
+            List<String> said = new ArrayList<>();
+            args.path("userUtterances").forEach(u -> said.add(u.asText()));
+            var choices = json.createArrayNode();
+            for (var e : values.entrySet()) {
+                var t = catalog.byAnswerKey(e.getKey()).orElseThrow();
+                if (!"MODEL_DEFAULT".equals(origins.get(e.getKey())) || !"INTENT".equals(t.decisionRole())) continue;
+                String quote = args.path("evidence").path(e.getKey()).asText("").trim();
+                if (!quote.isEmpty() && (said.isEmpty() || com.wastesim.evidence.EvidenceGuard.found(quote, said))) continue;
+                choices.addObject().put("answerKey", t.answerKey()).put("label", t.label()).put("question", t.question())
+                        .set("defaultValue", json.valueToTree(e.getValue()));
+            }
+            if (!choices.isEmpty()) {
+                var out = json.createObjectNode().put("valid", false).put("state", "NEEDS_CHOICE")
+                        .put("message", "사용자가 정해야 하는 결정입니다. choices 의 기본값 목록을 사용자에게 보이고 그대로 쓸지 물으십시오. "
+                                + "그대로 쓰라고 하면 그 답 구절을 evidence[answerKey] 에, 다른 값을 말하면 그 값을 values 에 넣어 다시 호출하십시오.");
+                out.set("choices", choices);
                 out.set("region", region);
                 return ToolResult.ok(json.writeValueAsString(out));
             }

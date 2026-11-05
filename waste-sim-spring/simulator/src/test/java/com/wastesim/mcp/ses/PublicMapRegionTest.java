@@ -58,8 +58,10 @@ class PublicMapRegionTest {
     private JsonNode create(CreateNeighborhoodScenarioTool tool, String region) throws Exception {
         var a = json.createObjectNode().put("request", region + " 시뮬레이터 실행해줘").put("regionName", region);
         a.putObject("values").put("days", 2).put("seeds", 1);
-        var result = tool.call(a); assertTrue(result.ready(), result.toString());
-        return json.readTree(result.result().toString());
+        return NeighborhoodScenarioTest.consentingToDefaults(a, args -> {
+            var result = tool.call(args); assertTrue(result.ready(), result.toString());
+            try { return json.readTree(result.result().toString()); } catch (Exception e) { throw new RuntimeException(e); }
+        });
     }
 
     @Test void unregisteredNameBecomesRealBlockWithGradedProvenance() throws Exception {

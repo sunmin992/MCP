@@ -89,6 +89,11 @@
 - **`label`:** 엔티티의 `label` 은 digest `entities` 에 나갈 이름이다. label 이 있는 엔티티만 나가고, 순서는 `entities` 순서다. 지금 카드의 7개와 같게 맞춘다.
 - **sesVersion:** 형식이 바뀌므로 1.1.0 으로 올린다.
 - **엔티티 이름:** 지금 sesPath 의 앞부분과 같게 고른다(`수거차량집합`, `경로교통/교통구역집합` 등).
+- **실험틀(`experimentalFrame`, 2026-11-05 추가):** 무엇을 볼 수 있고 무엇을 바꿔 볼 수 있는가를 선언한다. 요청의 목적은 이 틀로 분류한다 — 관측(무엇을 볼지), 실험 요인(어느 결정을 어떤 값들로 바꿀지), 고정 조건(나머지 사용자 결정).
+  - `observations`: `[{key, terms}]`. key 는 실행이 내는 관측 이름이고 `task-manifest.json` 의 `observations` 와 같아야 한다(SesDerivationTest). terms 는 사용자가 그 관측을 부르는 말이다.
+  - `questions`: `[{key, label, varies | observes | via, matchKeys}]`. 답할 수 있는 질문 하나다. `varies` 는 바꿔 보는 결정의 답변키, `observes` 는 보는 관측 키 목록이다. SES 결정으로 아직 표현하지 못한 것은 `via` 에 어디서 다루는지 적는다. 셋 다 없거나 없는 결정 · 관측을 가리키면 파생이 실패한다. `matchKeys` 가 있는 질문만 카드 `objectiveMatchKeys` 로 나간다.
+  - 카드의 `capabilities.outputs` · `capabilities.terms.outputs` · `applicability.answerableQuestions` · `applicability.objectiveMatchKeys` 는 여기서 만든다(6-2).
+  - 사용자가 정할 결정(`decisionRole: INTENT`)은 실험 요인이든 고정 조건이든 사용자에게 받는다. 말하지 않은 것은 기본값 목록으로 묻고(`create_neighborhood_scenario` 의 `state=NEEDS_CHOICE`), "그대로 해줘" 같은 답 구절이 근거로 들어오면 그 기본값을 쓴다. 지역 자료(DATA) · 모델 가정(ASSUMPTION)은 서버가 채우고 출처를 밝힌다.
 
 ### 6-2. 파생 (`SesDerivation`, simulator 모듈)
 
@@ -97,6 +102,7 @@
 - `digest(ses)`: 카드의 `sesDigest` 를 만든다. `entities` 는 트리의 엔티티이고, `decisionPoints` 는 `matchKeys` 가 있는 결정만 담는다. 지금 카드에 없는 5개는 `matchKeys` 를 두지 않으므로 계속 빠진다. 그래서 14개가 그대로 나오고, 브로커 판정(`matchKeys` 로 함)은 바뀌지 않는다.
   - **경로 2개는 템플릿 쪽으로 맞춘다.** `occupationMix` · `dischargeTimeMode` 의 카드 `path` 가 템플릿 sesPath 로 바뀐다. 이것은 내 판단이다. 결정이 놓인 자리는 거주민 한 명이 아니라 거주민 집합의 구성이다.
   - 브로커는 이 `path` 를 매칭 근거 문자열로만 싣는다. 이 두 문자열을 단언하는 테스트는 없다. `broker/data/registry.json` 은 서버가 다시 등록할 때 새로 쓰인다.
+- `derivedCard(card, ses)`: 위 digest 와 조건 범위 · 표현에 더해, 실험틀이 있으면 카드의 지표 · 목적 어휘(6-1 실험틀)를 바꾼다. 처음 옮길 때는 카드의 값을 그대로 옮겨 파생 결과가 예전 카드와 같다.
 - **생성 명령:** 어긋남 테스트가 `-Dses.regenerate=true` 로 돌면 두 파일을 다시 쓴다. Maven 플러그인을 늘리지 않는다. 카드는 `sesDigest` 칸만 바꾼다.
 - **어긋남 테스트:** 원본에서 만든 결과와 커밋된 파일이 다르면 실패하고, 실패 메시지에 생성 명령을 적는다. 비교는 바이트가 아니라 JSON 트리 동등성이다.
 - **쓰기 형식:** Jackson pretty-print(들여쓰기 2, UTF-8)로 쓴다. 카드는 파일 전체를 읽어 `sesDigest` 칸만 바꾼 뒤 키 순서를 유지해 다시 쓴다. 첫 생성 때 서식 diff 가 한 번 생기는 것은 받아들인다(내 판단).

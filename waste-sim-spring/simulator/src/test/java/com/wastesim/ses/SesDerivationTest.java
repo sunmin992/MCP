@@ -86,6 +86,46 @@ class SesDerivationTest {
         assertEquals("UNSATISFIED", status.apply(changed), "180분은 새 최대 120분을 넘는다");
     }
 
+    /** 브로커가 목적 · 관측을 분류하는 어휘도 SES 실험틀에서 온다. */
+    @Test
+    void 실험틀을_고치면_카드의_목적과_지표_어휘가_따라_바뀐다() throws Exception {
+        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
+        ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+        ObjectNode frame = (ObjectNode) ses.get("experimentalFrame");
+        ((com.fasterxml.jackson.databind.node.ArrayNode) frame.get("observations").get(0).get("terms")).add("민원 발생 수");
+        ((com.fasterxml.jackson.databind.node.ArrayNode) frame.get("questions")).addObject()
+                .put("key", "seed-count").put("label", "반복 횟수").put("varies", "seeds")
+                .putArray("matchKeys").add("반복 횟수");
+        ObjectNode changed = SesDerivation.derivedCard(card, SesTree.parse(ses));
+        assertEquals("민원 발생 수", changed.at("/capabilities/terms/outputs/meanComplaints").get(5).asText());
+        assertEquals("seed-count", changed.at("/applicability/answerableQuestions").get(16).asText());
+        assertEquals("반복 횟수", changed.at("/applicability/objectiveMatchKeys").get(15).path("label").asText());
+    }
+
+    @Test
+    void 실험틀이_없는_결정이나_관측을_가리키면_거절한다() throws Exception {
+        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
+        for (String bad : new String[]{"""
+                {"key":"x","varies":"noSuchDecision"}""", """
+                {"key":"x","observes":["noSuchMetric"]}""", """
+                {"key":"x","label":"아무것도 가리키지 않음"}"""}) {
+            ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+            ((com.fasterxml.jackson.databind.node.ArrayNode) ses.at("/experimentalFrame/questions")).add(M.readTree(bad));
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> SesDerivation.derivedCard(card, SesTree.parse(ses)), bad);
+        }
+    }
+
+    /** 실행 결과로 내는 관측(task-manifest)과 브로커에 공개하는 관측(실험틀)이 같아야 요청한 지표를 실제로 낸다. */
+    @Test
+    void 실험틀의_관측은_실행이_내는_관측과_같다() throws Exception {
+        java.util.List<String> frame = new java.util.ArrayList<>();
+        read("/ses/jangnyang-ses.json").at("/experimentalFrame/observations").forEach(o -> frame.add(o.path("key").asText()));
+        java.util.List<String> manifest = new java.util.ArrayList<>();
+        read("/ses/task-manifest.json").path("observations").forEach(o -> manifest.add(o.asText()));
+        assertEquals(manifest, frame);
+    }
+
     @Test
     void 조건_표현이_비면_거절한다() throws Exception {
         ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");

@@ -130,9 +130,12 @@ def build(profile, utterance):
         reply = tool(8090, 'create_neighborhood_scenario', {
             'request': utterance, 'requirements': profile.get('requirements', {}),
             'userUtterances': [utterance, DEFAULTS], 'evidence': consent})
-        if not reply.get('toolError'):
+        if reply.get('toolError'):
+            asked = re.findall(r'(\w+): 사용자에게 묻거나', reply['response']['result']['content'][0]['text'])
+        elif reply.get('state') == 'NEEDS_CHOICE':  # 사용자가 정할 결정의 기본값 목록 — "기본값으로" 로 답한다
+            asked = [c['answerKey'] for c in reply['choices']]
+        else:
             break
-        asked = re.findall(r'(\w+): 사용자에게 묻거나', reply['response']['result']['content'][0]['text'])
         if not asked or all(k in consent for k in asked):
             return None
         consent.update({k: DEFAULTS for k in asked})

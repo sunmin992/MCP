@@ -22,8 +22,10 @@ public final class EvidenceGuard {
         return com.wastesim.evidence.EvidenceGuard.examined(origin, field(t));
     }
 
+    /** 기본값에 사용자 동의가 필요한 결정: 조건부 결정, 그리고 사용자가 정할 결정(INTENT) 전부. */
     static EvidenceField field(SubtaskTemplate t) {
-        return new EvidenceField(t.answerKey(), t.valueType(), t.unit(), t.defaultValue() != null && !t.generateWhen().always(),
+        boolean needsConsent = !t.generateWhen().always() || "INTENT".equals(t.decisionRole());
+        return new EvidenceField(t.answerKey(), t.valueType(), t.unit(), t.defaultValue() != null && needsConsent,
                 t.valueTerms(), t.unitWords());
     }
 }

@@ -109,7 +109,60 @@ public final class SesDerivation {
         ObjectNode caps = (ObjectNode) copy.path("capabilities");
         caps.set("constraints", ranges);
         ((ObjectNode) caps.path("terms")).set("constraints", terms);
+        frame(copy, ses);
         return copy;
+    }
+
+    /**
+     * 실험틀에서 카드의 지표 · 목적 어휘를 만든다 — {@code capabilities.outputs} · {@code terms.outputs} 와
+     * {@code applicability.answerableQuestions} · {@code objectiveMatchKeys}. 브로커는 이 어휘로 요청의 관측 · 목적을
+     * 분류하므로, 손으로 적으면 SES 의 결정을 바꿔도 브로커는 예전 질문에 "답할 수 있다" 고 한다.
+     *
+     * <p>질문마다 무엇을 바꿔 보는지(varies: 결정 답변키) 또는 무엇을 보는지(observes: 관측 키)를 적고, 둘 다 SES 로
+     * 표현하지 못하면 어디서 다루는지(via)를 적는다. 없는 결정 · 관측을 가리키면 거절한다.
+     */
+    static void frame(ObjectNode card, SesTree ses) {
+        JsonNode frame = ses.raw().path("experimentalFrame");
+        if (!frame.isObject()) return;
+        java.util.Set<String> decisions = new java.util.HashSet<>();
+        ses.decisions().forEach(d -> decisions.add(d.fields().path("answerKey").asText()));
+        ArrayNode outputs = JsonNodeFactory.instance.arrayNode();
+        ObjectNode outputTerms = JsonNodeFactory.instance.objectNode();
+        for (JsonNode o : frame.path("observations")) {
+            outputs.add(o.path("key").asText());
+            outputTerms.set(o.path("key").asText(), o.path("terms"));
+        }
+        ArrayNode answerable = JsonNodeFactory.instance.arrayNode();
+        ArrayNode objectives = JsonNodeFactory.instance.arrayNode();
+        for (JsonNode q : frame.path("questions")) {
+            String key = q.path("key").asText();
+            boolean linked = false;
+            if (q.has("varies")) {
+                if (!decisions.contains(q.path("varies").asText()))
+                    throw new IllegalArgumentException("실험틀 질문 " + key + " 의 varies 가 SES 결정이 아닙니다: " + q.path("varies").asText());
+                linked = true;
+            }
+            for (JsonNode o : q.path("observes")) {
+                if (!outputTerms.has(o.asText()))
+                    throw new IllegalArgumentException("실험틀 질문 " + key + " 의 observes 가 관측이 아닙니다: " + o.asText());
+                linked = true;
+            }
+            if (!linked && q.path("via").asText().isBlank())
+                throw new IllegalArgumentException("실험틀 질문 " + key + " 은 varies · observes · via 가운데 하나가 필요합니다");
+            answerable.add(key);
+            if (q.has("matchKeys")) {
+                ObjectNode m = objectives.addObject();
+                m.put("key", key);
+                m.set("label", q.path("label"));
+                m.set("matchKeys", q.get("matchKeys"));
+            }
+        }
+        ObjectNode caps = (ObjectNode) card.path("capabilities");
+        caps.set("outputs", outputs);
+        ((ObjectNode) caps.path("terms")).set("outputs", outputTerms);
+        ObjectNode applicability = (ObjectNode) card.path("applicability");
+        applicability.set("answerableQuestions", answerable);
+        applicability.set("objectiveMatchKeys", objectives);
     }
 
     /** 답변키 → {@code active} 를 펼친 조건. 없는 결정 · ALWAYS 결정 참조와 순환은 막는다. */

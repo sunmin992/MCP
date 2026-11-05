@@ -201,6 +201,259 @@
       "note": "ZONE_PROXY_HYBRID 이고 건물이 4동을 넘으면 구역배정 · 구역내이동 결정이 이동시간 계산에 들어간다"
     }
   ],
+  "experimentalFrame": {
+    "_comment": "실험틀: 무엇을 볼 수 있고(observations) 무엇을 바꿔 볼 수 있는가(questions.varies). 카드의 지표 · 목적 어휘는 여기서 만든다(SesDerivation.derivedCard). 결정을 바꿔 보는 질문(varies)은 그 결정의 답을 사용자에게 받아야 한다.",
+    "observations": [
+      {
+        "key": "meanComplaints",
+        "terms": [
+          "평균 민원 수",
+          "평균 민원",
+          "민원 수",
+          "민원 건수",
+          "민원"
+        ]
+      },
+      {
+        "key": "stdComplaints",
+        "terms": [
+          "민원 표준편차",
+          "민원 편차",
+          "민원 변동"
+        ]
+      },
+      {
+        "key": "complaintsByOccupation",
+        "terms": [
+          "직업별 민원",
+          "직업별"
+        ]
+      },
+      {
+        "key": "truckUtilizationPercent",
+        "terms": [
+          "차량 가동률",
+          "가동률",
+          "차량 이용률"
+        ]
+      },
+      {
+        "key": "uncollectedDemandKg",
+        "terms": [
+          "미수거량",
+          "미수거",
+          "수거 못 한 양",
+          "못 거둔 양"
+        ]
+      },
+      {
+        "key": "peakFillKg",
+        "terms": [
+          "최대 적재량",
+          "최대 적재"
+        ]
+      },
+      {
+        "key": "peakFillRatio",
+        "terms": [
+          "최대 적재율",
+          "적재율"
+        ]
+      },
+      {
+        "key": "siteCapacityKg",
+        "terms": [
+          "수거장 용량"
+        ]
+      },
+      {
+        "key": "complaintThresholdRatio",
+        "terms": [
+          "민원 기준",
+          "민원 임계"
+        ]
+      },
+      {
+        "key": "residualWasteKg",
+        "terms": [
+          "잔여 폐기물",
+          "남은 쓰레기",
+          "잔여량"
+        ]
+      },
+      {
+        "key": "avgRouteDurationMinutes",
+        "terms": [
+          "평균 운행 시간",
+          "운행 소요 시간",
+          "운행 시간",
+          "수거 소요 시간"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "key": "collection-time",
+        "label": "수거 시각",
+        "varies": "collectionTimeMinutes",
+        "matchKeys": [
+          "수거 시각",
+          "수거시각",
+          "몇 시",
+          "시각",
+          "시에 하는",
+          "시에 수거",
+          "시에 걷"
+        ]
+      },
+      {
+        "key": "collection-count",
+        "label": "하루 수거 횟수",
+        "varies": "collectionTimesMinutes",
+        "matchKeys": [
+          "하루에 몇 번",
+          "하루 몇 번",
+          "수거 횟수",
+          "몇 번 수거"
+        ]
+      },
+      {
+        "key": "collection-interval",
+        "label": "수거 주기",
+        "via": "build_scenario 설정 — SES 결정이 아직 없다",
+        "matchKeys": [
+          "수거 주기",
+          "격일",
+          "며칠마다",
+          "며칠에 한 번"
+        ]
+      },
+      {
+        "key": "collection-days",
+        "label": "수거 요일",
+        "via": "build_scenario 설정 — SES 결정이 아직 없다",
+        "matchKeys": [
+          "수거 요일",
+          "요일",
+          "주말 수거"
+        ]
+      },
+      {
+        "key": "truck-count",
+        "label": "차량 수",
+        "varies": "truckCount",
+        "matchKeys": [
+          "차량 수",
+          "몇 대",
+          "대수"
+        ]
+      },
+      {
+        "key": "truck-type",
+        "label": "차종",
+        "varies": "truckType",
+        "matchKeys": [
+          "차종",
+          "차량 크기",
+          "톤 차"
+        ]
+      },
+      {
+        "key": "dispatch-interval",
+        "label": "배차 간격",
+        "varies": "dispatchIntervalMinutes",
+        "matchKeys": [
+          "배차 간격",
+          "배차"
+        ]
+      },
+      {
+        "key": "traffic-effect",
+        "label": "교통 영향",
+        "varies": "trafficMode",
+        "matchKeys": [
+          "교통 영향",
+          "교통량 영향",
+          "정체"
+        ]
+      },
+      {
+        "key": "occupation-mix",
+        "label": "거주민 구성",
+        "varies": "occupationMix",
+        "matchKeys": [
+          "거주민 구성",
+          "직업"
+        ]
+      },
+      {
+        "key": "discharge-time-model",
+        "varies": "dischargeTimeMode"
+      },
+      {
+        "key": "waste-separation",
+        "label": "분리배출",
+        "via": "build_scenario 설정 — SES 결정이 아직 없다",
+        "matchKeys": [
+          "분리배출",
+          "재활용"
+        ]
+      },
+      {
+        "key": "landlord-inspection",
+        "label": "임대인 점검",
+        "via": "build_scenario 설정 — SES 결정이 아직 없다",
+        "matchKeys": [
+          "임대인",
+          "점검"
+        ]
+      },
+      {
+        "key": "complaint-rate",
+        "label": "민원 수",
+        "observes": [
+          "meanComplaints"
+        ],
+        "matchKeys": [
+          "민원"
+        ]
+      },
+      {
+        "key": "peak-fill",
+        "label": "최대 적재량",
+        "observes": [
+          "peakFillKg",
+          "peakFillRatio"
+        ],
+        "matchKeys": [
+          "적재",
+          "넘침",
+          "넘치",
+          "가득"
+        ]
+      },
+      {
+        "key": "truck-utilization",
+        "label": "차량 가동률",
+        "observes": [
+          "truckUtilizationPercent"
+        ],
+        "matchKeys": [
+          "가동률"
+        ]
+      },
+      {
+        "key": "completion-time",
+        "label": "수거 완료 시각",
+        "via": "build_scenario 설정 — SES 결정이 아직 없다",
+        "matchKeys": [
+          "완료 시각",
+          "수거 완료",
+          "끝나는 시각"
+        ]
+      }
+    ]
+  },
   "decisions": [
     {
       "at": "수거차량집합/차량유형",
