@@ -65,6 +65,11 @@ def _check(c: dict, allow_draft: bool, tpls: dict):
     for s in c["expectedCandidates"]:
         if s not in tpls:
             raise ValueError(f"{cid}: 알 수 없는 시뮬레이터 {s}")
+    server = c.get("expectedServer")
+    if c["endState"] == "READY" and server not in c["expectedCandidates"]:
+        raise ValueError(f"{cid}: READY 사례의 expectedServer 가 없거나 후보 밖 {server!r}")
+    if c["endState"] != "READY" and "expectedServer" in c:
+        raise ValueError(f"{cid}: expectedServer 는 READY 사례에만 둠")
     vocab = aspect_vocabulary(c)
     for a in c["neededAspects"]:
         if a == "none":

@@ -15,13 +15,14 @@ BASE = {
     "expectedDecisions": {"collectionTimeMinutes": 14},
     "neededAspects": ["decision:collectionTimeMinutes"],
     "expectedQuestions": {"decision:collectionTimeMinutes": "수거 시각을 몇 시로 할까요?"},
-    "endState": "READY", "reviewed": True,
+    "endState": "READY", "expectedServer": "jangnyang-waste-sim", "reviewed": True,
 }
 
 
 def load(**over):
     c = copy.deepcopy(BASE)
     c.update(over)
+    c = {k: v for k, v in c.items() if not (k == "expectedServer" and v is None)}
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "c.jsonl"
         p.write_text(json.dumps(c, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -55,10 +56,23 @@ class MtCasesTest(unittest.TestCase):
             load(expectedQuestions={})
 
     def test_end_state_values(self):
-        for s in ("READY", "ADJUST", "REFUSE"):
-            load(endState=s)
+        load(endState="READY")
+        for s in ("ADJUST", "REFUSE"):
+            load(endState=s, expectedServer=None)
         with self.assertRaises(ValueError):
             load(endState="DONE")
+
+    def test_ready_needs_expected_server(self):
+        with self.assertRaisesRegex(ValueError, "t1: .*expectedServer"):
+            load(expectedServer=None)
+
+    def test_expected_server_must_be_candidate(self):
+        with self.assertRaisesRegex(ValueError, "t1: .*expectedServer"):
+            load(expectedServer="pohang-parking-sim")
+
+    def test_expected_server_only_on_ready(self):
+        with self.assertRaisesRegex(ValueError, "t1: .*expectedServer"):
+            load(endState="ADJUST")
 
     def test_vocabulary(self):
         v = aspect_vocabulary(BASE)
