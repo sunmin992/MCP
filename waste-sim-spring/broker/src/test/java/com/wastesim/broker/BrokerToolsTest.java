@@ -139,14 +139,31 @@ class BrokerToolsTest {
         assertEquals("[\"탄소 배출량\"]", out.path("interpretationCheck").path("unsaid").toString());
         assertTrue(out.path("nextStep").asText().startsWith("요구의 결과 지표 [탄소 배출량]"), out.path("nextStep").asText());
 
-        // 30b 가 요청 구절을 지표 칸에 넣은 경우 — 발화에는 있지만 카드 지표와 닿지 않는다
-        JsonNode phrase = call(find, mapper.readTree(args.formatted(unsaid, "쓰레기 수거", unsaid)));
-        assertEquals("[\"쓰레기 수거\"]", phrase.path("interpretationCheck").path("doubtful").toString(), phrase.toString());
+        // 측정값이지만 카드 지표와 닿지 않는 말 — 발화에 있어도 무엇을 볼지 묻는다
+        String output = "쓰레기 수거 시뮬레이션으로 남은 폐기물량 보여줘";
+        JsonNode unmatched = call(find, mapper.readTree(args.formatted(output, "남은 폐기물량", output)));
+        assertEquals("[\"남은 폐기물량\"]", unmatched.path("interpretationCheck").path("doubtful").toString(), unmatched.toString());
 
         String said = "쓰레기 수거 시뮬레이션으로 수거 예산 보여줘";
         JsonNode real = call(find, mapper.readTree(args.formatted(said, "수거 예산", said)));
         assertEquals("ADJUST_REQUEST", real.path("verdict").asText());
         assertTrue(real.path("interpretationCheck").isMissingNode(), "카드가 못 한다고 적은 지표면 그대로 전한다: " + real);
+    }
+
+    @Test
+    void 요청_동작을_결과_지표_칸에_넣으면_빼라고_돌려보낸다() throws Exception {
+        String args = """
+            {"domain":"쓰레기수거","userUtterances":["%s"],
+             "requirements":{"requiredOutputs":["%s"],"evidence":{"requiredOutputs":"%s"}}}""";
+        String said = "쓰레기 수거를 2주 동안 실행해줘";
+        var blocked = find.call(mapper.readTree(args.formatted(said, "쓰레기 수거", said)));
+        assertFalse(blocked.ready(), "요청 동작은 결과 지표가 아니다");
+        assertTrue(blocked.toString().contains("requiredOutputs 에서 빼십시오"), blocked.toString());
+        // 측정값으로 끝나거나 카드가 지표를 부르는 말로 끝나면 통과한다
+        for (String output : List.of("평균 민원 수", "민원", "직업별 민원", "탄소 배출량을")) {
+            String s = "쓰레기 수거 결과로 " + output + " 보여줘";
+            assertTrue(find.call(mapper.readTree(args.formatted(s, output, s))).ready(), output);
+        }
     }
 
     @Test

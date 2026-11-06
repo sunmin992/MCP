@@ -134,6 +134,11 @@ public class FindSimulatorsTool implements McpToolProvider {
             evidenceCheck = com.wastesim.evidence.RequirementEvidence.check(args.get("requirements"), utterances);
             if (!evidenceCheck.blocks().isEmpty())
                 return ToolFailure.of("evidence", "근거 검사(GUARD): " + String.join("; ", evidenceCheck.blocks()));
+            List<String> notMeasures = notMeasures(args.path("requirements").path("requiredOutputs"));
+            if (!notMeasures.isEmpty())
+                return ToolFailure.of("evidence", "근거 검사(GUARD): requiredOutputs " + notMeasures + " 은(는) 측정값(수 · 양 · 율 · 시간 등)도 "
+                        + "시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. "
+                        + "사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오");
         }
 
         int round;
@@ -383,6 +388,30 @@ public class FindSimulatorsTool implements McpToolProvider {
         } catch (Exception e) {
             return ToolFailure.of("profile", "후보를 찾지 못했습니다: " + e.getMessage());
         }
+    }
+
+    /** 측정값으로 끝나는 말. 공백 · 문장부호를 뺀 뒤 끝에 붙은 조사를 떼고 본다. */
+    private static final java.util.regex.Pattern MEASURE_END =
+            java.util.regex.Pattern.compile("(수|량|율|률|시간|시각|편차|비용|예산|금액|요금|수입|매출|속도|횟수|거리|길이|비율|건수|일수)$");
+
+    /**
+     * 결과 지표 칸에 들어온 말 가운데 측정값이 아닌 것. 측정값으로 끝나거나, 등록된 카드가 지표를 부르는 말로 끝나면 측정값이다.
+     * Ollama 30b 가 "쓰레기 수거" · "시내버스 운행" 처럼 요청 동작을 지표 칸에 넣어 실행할 수 있던 요청이 후보 없음 · 확인 질문으로
+     * 끝났다(2026-11-05). 카드 지표와 닿지 않는 측정값("탄소 배출량")은 여기서 막지 않고 매칭의 interpretationCheck 가 묻는다.
+     */
+    private List<String> notMeasures(JsonNode outputs) {
+        List<String> out = new ArrayList<>();
+        if (!outputs.isArray() || outputs.isEmpty()) return out;
+        List<String> terms = matcher.outputTerms().stream().map(FindSimulatorsTool::squash).filter(t -> !t.isEmpty()).toList();
+        for (JsonNode o : outputs) {
+            String s = squash(o.asText()).replaceAll("(을|를|이|가|은|는|도)$", "");
+            if (!MEASURE_END.matcher(s).find() && terms.stream().noneMatch(s::endsWith)) out.add(o.asText());
+        }
+        return out;
+    }
+
+    private static String squash(String s) {
+        return s.replaceAll("[\\s\\p{P}]+", "").toLowerCase(java.util.Locale.ROOT);
     }
 
     private static long countOf(MatchResult m, Classification c) {

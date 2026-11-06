@@ -12,7 +12,8 @@ import java.util.*;
  * <ul>
  *   <li>regionId: 구절에 지역명이 들어 있어야 한다.</li>
  *   <li>simulationDuration · timeResolution: 구절의 숫자가 값과 같고 구절에 그 단위의 말(일·주·시간·분·초)이 있어야 한다.
- *       "이틀" 같은 한국어 수 표현은 숫자로 바꿔 본다. "며칠" 처럼 수가 없는 구절은 값을 설명하지 못하므로 막는다.</li>
+ *       "이틀" 같은 한국어 수 표현은 숫자로 바꿔 본다. "며칠" 처럼 수가 없는 구절은 값을 설명하지 못하므로 막는다.
+ *       결과 간격의 구절에는 "단위로" 같은 간격의 말이 있어야 하고, 실행 기간의 구절에는 없어야 한다.</li>
  *   <li>constraints · preferences: 단위를 모르므로 알려진 단위 바꿈 가운데 하나로라도 값이 설명되면 통과다. 수가 없는 구절은 막는다.
  *       선호(preferences)의 구절에는 "가능하면 · 좋겠어" 같은 선호 표현이 있어야 하고, 필수(constraints)의 구절에는 없어야 한다.</li>
  *   <li>requiredOutputs: 구절이 발화에 있는지만 본다. 어떤 지표로 옮겼는지가 맞는지는 판단하지 못한다.</li>
@@ -27,6 +28,9 @@ public final class RequirementEvidence {
             "day", List.of("일", "날", "day"), "week", List.of("주", "week"));
 
     /** 선호 조건의 표지. 추출 규칙 "가능하면/좋겠어는 preferences, 그 밖은 constraints" 와 같은 기준이다. */
+    /** 결과 간격(timeResolution)의 표지. 공백을 뺀 구절과 대조한다. */
+    private static final List<String> RESOLUTION_WORDS = List.of("단위", "간격으로보", "마다보", "별로보");
+
     private static final List<String> PREFERENCE_WORDS = List.of("가능하면", "가능한한", "가급적", "되도록", "웬만하면", "좋겠", "이왕이면", "선호");
 
     public static EvidenceGuard.Result check(JsonNode requirements, List<String> utterances) {
@@ -53,6 +57,7 @@ public final class RequirementEvidence {
                 if (!number || !word)
                     blocks.add(key + ": 사용자 발화 '" + q + "' 와 " + v.path("value").asText() + " " + v.path("unit").asText()
                             + " 이(가) 맞지 않습니다 — 사용자가 말한 수와 단위 그대로 넣으십시오");
+                else slot(key, q, blocks);
             });
         }
         for (String group : List.of("constraints", "preferences")) {
@@ -90,6 +95,21 @@ public final class RequirementEvidence {
             quote(evidence, "requiredOutputs", utterances, blocks).ifPresent(q -> unverified.add("requiredOutputs"));
         }
         return new EvidenceGuard.Result(blocks, unverified);
+    }
+
+    /**
+     * 시간 값이 어느 칸의 것인가. 결과 간격(timeResolution)의 구절에는 "단위로 · 간격으로 보" 같은 결과 간격의 말이 있어야 하고,
+     * 실행 기간(simulationDuration)의 구절에는 없어야 한다. Ollama 평가(2026-11-05)에서 "배차 간격 15분으로" 를 결과 간격으로,
+     * "이틀 동안" 을 86400초 간격으로 옮긴 해석이 수와 단위만으로는 통과했다.
+     */
+    private static void slot(String key, String quote, List<String> blocks) {
+        String q = EvidenceGuard.squash(quote);
+        boolean resolution = RESOLUTION_WORDS.stream().anyMatch(q::contains);
+        if (key.equals("timeResolution") && !resolution)
+            blocks.add("timeResolution: 근거 구절 '" + quote + "' 에 결과를 볼 간격을 뜻하는 말(단위로 · 간격으로 보고)이 없습니다 — "
+                    + "실행 기간이면 simulationDuration, 운영 조건(배차 간격 등)이면 constraints 에 넣으십시오");
+        else if (key.equals("simulationDuration") && resolution)
+            blocks.add("simulationDuration: 근거 구절 '" + quote + "' 은(는) 결과를 볼 간격입니다 — timeResolution 에 넣으십시오");
     }
 
     private static String noNumber(String key, String quote) {

@@ -70,6 +70,23 @@ class RequirementEvidenceTest {
                 List.of("건물 27개인 블록의 쓰레기 수거를 실행해줘")).blocks().isEmpty(), "표지 없는 조건은 필수다");
     }
 
+    @Test void timeValuesMustBeInTheSlotTheWordingNames() throws Exception {
+        String said = "쓰레기 수거를 이틀 동안 돌려서 결과를 한 시간 단위로 보고 싶어";
+        var right = RequirementEvidence.check(j("""
+            {"simulationDuration":{"value":2,"unit":"day"},"timeResolution":{"value":1,"unit":"hour"},
+             "evidence":{"simulationDuration":"이틀 동안","timeResolution":"한 시간 단위로"}}"""), List.of(said));
+        assertTrue(right.blocks().isEmpty(), right.blocks().toString());
+        // 기간을 결과 간격으로, 결과 간격을 기간으로 옮기면 막는다
+        assertFalse(RequirementEvidence.check(j("""
+            {"timeResolution":{"value":2,"unit":"day"},"evidence":{"timeResolution":"이틀 동안"}}"""), List.of(said)).blocks().isEmpty());
+        assertFalse(RequirementEvidence.check(j("""
+            {"simulationDuration":{"value":1,"unit":"hour"},"evidence":{"simulationDuration":"한 시간 단위로"}}"""), List.of(said)).blocks().isEmpty());
+        // 운영 조건(배차 간격)을 결과 간격으로 옮기면 막는다 — Ollama 30b E28
+        String bus = "시내버스를 배차 간격 15분으로 2주 돌려서 평균 대기 시간을 보여줘";
+        assertFalse(RequirementEvidence.check(j("""
+            {"timeResolution":{"value":15,"unit":"minute"},"evidence":{"timeResolution":"배차 간격 15분으로"}}"""), List.of(bus)).blocks().isEmpty());
+    }
+
     @Test void numericConstraintsAcceptKnownUnitConversions() throws Exception {
         var r = RequirementEvidence.check(j("""
             {"constraints":{"threshold":0.7,"headwayMinutes":90},"evidence":{"threshold":"70% 넘으면","headwayMinutes":"1시간 30분마다"}}"""),

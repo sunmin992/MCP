@@ -32,6 +32,17 @@ public class CandidateMatcher {
     private final CandidateRegistry registry;
 
     /** 목표 서버 하나만 볼 때 카드를 찾는 데 쓴다. */
+    /** 등록된 모든 카드가 지표를 부르는 말과 지표 이름(capabilities.terms.outputs). SES 카드는 실험틀에서 만든다. */
+    public java.util.Set<String> outputTerms() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (JsonNode card : registry.cards())
+            card.path("capabilities").path("terms").path("outputs").fields().forEachRemaining(e -> {
+                out.add(e.getKey());
+                e.getValue().forEach(t -> out.add(t.asText()));
+            });
+        return out;
+    }
+
     public java.util.Optional<JsonNode> card(String serverId) {
         return registry.byServerId(serverId);
     }
