@@ -66,12 +66,49 @@ def check_config(gate, config):
     return dict(DEFAULTS, **config)
 
 
+def _sorted(xs):
+    try:
+        return tuple(sorted(xs))
+    except TypeError:
+        return tuple(sorted(xs, key=repr))
+
+
 def norm(v):
+    """구조값(dict · list)도 집합 원소가 되게 해시 가능한 정규형으로 바꾼다."""
+    if isinstance(v, dict):
+        return ('__dict__', _sorted((k, norm(x)) for k, x in v.items()))
     if isinstance(v, list):
-        return tuple(sorted(norm(x) for x in v))
+        return _sorted(norm(x) for x in v)
     if isinstance(v, float) and v.is_integer():
         return int(v)
     return v
+
+
+def _num(v):
+    """숫자 문자열 → 숫자. 아니면 None."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return norm(v)
+    try:
+        return norm(float(str(v).strip()))
+    except ValueError:
+        return None
+
+
+def coerce(d, v):
+    """유한 도메인 밖의 숫자 문자열을 도메인의 숫자로 맞춘다."""
+    v = norm(v)
+    if d is CONT or v in d or not isinstance(v, str):
+        return v
+    n = _num(v)
+    return n if n is not None and n in d else v
+
+
+def aspects_of(question):
+    """LLM 이 낸 항목 중 [도구, 인수] 두 칸짜리만 쓴다."""
+    return [tuple(a) for a in question.get('aspects') or []
+            if isinstance(a, (list, tuple)) and len(a) == 2 and all(isinstance(x, str) for x in a)]
 
 
 def domain_model(templates):
@@ -102,7 +139,7 @@ def _p(belief, rm, sid, param, v, eps):
     d = current(belief, rm, (sid, param))
     if v == UNK:
         return eps if d is CONT else (1 / len(d) if d else 0)
-    return 1 if d is CONT or norm(v) in d else 0
+    return 1 if d is CONT or coerce(d, v) in d else 0
 
 
 def beliefs(belief, rm, config):
@@ -129,7 +166,7 @@ def _coord(belief, rm, c, a, mode, eps):
             return frozenset({norm(v)}), 1, 1
         return CONT, eps, 1 if inside else eps
     if inside and v != UNK:
-        return (frozenset({norm(v)}) & d), 1, 1
+        return (frozenset({coerce(d, v)}) & d), 1, 1
     f = 1 / len(d) if d else 0
     return d, f, 1 if inside else f
 
@@ -149,7 +186,7 @@ def _size(box, eps):
 def score_question(belief, question, history, rm, config):
     cfg = dict(DEFAULTS, **config)
     eps, mode = cfg['epsilon'], cfg.get('continuous_mode')
-    aspects = [tuple(a) for a in question['aspects']]
+    aspects = aspects_of(question)
     b = beliefs(belief, rm, cfg)
     boxes, total = [], 0
     for c in belief['candidates']:
@@ -207,35 +244,48 @@ def select_action(belief, questions, history, rm, gate, config, actions=0):
     return dict(out, kind='ASK', reason='score', question=best)
 
 
-def _apply(d, op, value):
-    if op == 'eq':
-        return frozenset({norm(value)}) if d is CONT else d & {norm(value)}
-    if op == 'in':
-        vals = frozenset(norm(v) for v in (value if isinstance(value, list) else [value]))
+def _apply(d, base, op, value):
+    """제약 하나를 적용한 도메인. 기준(템플릿) 도메인 밖 값 · 숫자가 아닌 범위처럼 해석 오류로 보이면 None(버림)."""
+    if op in ('eq', 'in'):
+        vals = [value] if op == 'eq' else (value if isinstance(value, list) else [value])
+        vals = frozenset(coerce(base, v) for v in vals)
+        if base is not CONT:
+            vals &= base
+        if not vals:
+            return None
         return vals if d is CONT else d & vals
     if d is CONT:
         return d  # ponytail: 연속 칸의 부정 · 범위 답은 도메인을 줄이지 않는다(ε 유지). 구간 표현이 필요하면 바꾼다.
     if op == 'ne':
-        return d - {norm(value)}
+        return d - {coerce(d, value)}
+    bound = _num(value)
+    if bound is None:
+        return None
     num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
     if op == 'min':
-        return frozenset(x for x in d if not num(x) or x >= value)
-    return frozenset(x for x in d if not num(x) or x <= value)
+        return frozenset(x for x in d if not num(x) or x >= bound)
+    return frozenset(x for x in d if not num(x) or x <= bound)
 
 
-def update_domains(belief, question, response, history, rm):
-    """답의 제약(질문 밖 항목은 의존 제약)으로 도메인을 교집합한다. 이력은 질문한 항목만 증가. 빈 도메인 목록을 돌려준다."""
+def update_domains(belief, question, response, history, rm, dropped=None):
+    """답의 제약(질문 밖 항목은 의존 제약)으로 도메인을 교집합한다. 이력은 질문한 항목만 증가. 빈 도메인 목록을 돌려준다.
+    해석 오류로 보이는 제약(기준 도메인 밖 값 · 숫자 아닌 범위)은 도메인을 비우지 않고 버려 dropped 에 남긴다.
+    기준 도메인 안이지만 이미 좁혀진 도메인과 겹치지 않는 값 · min > max 는 진짜 모순으로 빈 도메인이 된다."""
     bad = []
     for r in response:
-        if r.get('op') not in OPS:
+        if r.get('op') not in OPS or not isinstance(r.get('tool'), str) or not isinstance(r.get('param'), str):
             continue
         a = (r['tool'], r['param'])
-        d = _apply(current(belief, rm, a), r['op'], r.get('value'))
+        d = _apply(current(belief, rm, a), rm(*a), r['op'], r.get('value'))
+        if d is None:
+            if dropped is not None:
+                dropped.append(r)
+            continue
         belief['restrict'][a] = d
         if d is not CONT and not d and a not in bad:
             bad.append(a)
-    for a in question['aspects']:
-        history[tuple(a)] = history.get(tuple(a), 0) + 1
+    for a in aspects_of(question):
+        history[a] = history.get(a, 0) + 1
     return bad
 
 
@@ -264,7 +314,7 @@ CAND_SCHEMA = dict(type='object', required=['outOfScope', 'candidates'], propert
 Q_SCHEMA = dict(type='object', required=['questions'], properties=dict(questions=dict(type='array', items=dict(
     type='object', required=['id', 'text', 'targetCandidateId', 'aspects'], properties=dict(
         id=dict(type='string'), text=dict(type='string'), targetCandidateId=dict(type='string'),
-        aspects=dict(type='array', items=dict(type='array', items=dict(type='string'))))))))
+        aspects=dict(type='array', items=dict(type='array', minItems=2, maxItems=2, items=dict(type='string'))))))))
 PARSE_SCHEMA = dict(type='object', required=['constraints'], properties=dict(constraints=dict(type='array', items=dict(
     type='object', required=['tool', 'param', 'op', 'value'], properties=dict(
         tool=dict(type='string'), param=dict(type='string'), op=dict(type="string", enum=OPS), value=ANY)))))
@@ -280,6 +330,7 @@ class SageAgent:
     def __init__(self, model, config, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json):
         self.model, self.config, self.broker, self.neighborhood, self.llm = model, config, broker, neighborhood, llm
         tpls = mt_cases.templates()
+        self.tpl = {(sid, t['answerKey']): t for sid, items in tpls.items() for t in items}
         self.rm, self.keys = domain_model(tpls), {sid: {t['answerKey'] for t in items} for sid, items in tpls.items()}
         self.restrict, self.history, self.observations = {}, {}, []
         self.seen, self.actions, self.pending, self.ready, self.docs = 0, 0, None, None, None
@@ -289,7 +340,7 @@ class SageAgent:
         src.update(gate=SOURCES.get(f'gate_{gate}', '미설정'), continuous_mode=SOURCES.get(f'mode_{mode}', '미설정'))
         self.log = dict(config=dict(full, paper=PAPER, temperature=TEMP, sources=src,
                                     candidateSpace='완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수'),
-                        steps=[], end=None)
+                        steps=[], dropped=[], end=None)
 
     def step(self, dialog):
         cfg = check_config(self.config.get('gate'), self.config)
@@ -331,7 +382,7 @@ class SageAgent:
         if act['kind'] == 'ASK':
             q = act['question']
             self.pending = q
-            self.observations.append(f"에이전트 질문: {q['text']} (항목 {dumps(q['aspects'])})")
+            self.observations.append(f"에이전트 질문: {q['text']} (항목 {dumps(aspects_of(q))})")
             return dict(kind='ASK', question=q['text'], calls=[])
         best = max(cands, key=lambda c: b['pi'][c['id']])
         return self._execute(dialog, best)
@@ -343,12 +394,31 @@ class SageAgent:
             lines.append(f'정해진 도메인 {a[0]}.{a[1]}: {dumps(shown)}')
         return '\n'.join(lines)
 
+    def _describe(self, a):
+        """답 해석 프롬프트에 줄 항목의 허용값 · 범위. 정답은 보지 않는다."""
+        t, d = self.tpl.get(a), current(dict(restrict=self.restrict), self.rm, a)
+        if t is None:
+            head = f'{a[0]}.{a[1]}: 자유값(공통 요구 칸)'
+        elif t.get('allowed'):
+            head = f"{a[0]}.{a[1]} ({t.get('label', '')}, {t['valueType']}): 허용 코드 {dumps(t['allowed'])} — 값에는 코드를 쓴다"
+        else:
+            unit = f" {t['unit']}" if t.get('unit') else ''
+            head = f"{a[0]}.{a[1]} ({t.get('label', '')}, {t['valueType']}): 범위 {t.get('min')}~{t.get('max')}{unit}"
+        if a in self.restrict and d is not CONT:
+            left = dumps(sorted(d, key=str)) if len(d) <= 10 else f'{len(d)}개'
+            head += f' (지금 남은 값: {left})'
+        return head
+
     def _absorb(self, q, text):
-        prompt = f"질문: {q['text']}\n항목: {dumps(q['aspects'])}\n사용자 답: {text}"
+        doms = '\n'.join(f'- {self._describe(a)}' for a in aspects_of(q))
+        prompt = f"질문: {q['text']}\n항목:\n{doms}\n사용자 답: {text}"
         cons = self.llm(self.model, PARSE_SYSTEM, prompt, PARSE_SCHEMA, TEMP).get('constraints', [])
-        belief = dict(candidates=[], restrict=self.restrict)
-        for a in update_domains(belief, q, cons, self.history, self.rm):
+        belief, dropped = dict(candidates=[], restrict=self.restrict), []
+        for a in update_domains(belief, q, cons, self.history, self.rm, dropped):
             self.observations.append(f'모순: {a[0]}.{a[1]} 의 도메인이 비었다')
+        for r in dropped:
+            self.observations.append(f'답 해석 버림(허용값 · 범위 밖): {dumps(r)}')
+        self.log['dropped'] += dropped
 
     def _execute(self, dialog, c):
         sid, keys = c['serverId'], self.keys.get(c['serverId'], set())

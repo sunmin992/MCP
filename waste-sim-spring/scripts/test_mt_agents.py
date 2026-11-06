@@ -381,6 +381,54 @@ class SageUpdateTest(unittest.TestCase):
         sage.update_domains(b, que((A, 'x')), [dict(tool=A, param='x', op='ne', value=1)], {}, rm)
         self.assertEqual(sage.beliefs(b, rm, cfg())['pi'], {'c1': 0, 'c2': 1.0})
 
+    def test_structured_values_are_hashable(self):
+        dur = {'value': 2, 'unit': 'day'}
+        b = bel(cand('c1', A, simulationDuration=dur), cand('c2', A, simulationDuration=UNK),
+                cand('c3', B, constraints=[{'name': '배차', 'value': 3}]))
+        r = score(b, que((A, 'simulationDuration'), (B, 'constraints')))
+        self.assertAlmostEqual(r['responseMass'], 1.0)
+        sage.update_domains(b, que((A, 'simulationDuration')),
+                            [dict(tool=A, param='simulationDuration', op='eq', value={'unit': 'day', 'value': 2})], {}, rm)
+        self.assertEqual(b['restrict'][(A, 'simulationDuration')], frozenset({sage.norm(dur)}))
+        self.assertGreater(sage.beliefs(b, rm, cfg())['pi']['c1'], 0)
+
+    def test_value_outside_base_domain_is_dropped_not_contradiction(self):
+        b, dropped = bel(cand('c1', A, x=UNK)), []
+        bad = sage.update_domains(b, que((A, 'x')), [dict(tool=A, param='x', op='eq', value='소형'),
+                                                      dict(tool=A, param='x', op='in', value=['큰', '작은'])],
+                                  {}, rm, dropped)
+        self.assertEqual((bad, b['restrict'].get((A, 'x'))), ([], None))
+        self.assertEqual(len(dropped), 2)
+        self.assertAlmostEqual(sage.beliefs(b, rm, cfg())['piMax'], 1 / 3)
+
+    def test_numeric_strings_are_coerced(self):
+        b = bel(cand('c1', A, k=UNK), cand('c2', A, k='7'))
+        self.assertAlmostEqual(sage.beliefs(b, rm, cfg())['pi']['c2'], 0.5)  # '7' 은 정수 도메인의 7
+        sage.update_domains(b, que((A, 'k')), [dict(tool=A, param='k', op='eq', value='7')], {}, rm)
+        self.assertEqual(b['restrict'][(A, 'k')], frozenset({7}))
+
+    def test_string_range_is_coerced_or_dropped(self):
+        b, dropped = bel(cand('c1', A, k=UNK)), []
+        sage.update_domains(b, que((A, 'k')), [dict(tool=A, param='k', op='min', value='8'),
+                                                dict(tool=A, param='k', op='max', value='많이')], {}, rm, dropped)
+        self.assertEqual(b['restrict'][(A, 'k')], frozenset({8, 9, 10}))
+        self.assertEqual(len(dropped), 1)
+
+    def test_malformed_aspects_are_skipped(self):
+        bad = dict(id='q', text='?', targetCandidateId='c1', aspects=[['a-sim'], [A, 'x', 'z'], [A, 'x']])
+        r = score(bel(cand('c1', A, x=UNK)), bad)
+        self.assertAlmostEqual(r['evpi'], 2 / 3)
+        hist = {}
+        sage.update_domains(bel(cand('c1', A, x=UNK)), bad, [], hist, rm)
+        self.assertEqual(hist, {(A, 'x'): 1})
+        items = sage.Q_SCHEMA['properties']['questions']['items']['properties']['aspects']['items']
+        self.assertEqual((items['minItems'], items['maxItems']), (2, 2))
+
+    def test_overlapping_candidates_exact_evpi(self):
+        # π: 1/3, 1/9, 1/3. 응답 1→1/3, 2→1/3, 3→1/9 → E=7/9, EVPI=4/9
+        r = score(bel(cand('c1', A, x=1), cand('c2', A, x=UNK), cand('c3', A, x=2)), que((A, 'x')))
+        self.assertAlmostEqual(r['evpi'], 4 / 9)
+
 
 SAGE_CASE = dict(id='T1', utterance='덕명동 쓰레기 수거를 돌려줘', intent='SECRET_INTENT', expected={'x': 'SECRET_GOLD'})
 PARK = 'pohang-parking-sim'
@@ -520,6 +568,19 @@ class SageAgentTest(unittest.TestCase):
         self.assertIn('§5.2 Step 3', c['sources']['continuous_mode'])
         self.assertIn('사용자 결정', c['sources']['gate'])
         self.assertEqual(c['candidate_mass'], 'completion_space')
+
+    def test_parse_prompt_shows_domain_and_misparse_is_logged(self):
+        llm = SageLlm([cands(JANG_UNK)], [ASK_TRUCK],
+                      [dict(constraints=[dict(tool=JANG, param='truckType', op='eq', value='소형')])])
+        ag = sage_agent(llm)
+        ag.step(sdialog())
+        a = ag.step(sdialog('소형이요'))
+        parse = next(c for c in llm.calls if 'constraints' in c['schema']['properties'])
+        self.assertIn('SMALL_1TON', parse['user'])
+        self.assertNotEqual(a['kind'], 'ERROR')  # 도메인을 비우지 않음
+        self.assertNotIn((JANG, 'truckType'), ag.restrict)
+        self.assertTrue(any('소형' in o for o in ag.observations))
+        self.assertTrue(ag.log['dropped'])
 
 
 if __name__ == '__main__':
