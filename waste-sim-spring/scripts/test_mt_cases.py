@@ -10,7 +10,7 @@ BASE = {
     "id": "t1", "awnType": "IMKI", "sageType": "Ambiguous",
     "utterance": "쓰레기 수거 시각을 바꾸면 민원이 줄어?",
     "intent": {"answers": {"decision:collectionTimeMinutes": "14시"}, "otherwise": "상관없어, 기본값으로"},
-    "expected": {"requirements": [{"name": "complaintCount", "value": None, "unit": None}]},
+    "expected": {"requirements": {"constraints": [{"name": "complaintCount", "value": 3, "unit": "개"}]}},
     "expectedCandidates": ["jangnyang-waste-sim"],
     "expectedDecisions": {"collectionTimeMinutes": 14},
     "neededAspects": ["decision:collectionTimeMinutes"],
@@ -66,6 +66,17 @@ class MtCasesTest(unittest.TestCase):
                   "decision:truckType", "none"):
             self.assertIn(a, v)
         self.assertIn("jangnyang-waste-sim", templates())
+        self.assertNotIn("preferences.complaintCount", v)
+
+    def test_unknown_candidate_rejected(self):
+        with self.assertRaises(ValueError):
+            load(expectedCandidates=["no-such-sim"])
+
+    def test_none_not_a_need_but_empty_ok(self):
+        with self.assertRaises(ValueError):
+            load(neededAspects=["none"], expectedQuestions={"none": "x"})
+        load(neededAspects=[], expectedQuestions={}, expectedDecisions={})
+        self.assertIn("none", aspect_vocabulary(BASE))
 
 
 if __name__ == "__main__":

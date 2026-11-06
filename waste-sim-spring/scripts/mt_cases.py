@@ -26,9 +26,9 @@ def templates() -> dict:
 
 
 def aspect_vocabulary(case: dict) -> list:
-    names = [r["name"] for r in case.get("expected", {}).get("requirements", [])]
+    reqs = case.get("expected", {}).get("requirements", {})
     vocab = list(COMMON)
-    vocab += [f"{k}.{n}" for k in ("constraints", "preferences") for n in names]
+    vocab += [f"{k}.{r['name']}" for k in ("constraints", "preferences") for r in reqs.get(k, [])]
     vocab += ["choose"] + [f"adjust:{a}" for a in vocab[:]]
     tpls = templates()
     for sid in case.get("expectedCandidates", []):
@@ -62,8 +62,13 @@ def _check(c: dict, allow_draft: bool, tpls: dict):
         raise ValueError(f"{cid}: endState 는 READY·ADJUST·REFUSE 만")
     if not c["reviewed"] and not allow_draft:
         raise ValueError(f"{cid}: 사용자 검토 전 사례(reviewed: false)")
+    for s in c["expectedCandidates"]:
+        if s not in tpls:
+            raise ValueError(f"{cid}: 알 수 없는 시뮬레이터 {s}")
     vocab = aspect_vocabulary(c)
     for a in c["neededAspects"]:
+        if a == "none":
+            raise ValueError(f"{cid}: none 은 판정 라벨이라 neededAspects 에 못 둠")
         if a not in vocab:
             raise ValueError(f"{cid}: neededAspects 항목이 닫힌 목록 밖 {a}")
         if a not in c["expectedQuestions"]:
