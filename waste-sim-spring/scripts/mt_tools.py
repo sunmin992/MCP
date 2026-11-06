@@ -65,7 +65,8 @@ def broker(profile, utterances):
         return dict(kind='BLOCKED', message=_error_text(r), serverIds=[], adjustments=[])
     matches = r.get('matches') or []
     out = dict(kind=KINDS.get(r.get('verdict'), 'NONE'), serverIds=[m['serverId'] for m in matches],
-               adjustments=[a for m in matches for a in m.get('requestAdjustments') or []])
+               adjustments=[dict(a, serverId=m['serverId']) for m in (r.get('suggestions') or matches)
+                            for a in m.get('requestAdjustments') or []])  # 서버별 · 브로커 순서 유지
     if r.get('interpretationCheck'):
         out['interpretationCheck'] = r['interpretationCheck']
     if r.get('selection'):

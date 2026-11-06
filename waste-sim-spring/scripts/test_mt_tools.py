@@ -1,7 +1,9 @@
 import unittest
 import urllib.error
 
+import mt_llm
 import mt_tools
+import run_requirement_model_evaluation as rme
 
 
 def fake(reply=None, exc=None):
@@ -44,7 +46,7 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(r['kind'], 'ADJUST')
         self.assertEqual(r['interpretationCheck'], ic)
         self.assertEqual(r['serverIds'], ['s1'])
-        self.assertEqual(r['adjustments'], [{'axis': 'duration'}])
+        self.assertEqual(r['adjustments'], [{'axis': 'duration', 'serverId': 's1'}])
 
     def test_utterances_omitted_when_none(self):
         f = fake({'verdict': 'NONE'})
@@ -71,6 +73,39 @@ class MtToolsTest(unittest.TestCase):
         src = open(mt_tools.__file__, encoding='utf-8').read()
         self.assertNotIn('confirm', src)
         self.assertNotIn('run_scenario', src)
+
+    def test_connection_refused_raises(self):
+        mt_tools.tool = fake(exc=urllib.error.URLError('refused'))
+        with self.assertRaises(mt_tools.ServerDown) as c:
+            mt_tools.broker({'requirements': {}}, None)
+        self.assertIn('8089', str(c.exception))
+
+    def test_adjustments_keep_server_and_order(self):
+        sug = [{'serverId': 'b', 'requestAdjustments': [{'axis': 'x'}]},
+               {'serverId': 'a', 'requestAdjustments': [{'axis': 'y'}, {'axis': 'z'}]}]
+        mt_tools.tool = fake({'verdict': 'ADJUST_REQUEST', 'matches': sug, 'suggestions': sug})
+        r = mt_tools.broker({'requirements': {}}, None)
+        self.assertEqual([a['serverId'] for a in r['adjustments']], ['b', 'a', 'a'])
+        self.assertEqual(r['adjustments'][0]['axis'], 'x')
+
+
+class SchemaCheckTest(unittest.TestCase):
+    def test_union_types(self):
+        s = rme.schema()
+        nulls = {k: None for k in s['properties']}
+        nulls['domain'] = 'waste-collection'
+        mt_llm._check(nulls, s)
+        full = dict(nulls, simulationDuration={'value': 2, 'unit': 'day'}, requiredOutputs=['a'],
+                    constraints=[{'name': 'n', 'value': 1, 'unit': None}])
+        mt_llm._check(full, s)
+
+    def test_wrong_type_is_llm_error(self):
+        s = rme.schema()
+        bad = {k: None for k in s['properties']}
+        bad['domain'] = 'x'
+        bad['simulationDuration'] = 'two days'
+        with self.assertRaises(mt_llm.LlmError):
+            mt_llm._check(bad, s)
 
 
 if __name__ == '__main__':

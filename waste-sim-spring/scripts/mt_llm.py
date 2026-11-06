@@ -20,28 +20,31 @@ def _post(path, body, timeout=300):
         raise LlmError(f'{path} 호출 실패: {e}') from e
 
 
-def _check(value, schema, path='$'):
-    """스키마 위반 검사. type · required · enum · properties · items 만 본다."""
-    t = schema.get('type')
-    kinds = {'object': dict, 'array': list, 'string': str, 'boolean': bool, 'null': type(None)}
+KINDS = {'object': dict, 'array': list, 'string': str, 'boolean': bool, 'null': type(None)}
+
+
+def _is(value, t):
     if t in ('number', 'integer'):
-        ok = isinstance(value, (int, float)) and not isinstance(value, bool)
-    elif t in kinds:
-        ok = isinstance(value, kinds[t])
-    else:
-        ok = True
-    if not ok:
-        raise LlmError(f'스키마 위반 {path}: {t} 아님')
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return isinstance(value, KINDS[t]) if t in KINDS else True
+
+
+def _check(value, schema, path='$'):
+    """스키마 위반 검사. type(합집합 가능) · required · enum · properties · items 만 본다."""
+    types = schema.get('type')
+    types = [types] if isinstance(types, str) else (types or [None])
+    if not any(_is(value, t) for t in types):
+        raise LlmError(f'스키마 위반 {path}: {types} 아님')
     if 'enum' in schema and value not in schema['enum']:
         raise LlmError(f'스키마 위반 {path}: {value!r} 는 허용값이 아님')
-    if t == 'object':
+    if isinstance(value, dict) and ('object' in types or None in types):
         for k in schema.get('required', []):
             if k not in value:
                 raise LlmError(f'스키마 위반 {path}: {k} 없음')
         for k, sub in schema.get('properties', {}).items():
             if k in value:
                 _check(value[k], sub, f'{path}.{k}')
-    if t == 'array' and 'items' in schema:
+    if isinstance(value, list) and 'items' in schema and ('array' in types or None in types):
         for i, v in enumerate(value):
             _check(v, schema['items'], f'{path}[{i}]')
 
@@ -54,7 +57,12 @@ def chat_json(model, system, user, schema, temperature=0):
         value = json.loads(reply['message']['content'])
     except (KeyError, TypeError, ValueError) as e:
         raise LlmError(f'응답이 JSON 이 아님: {e}') from e
-    _check(value, schema)
+    try:
+        _check(value, schema)
+    except LlmError:
+        raise
+    except Exception as e:  # 검사 중 예상 밖 오류도 LlmError 로
+        raise LlmError(f'스키마 검사 실패: {e!r}') from e
     return value
 
 
