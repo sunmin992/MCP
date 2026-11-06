@@ -113,12 +113,19 @@ class OursTest(unittest.TestCase):
         self.assertEqual(llm.calls[-1]['schema']['properties']['serverId']['enum'], [JANG, 'pohang-parking-sim'])
 
     def test_ours_same_adjustment_twice_ends(self):
-        adj = dict(kind='ADJUST', serverIds=[JANG], adjustments=[dict(axis='simulationDuration', current='0'),
-                                                            dict(axis='requiredOutputs.탄소 배출량', current='x')])
+        adj = dict(kind='ADJUST', serverIds=[JANG], adjustments=[dict(axis='simulationDuration', current='0', serverId=JANG)])
         ag = agent(seq(adj))
         first = ag.step(dialog())
-        self.assertEqual((first['kind'], first['serverAspects']), ('ASK', ['adjust:simulationDuration', 'adjust:requiredOutputs']))
+        self.assertEqual((first['kind'], first['serverAspects']), ('ASK', ['adjust:simulationDuration']))
         self.assertEqual(ag.step(dialog('그대로 해줘'))['kind'], 'ADJUST')
+
+    def test_ours_asks_only_first_server_adjustments(self):
+        adj = dict(kind='ADJUST', serverIds=[], adjustments=[
+            dict(axis='requiredOutputs.탄소 배출량', current='x', serverId='bukgu-district-waste-sim'),
+            dict(axis='spatialScale', current='행정동', serverId='bukgu-district-waste-sim'),
+            dict(axis='simulationDuration', current='0', serverId=JANG)])
+        a = agent(seq(adj)).step(dialog())
+        self.assertEqual(a['serverAspects'], ['adjust:requiredOutputs.탄소 배출량', 'adjust:spatialScale'])
 
     def test_block_aspects(self):
         f = mt_agent_ours.block_aspects

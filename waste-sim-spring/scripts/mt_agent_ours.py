@@ -105,16 +105,17 @@ class OursAgent:
         if kind == 'CHOOSE':
             return self._ask(['choose'], dict(choose=r['serverIds']), ('choose', r['serverIds']))
         if kind == 'ADJUST':
-            sig = json.dumps([r.get('interpretationCheck'), r['adjustments']], ensure_ascii=False, sort_keys=True)
+            # 브로커가 먼저 제안한 서버(조정 목록의 첫 serverId)의 조정만 묻는다
+            first = r['adjustments'][0].get('serverId') if r['adjustments'] else None
+            items = [a for a in r['adjustments'] if a.get('serverId') == first]
+            sig = json.dumps([r.get('interpretationCheck'), items], ensure_ascii=False, sort_keys=True)
             if sig == self.last_adjust:
                 return self._act(kind='ADJUST')
             self.last_adjust = sig
             if r.get('interpretationCheck'):
                 return self._ask(['requiredOutputs'], dict(interpretationCheck=r['interpretationCheck']), ('requery', None))
-            # 브로커 축 'requiredOutputs.<지표>' 는 사례 어휘의 칸 이름 'requiredOutputs' 로 줄인다
-            aspects = list(dict.fromkeys('adjust:' + re.sub(r'^requiredOutputs\..*', 'requiredOutputs', a['axis'])
-                                         for a in r['adjustments']))
-            return self._ask(aspects, dict(adjustments=r['adjustments']), ('requery', None))
+            aspects = list(dict.fromkeys(f"adjust:{a['axis']}" for a in items))
+            return self._ask(aspects, dict(serverId=first, adjustments=items), ('requery', None))
         return self._server(r['serverIds'][0])  # MATCH
 
     def _server(self, sid):
@@ -155,7 +156,7 @@ class OursAgent:
         keys, reply = [i['answerKey'] for i in items], self.users[-1]
         sch = dict(type='object', required=['values'], properties=dict(values=dict(
             type='object', required=keys,
-            properties={k: {} for k in keys})))
+            properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
         got = self.llm(self.model, VALUES_SYSTEM,
                        f'결정: {json.dumps(items, ensure_ascii=False)}\n\n사용자 답: {reply}', sch, TEMP)['values']
         for k in keys:
