@@ -1,0 +1,72 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from mt_cases import load_cases, templates, aspect_vocabulary
+
+BASE = {
+    "id": "t1", "awnType": "IMKI", "sageType": "Ambiguous",
+    "utterance": "쓰레기 수거 시각을 바꾸면 민원이 줄어?",
+    "intent": {"answers": {"decision:collectionTimeMinutes": "14시"}, "otherwise": "상관없어, 기본값으로"},
+    "expected": {"requirements": [{"name": "complaintCount", "value": None, "unit": None}]},
+    "expectedCandidates": ["jangnyang-waste-sim"],
+    "expectedDecisions": {"collectionTimeMinutes": 14},
+    "neededAspects": ["decision:collectionTimeMinutes"],
+    "expectedQuestions": {"decision:collectionTimeMinutes": "수거 시각을 몇 시로 할까요?"},
+    "endState": "READY", "reviewed": True,
+}
+
+
+def load(**over):
+    c = copy.deepcopy(BASE)
+    c.update(over)
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "c.jsonl"
+        p.write_text(json.dumps(c, ensure_ascii=False) + "\n", encoding="utf-8")
+        return load_cases(p, allow_draft=over.get("_draft", False))
+
+
+class MtCasesTest(unittest.TestCase):
+    def test_valid_case_loads(self):
+        self.assertEqual(load(), [BASE])
+
+    def test_unreviewed_is_rejected_unless_draft(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "c.jsonl"
+            p.write_text(json.dumps(dict(BASE, reviewed=False), ensure_ascii=False), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_cases(p, allow_draft=False)
+            self.assertEqual(len(load_cases(p, allow_draft=True)), 1)
+
+    def test_needed_aspect_must_be_in_vocabulary(self):
+        with self.assertRaises(ValueError):
+            load(neededAspects=["decision:noSuchKey"])
+
+    def test_expected_decision_must_fit_template(self):
+        load(expectedDecisions={"collectionTimeMinutes": 14})
+        for bad in ({"truckType": "BIG"}, {"collectionTimeMinutes": 2000}):
+            with self.assertRaises(ValueError):
+                load(expectedDecisions=bad)
+
+    def test_every_needed_aspect_has_expected_question(self):
+        with self.assertRaises(ValueError):
+            load(expectedQuestions={})
+
+    def test_end_state_values(self):
+        for s in ("READY", "ADJUST", "REFUSE"):
+            load(endState=s)
+        with self.assertRaises(ValueError):
+            load(endState="DONE")
+
+    def test_vocabulary(self):
+        v = aspect_vocabulary(BASE)
+        for a in ("regionId", "constraints.complaintCount", "choose", "adjust:regionId",
+                  "decision:truckType", "none"):
+            self.assertIn(a, v)
+        self.assertIn("jangnyang-waste-sim", templates())
+
+
+if __name__ == "__main__":
+    unittest.main()

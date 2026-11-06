@@ -1,0 +1,84 @@
+"""다중 턴 질문 평가 사례 형식과 검증. 표준 라이브러리만 쓴다."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+_SES = {
+    "jangnyang-waste-sim": ROOT / "simulator/src/main/resources/ses/jangnyang-templates.json",
+    "bukgu-district-waste-sim": ROOT.parent / "district-waste-sim/src/main/resources/ses/district-templates.json",
+    "pohang-parking-sim": ROOT.parent / "parking-sim/src/main/resources/ses/parking-templates.json",
+    "pohang-counter-sim": ROOT.parent / "counter-sim/src/main/resources/ses/counter-templates.json",
+}
+AWN = {"EXPLICIT", "IMKI", "IMR", "IwE", "IBTC"}
+SAGE = {"Explicit", "Ambiguous", "Infeasible"}
+END = {"READY", "ADJUST", "REFUSE"}
+COMMON = ["regionId", "simulationDuration", "timeResolution", "requiredOutputs"]
+REQUIRED = ["id", "awnType", "sageType", "utterance", "intent", "expected", "expectedCandidates",
+            "neededAspects", "expectedQuestions", "endState", "reviewed"]
+
+
+def templates() -> dict:
+    out = {}
+    for sid, path in _SES.items():
+        d = json.loads(path.read_text(encoding="utf-8"))
+        out[sid] = d["templates"] if isinstance(d, dict) else d
+    return out
+
+
+def aspect_vocabulary(case: dict) -> list:
+    names = [r["name"] for r in case.get("expected", {}).get("requirements", [])]
+    vocab = list(COMMON)
+    vocab += [f"{k}.{n}" for k in ("constraints", "preferences") for n in names]
+    vocab += ["choose"] + [f"adjust:{a}" for a in vocab[:]]
+    tpls = templates()
+    for sid in case.get("expectedCandidates", []):
+        vocab += [f"decision:{t['answerKey']}" for t in tpls.get(sid, [])]
+    return vocab + ["none"]
+
+
+def _fits(t: dict, v) -> bool:
+    vt = t["valueType"]
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and \
+        (t.get("min") is None or x >= t["min"]) and (t.get("max") is None or x <= t["max"])
+    if vt == "ENUM":
+        return v in t["allowed"]
+    if vt == "ENUM_LIST":
+        return isinstance(v, list) and all(x in t["allowed"] for x in v)
+    if vt in ("INTEGER", "NUMBER"):
+        return num(v)
+    if vt == "INTEGER_LIST":
+        return isinstance(v, list) and all(num(x) for x in v)
+    return True
+
+
+def _check(c: dict, allow_draft: bool, tpls: dict):
+    for k in REQUIRED:
+        if k not in c:
+            raise ValueError(f"{c.get('id')}: 칸 없음 {k}")
+    cid = c["id"]
+    if c["awnType"] not in AWN or c["sageType"] not in SAGE:
+        raise ValueError(f"{cid}: awnType/sageType 값이 닫힌 목록 밖")
+    if c["endState"] not in END:
+        raise ValueError(f"{cid}: endState 는 READY·ADJUST·REFUSE 만")
+    if not c["reviewed"] and not allow_draft:
+        raise ValueError(f"{cid}: 사용자 검토 전 사례(reviewed: false)")
+    vocab = aspect_vocabulary(c)
+    for a in c["neededAspects"]:
+        if a not in vocab:
+            raise ValueError(f"{cid}: neededAspects 항목이 닫힌 목록 밖 {a}")
+        if a not in c["expectedQuestions"]:
+            raise ValueError(f"{cid}: expectedQuestions 에 없음 {a}")
+    by_key = {t["answerKey"]: t for s in c["expectedCandidates"] for t in tpls.get(s, [])}
+    for k, v in c.get("expectedDecisions", {}).items():
+        if k not in by_key:
+            raise ValueError(f"{cid}: 후보 시뮬레이터에 없는 결정 {k}")
+        if not _fits(by_key[k], v):
+            raise ValueError(f"{cid}: 결정 {k}={v!r} 이 템플릿 선택지/범위 밖")
+
+
+def load_cases(path: Path, allow_draft: bool) -> list:
+    tpls = templates()
+    cases = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    for c in cases:
+        _check(c, allow_draft, tpls)
+    return cases
