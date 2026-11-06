@@ -1,6 +1,9 @@
 import unittest
+from unittest import mock
 
+import mt_agent_awn
 import mt_agent_ours
+import mt_tools
 
 JANG = 'jangnyang-waste-sim'
 RAW = dict(domain='waste-collection', spatialScale=None, regionId='덕명동', simulationDuration=None,
@@ -133,6 +136,81 @@ class OursTest(unittest.TestCase):
                          ['constraints.배차 간격', 'requiredOutputs'])
         self.assertEqual(f("근거 검사(GUARD): 사용자가 말한 [0일 동안, 평균 3개] 이(가) 요구에 없습니다"),
                          ['simulationDuration', 'requiredOutputs'])
+
+
+PROFILE = dict(domain='waste-collection', requirements=dict(regionId='장량동'))
+
+
+def step_json(action, **kw):
+    return dict(dict(thought='', action=action, question=None, profile=None, serverId=None, values=None), **kw)
+
+
+def awn(llm, broker=None, neighborhood=None):
+    """가짜 llm 은 seq(...) 로 걸음 JSON 을 차례로 낸다. 도구 설명은 후보 목록만 가짜로 준다."""
+    return mt_agent_awn.AwnAgent('m', broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm)
+
+
+@mock.patch.object(mt_tools, '_call', lambda port, name, args: {'candidates': [{'serverId': JANG, 'name': '장량동'}]})
+class AwnTest(unittest.TestCase):
+    def test_awn_ask_maps_to_ask(self):
+        a = awn(seq(step_json('ASK', question='며칠 동안요?'))).step(dialog())
+        self.assertEqual((a['kind'], a['question'], a['calls']), ('ASK', '며칠 동안요?', []))
+        self.assertNotIn('serverAspects', a)
+        self.assertNotIn('offered', a)
+
+    def test_awn_call_broker_without_utterances(self):
+        broker, llm = seq(MATCH), seq(step_json('CALL_BROKER', profile=PROFILE))
+        a = awn(llm, broker).step(dialog())
+        self.assertIsNone(broker.calls[0][1])
+        self.assertEqual(a['kind'], 'CALL')
+        self.assertEqual(a['call'], dict(tool='find_simulators', args=[PROFILE, None]))
+        self.assertEqual(a['calls'][0]['observation'], MATCH)
+        self.assertEqual(llm.calls[0][4], 0.5)
+
+    def test_awn_prompt_hides_roles(self):
+        llm = seq(step_json('ASK', question='?'))
+        awn(llm).step(dialog())
+        system = llm.calls[0][1]
+        self.assertIn('도구 범위', system)
+        self.assertIn(JANG, system)
+        self.assertNotIn('decisionRole', system)
+        self.assertNotIn('INTENT', system)
+
+    def test_awn_call_scenario_args_and_observation_in_next_prompt(self):
+        nb = seq(dict(kind='NEEDS_CHOICE', choices=CHOICES))
+        llm = seq(step_json('CALL_SCENARIO', profile=PROFILE, values={'truckCount': 2}), step_json('ASK', question='트럭 종류는요?'))
+        ag = awn(llm, neighborhood=nb)
+        ag.step(dialog())
+        self.assertEqual(nb.calls[0][0], dict(request=CASE['utterance'], requirements=PROFILE['requirements'],
+                                              values={'truckCount': 2}))
+        ag.step(dialog())
+        self.assertIn('NEEDS_CHOICE', llm.calls[1][2])
+
+    def test_awn_ready_from_last_unconfirmed(self):
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'days': 1}), dict(kind='UNCONFIRMED', decisions={'days': 2}))
+        llm = seq(step_json('CALL_SCENARIO', profile=PROFILE, values={}), step_json('CALL_SCENARIO', profile=PROFILE, values={}),
+                  step_json('READY', serverId=JANG, profile=dict(domain='x', requirements={})))
+        ag = awn(llm, neighborhood=nb)
+        ag.step(dialog()), ag.step(dialog())
+        a = ag.step(dialog())
+        self.assertEqual(a['kind'], 'READY')
+        self.assertEqual(a['outcome'], dict(serverId=JANG, requirements=PROFILE['requirements'], decisions={'days': 2}))
+
+    def test_awn_ready_after_match_uses_chosen_server(self):
+        choose = dict(kind='CHOOSE', serverIds=[JANG, 'pohang-parking-sim'], adjustments=[])
+        llm = seq(step_json('CALL_BROKER', profile=PROFILE), step_json('READY', serverId='pohang-parking-sim'))
+        ag = awn(llm, seq(choose))
+        ag.step(dialog())
+        a = ag.step(dialog('주차로'))
+        self.assertEqual(a['outcome'], dict(serverId='pohang-parking-sim', requirements=PROFILE['requirements'], decisions={}))
+
+    def test_awn_ready_without_call_uses_llm_profile(self):
+        a = awn(seq(step_json('READY', serverId='x-sim', profile=PROFILE))).step(dialog())
+        self.assertEqual(a['outcome'], dict(serverId='x-sim', requirements=PROFILE['requirements'], decisions={}))
+
+    def test_awn_refuse(self):
+        a = awn(seq(step_json('REFUSE'))).step(dialog())
+        self.assertEqual((a['kind'], a['calls']), ('REFUSE', []))
 
 
 if __name__ == '__main__':
