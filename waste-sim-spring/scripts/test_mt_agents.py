@@ -3,6 +3,8 @@ from unittest import mock
 
 import mt_agent_awn
 import mt_agent_ours
+import mt_agent_sage as sage
+import mt_cases
 import mt_tools
 
 JANG = 'jangnyang-waste-sim'
@@ -211,6 +213,313 @@ class AwnTest(unittest.TestCase):
     def test_awn_refuse(self):
         a = awn(seq(step_json('REFUSE'))).step(dialog())
         self.assertEqual((a['kind'], a['calls']), ('REFUSE', []))
+
+
+# ── SAGE (B) ──
+A, B = 'a-sim', 'b-sim'
+DOM = {(A, 'x'): frozenset({1, 2, 3}), (A, 'mode'): frozenset({'APPLY', 'IGNORE'}),
+       (A, 'profile'): frozenset({'p1', 'p2'}), (A, 'k'): frozenset(range(1, 11)), (B, 'y'): frozenset({1, 2})}
+UNK = sage.UNK
+
+
+def rm(sid, param):
+    return DOM.get((sid, param), sage.CONT)
+
+
+def cfg(**kw):
+    return dict(dict(gate=dict(kind='tau_exec', threshold=0.9), continuous_mode='perfect_resolution'), **kw)
+
+
+def cand(cid, sid, **args):
+    return dict(id=cid, serverId=sid, args=args)
+
+
+def que(*aspects, qid='q1', target='c1'):
+    return dict(id=qid, text='?', targetCandidateId=target, aspects=[list(a) for a in aspects])
+
+
+def bel(*cs):
+    return dict(candidates=list(cs), restrict={})
+
+
+def score(belief, q, history=None, config=None):
+    return sage.score_question(belief, q, history or {}, rm, config or cfg())
+
+
+HALF = bel(cand('c1', A, x=1), cand('c2', B, y=2))  # 서로 다른 도구 · 완전 지정 · 0.5/0.5
+
+
+class SageMathTest(unittest.TestCase):
+    def test_dynamic_stop_boundary(self):
+        # π_max=0.6, α=0.1 → 기준 0.06. 등호는 질문.
+        for s, stop in ((0.05, True), (0.06, False), (0.08, False)):
+            self.assertEqual(sage.should_stop(s, 0.6, 0.1), stop, s)
+
+    def test_select_action_uses_dynamic_threshold(self):
+        act = sage.select_action(HALF, [que((A, 'x')), que(('c-sim', 'z'), qid='q2')], {}, rm, cfg()['gate'], cfg())
+        self.assertEqual((act['kind'], act['question']['id']), ('ASK', 'q1'))
+        self.assertAlmostEqual(act['threshold'], 0.05)
+        act = sage.select_action(HALF, [que(('c-sim', 'z'))], {}, rm, cfg()['gate'], cfg())  # 무정보 → 0 < 0.05
+        self.assertEqual((act['kind'], act['reason']), ('CALL', 'stop'))
+
+    def test_body_gate_alone(self):
+        gate = dict(kind='tau_exec', threshold=0.9)
+        full = sage.select_action(bel(cand('c1', A, x=1)), [], {}, rm, gate, cfg(gate=gate))
+        self.assertEqual((full['kind'], full['reason']), ('CALL', 'gate'))
+        part = sage.select_action(bel(cand('c1', A, x=UNK)), [que((A, 'x'))], {}, rm, gate, cfg(gate=gate))
+        self.assertEqual(part['kind'], 'ASK')  # π=1/3 < 0.9
+
+    def test_algorithm1_gate_alone(self):
+        b = bel(cand('c1', A, x=UNK))  # π=1/3 → U = 1−π = 2/3
+        for tau, kind in ((0.7, 'CALL'), (0.6, 'ASK')):
+            gate = dict(kind='algorithm1', threshold=tau, uncertainty='one_minus_pi')
+            act = sage.select_action(b, [que((A, 'x'))], {}, rm, gate, cfg(gate=gate))
+            self.assertEqual(act['kind'], kind, tau)
+            self.assertAlmostEqual(act['gateValue'], 2 / 3)
+
+    def test_missing_gate_or_mode_is_config_error(self):
+        bad = [(None, cfg()), (dict(kind='tau_exec'), cfg()), (dict(kind='x', threshold=0.5), cfg()),
+               (dict(kind='algorithm1', threshold=0.5), cfg()),
+               (dict(kind='tau_exec', threshold=0.9), dict(gate=dict(kind='tau_exec', threshold=0.9)))]
+        for gate, config in bad:
+            with self.assertRaises(sage.ConfigError, msg=str((gate, config))):
+                sage.select_action(HALF, [que((A, 'x'))], {}, rm, gate, config)
+        with self.assertRaises(sage.ConfigError):
+            sage.select_action(HALF, [que((A, 'x'))], {}, rm, cfg()['gate'], cfg(continuous_mode='guess'))
+
+    def test_multi_aspect_cost(self):
+        r = score(bel(cand('c1', A, x=UNK, k=UNK)), que((A, 'x'), (A, 'k')), {(A, 'x'): 1, (A, 'k'): 2})
+        self.assertAlmostEqual(r['cost'], 1.5)
+        self.assertAlmostEqual(r['score'], r['evpi'] - 1.5)
+
+    def test_same_param_name_on_other_tool_is_other_aspect(self):
+        b, hist = bel(cand('c1', A, days=UNK), cand('c2', B, days=UNK)), {}
+        sage.update_domains(b, que((A, 'days')), [dict(tool=A, param='days', op='eq', value=3)], hist, rm)
+        self.assertEqual(hist, {(A, 'days'): 1})
+        self.assertAlmostEqual(score(b, que((A, 'days')), hist)['cost'], 0.5)
+        self.assertEqual(score(b, que((B, 'days')), hist)['cost'], 0)
+
+    def test_response_mass_covers_whole_domain(self):
+        # 결정 3: N=10 에서 명시값 하나 + 나머지. 옛 OTHER=1/N 우도식은 0.2 였다.
+        b = bel(cand('c1', A, k=4), cand('c2', A, k=UNK))
+        r = score(b, que((A, 'k')))
+        self.assertAlmostEqual(r['responseMass'], 1.0)
+        self.assertAlmostEqual(r['evpi'], 0.95 - 0.5)
+        for q in (que((A, 'x')), que((A, 'k'), (B, 'y')), que((B, 'y')), que()):
+            self.assertAlmostEqual(score(HALF, q)['responseMass'], 1.0)
+            self.assertAlmostEqual(score(b, q)['responseMass'], 1.0)
+
+    def test_uninformative_question_is_zero(self):
+        self.assertEqual(score(HALF, que(('c-sim', 'z')))['evpi'], 0)  # 어느 후보의 도구도 아님 → 모두 NA
+        self.assertEqual(score(bel(cand('c1', A, x=1), cand('c2', A, x=1)), que((A, 'x')))['evpi'], 0)
+        self.assertEqual(score(HALF, que())['evpi'], 0)
+
+    def test_evpi_bounds(self):
+        b = bel(cand('c1', A, x=UNK, k=UNK), cand('c2', A, x=2, k=UNK), cand('c3', B, y=UNK), cand('c4', A, x=1))
+        for mode in ('perfect_resolution', 'no_partition'):
+            pi_max = sage.beliefs(b, rm, cfg(continuous_mode=mode))['piMax']
+            for q in (que((A, 'x')), que((A, 'k')), que((A, 'x'), (A, 'k')), que((B, 'y')), que((A, 'x'), (B, 'y')),
+                      que((A, 'w'))):
+                r = score(b, q, config=cfg(continuous_mode=mode))
+                self.assertGreaterEqual(r['evpi'], 0)
+                self.assertLessEqual(r['evpi'], 1 - pi_max + 1e-12)
+                self.assertAlmostEqual(r['responseMass'], 1.0)
+
+    def test_fully_distinguishing_half_half(self):
+        r = score(HALF, que((A, 'x')))
+        self.assertAlmostEqual(r['piMax'], 0.5)
+        self.assertAlmostEqual(r['evpi'], 0.5)
+
+    def test_single_candidate_with_unknown_is_not_certain(self):
+        # 결정 5: 후보 하나여도 미정 인수가 있으면 π<1
+        self.assertAlmostEqual(sage.beliefs(bel(cand('c1', A, x=UNK)), rm, cfg())['piMax'], 1 / 3)
+        self.assertAlmostEqual(sage.beliefs(bel(cand('c1', A, w=UNK)), rm, cfg())['piMax'], 1e-4)  # 연속 ε
+
+    def test_continuous_modes(self):
+        b = bel(cand('c1', A, w=UNK))
+        self.assertAlmostEqual(score(b, que((A, 'w')), config=cfg(continuous_mode='perfect_resolution'))['evpi'], 1 - 1e-4)
+        self.assertEqual(score(b, que((A, 'w')), config=cfg(continuous_mode='no_partition'))['evpi'], 0)
+
+    def test_template_domains_without_cutoff(self):
+        d = sage.domain_model(mt_cases.templates())
+        self.assertEqual(len(d(JANG, 'days')), 365)
+        self.assertEqual(len(d(JANG, 'dispatchIntervalMinutes')), 1440)
+        self.assertEqual(len(d(JANG, 'truckType')), 3)
+        self.assertEqual(len(d('pohang-parking-sim', 'userMix')), 15)  # 비지 않은 부분집합
+        self.assertIs(d(JANG, 'truckCount'), sage.CONT)  # 상한 없음
+        self.assertIs(d(JANG, 'binCapacityKg'), sage.CONT)  # 실수
+        self.assertIs(d(JANG, 'regionId'), sage.CONT)
+        self.assertNotEqual(d(JANG, 'days'), d('bukgu-district-waste-sim', 'days'))
+
+
+class SageUpdateTest(unittest.TestCase):
+    def test_only_asked_aspects_increment(self):
+        b, hist = bel(cand('c1', A, mode=UNK, profile=UNK)), {}
+        resp = [dict(tool=A, param='mode', op='eq', value='APPLY'), dict(tool=A, param='profile', op='eq', value='p1')]
+        sage.update_domains(b, que((A, 'mode')), resp, hist, rm)  # profile 은 의존 제약
+        self.assertEqual(hist, {(A, 'mode'): 1})
+        self.assertEqual(b['restrict'][(A, 'profile')], frozenset({'p1'}))
+        self.assertAlmostEqual(sage.beliefs(b, rm, cfg())['piMax'], 1.0)
+
+    def test_negative_answer_shrinks_domain(self):
+        b, hist = bel(cand('c1', A, x=UNK)), {}
+        bad = sage.update_domains(b, que((A, 'x')), [dict(tool=A, param='x', op='ne', value=1)], hist, rm)
+        self.assertEqual((b['restrict'][(A, 'x')], bad, hist), (frozenset({2, 3}), [], {(A, 'x'): 1}))
+        self.assertAlmostEqual(sage.beliefs(b, rm, cfg())['piMax'], 0.5)
+
+    def test_contradiction_empties_domain(self):
+        b, hist = bel(cand('c1', A, k=UNK), cand('c2', B, y=1)), {}
+        resp = [dict(tool=A, param='k', op='min', value=8), dict(tool=A, param='k', op='max', value=3)]
+        bad = sage.update_domains(b, que((A, 'k')), resp, hist, rm)
+        self.assertEqual((bad, b['restrict'][(A, 'k')]), ([(A, 'k')], frozenset()))
+        r = sage.beliefs(b, rm, cfg())
+        self.assertEqual(r['pi']['c1'], 0)
+        self.assertAlmostEqual(r['pi']['c2'], 1.0)  # 남은 후보로 질량 재정규화
+
+    def test_specified_value_outside_domain_is_zero(self):
+        b = bel(cand('c1', A, x=1), cand('c2', A, x=2))
+        sage.update_domains(b, que((A, 'x')), [dict(tool=A, param='x', op='ne', value=1)], {}, rm)
+        self.assertEqual(sage.beliefs(b, rm, cfg())['pi'], {'c1': 0, 'c2': 1.0})
+
+
+SAGE_CASE = dict(id='T1', utterance='덕명동 쓰레기 수거를 돌려줘', intent='SECRET_INTENT', expected={'x': 'SECRET_GOLD'})
+PARK = 'pohang-parking-sim'
+
+
+class SageLlm:
+    """스키마의 칸으로 어느 호출인지 가린다. 줄마다 마지막 답은 계속 낸다."""
+
+    def __init__(self, cands, questions=(), parses=()):
+        self.q = dict(candidates=list(cands), questions=list(questions), constraints=list(parses))
+        self.calls = []
+
+    def __call__(self, model, system, user, schema, temperature=0):
+        self.calls.append(dict(system=system, user=user, schema=schema, temperature=temperature))
+        items = self.q[next(k for k in self.q if k in schema['properties'])]
+        return items.pop(0) if len(items) > 1 else items[0]
+
+
+def cands(*cs, out=False):
+    return dict(outOfScope=out, candidates=list(cs))
+
+
+def sage_agent(llm, broker=None, neighborhood=None, **config):
+    return sage.SageAgent('m', cfg(**config), broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm)
+
+
+def sdialog(*texts):
+    d = dialog(*texts)
+    d['case'] = SAGE_CASE
+    return d
+
+
+JANG_UNK = dict(id='c1', serverId=JANG, domain='waste-collection', args=dict(regionId='덕명동', truckType=UNK))
+JANG_SET = dict(JANG_UNK, args=dict(regionId='덕명동', truckType='SMALL_1TON'))
+PARK_SET = dict(id='c1', serverId=PARK, domain='parking', args=dict(regionId='장량동'))
+ASK_TRUCK = dict(questions=[dict(id='q1', text='트럭 종류는요?', targetCandidateId='c1', aspects=[[JANG, 'truckType']])])
+
+
+@mock.patch.object(mt_tools, '_call', lambda port, name, args: {'candidates': [{'serverId': JANG, 'name': '장량동'}]})
+class SageAgentTest(unittest.TestCase):
+    def test_ask_update_call_ready(self):
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckType': 'SMALL_1TON', 'days': 30}))
+        llm = SageLlm([cands(JANG_UNK), cands(JANG_SET)], [ASK_TRUCK],
+                      [dict(constraints=[dict(tool=JANG, param='truckType', op='eq', value='SMALL_1TON')])])
+        ag = sage_agent(llm, neighborhood=nb)
+        a = ag.step(sdialog())
+        self.assertEqual((a['kind'], a['question'], a['calls']), ('ASK', '트럭 종류는요?', []))
+        self.assertNotIn('serverAspects', a)
+        self.assertNotIn('offered', a)
+        a = ag.step(sdialog('작은 트럭'))
+        self.assertEqual(a['kind'], 'CALL')
+        self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
+                                              values={'truckType': 'SMALL_1TON'}))
+        self.assertEqual(a['calls'][0]['observation']['kind'], 'UNCONFIRMED')
+        a = ag.step(sdialog('작은 트럭'))
+        self.assertEqual(a['outcome'], dict(serverId=JANG, requirements={'regionId': '덕명동'},
+                                            decisions={'truckType': 'SMALL_1TON', 'days': 30}))
+        self.assertEqual(ag.history, {(JANG, 'truckType'): 1})
+        self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
+        self.assertEqual(ag.log['end'], 'READY')
+
+    def test_hidden_intent_never_reaches_llm(self):
+        llm = SageLlm([cands(JANG_UNK)], [ASK_TRUCK])
+        sage_agent(llm).step(sdialog())
+        for c in llm.calls:
+            self.assertNotIn('SECRET', c['system'] + c['user'])
+
+    def test_broker_call_without_utterances_then_ready(self):
+        broker = seq(dict(kind='MATCH', serverIds=[PARK], adjustments=[]))
+        ag = sage_agent(SageLlm([cands(PARK_SET)]), broker)
+        a = ag.step(sdialog())
+        self.assertEqual(a['call'], dict(tool='find_simulators',
+                                         args=[dict(domain='parking', requirements={'regionId': '장량동'}), None]))
+        self.assertEqual(ag.step(sdialog())['outcome'], dict(serverId=PARK, requirements={'regionId': '장량동'}, decisions={}))
+
+    def test_failure_goes_to_observation_and_is_reevaluated(self):
+        none = dict(kind='NONE', serverIds=[], adjustments=[])
+        broker = seq(none, dict(kind='MATCH', serverIds=[PARK], adjustments=[]))
+        llm = SageLlm([cands(PARK_SET), cands(dict(PARK_SET, args=dict(regionId=UNK))), cands(PARK_SET)],
+                      [dict(questions=[dict(id='e1', text='어느 지역인가요?', targetCandidateId='c1',
+                                            aspects=[[PARK, 'regionId']])])],
+                      [dict(constraints=[dict(tool=PARK, param='regionId', op='eq', value='장량동')])])
+        ag = sage_agent(llm, broker)
+        self.assertEqual(ag.step(sdialog())['kind'], 'CALL')
+        a = ag.step(sdialog())  # 실패 관찰 → 오류 질문
+        self.assertEqual((a['kind'], a['question']), ('ASK', '어느 지역인가요?'))
+        self.assertIn('NONE', llm.calls[1]['user'])
+        self.assertEqual(ag.step(sdialog('장량동이요'))['kind'], 'CALL')  # 수정 호출
+        self.assertEqual(ag.step(sdialog('장량동이요'))['kind'], 'READY')
+        self.assertTrue(any('NONE' in o for o in ag.observations))
+        self.assertEqual(ag.history, {(PARK, 'regionId'): 1})
+
+    def test_action_cap_is_limit_not_success_or_refusal(self):
+        none = dict(kind='NONE', serverIds=[], adjustments=[])
+        ag = sage_agent(SageLlm([cands(PARK_SET)]), seq(none), max_actions=2)
+        kinds = [ag.step(sdialog())['kind'] for _ in range(3)]
+        self.assertEqual(kinds, ['CALL', 'CALL', 'LIMIT'])
+        self.assertEqual(sum('NONE' in o for o in ag.observations), 2)
+        self.assertEqual(ag.log['end'], 'LIMIT')
+
+    def test_refuse_only_when_out_of_scope(self):
+        ag = sage_agent(SageLlm([cands(out=True)]))
+        self.assertEqual(ag.step(sdialog())['kind'], 'REFUSE')
+
+    def test_missing_gate_config_raises(self):
+        ag = sage.SageAgent('m', dict(continuous_mode='no_partition'), broker=seq(), neighborhood=seq(),
+                            llm=SageLlm([cands(JANG_UNK)], [ASK_TRUCK]))
+        with self.assertRaises(sage.ConfigError):
+            ag.step(sdialog())
+
+    def test_log_records_settings_and_scores(self):
+        ag = sage_agent(SageLlm([cands(JANG_UNK)], [ASK_TRUCK]))
+        ag.step(sdialog())
+        c = ag.log['config']
+        self.assertEqual(c['gate'], dict(kind='tau_exec', threshold=0.9))
+        self.assertEqual(c['continuous_mode'], 'perfect_resolution')
+        self.assertEqual((c['lambda'], c['alpha'], c['epsilon'], c['temperature']), (0.5, 0.1, 1e-4, 0.5))
+        self.assertIn('Findings of ACL 2026', c['paper'])
+        step = ag.log['steps'][0]
+        self.assertEqual(step['action'], 'ASK')
+        q = step['questions'][0]
+        self.assertEqual(q['aspects'], [[JANG, 'truckType']])
+        self.assertAlmostEqual(q['evpi'], 2 / 3)
+        self.assertEqual(q['cost'], 0)
+
+    def test_report_config_is_accepted_and_logged(self):
+        rc = sage.REPORT_CONFIG
+        act = sage.select_action(HALF, [que((A, 'x'))], {}, rm, rc['gate'], rc)
+        self.assertEqual(act['kind'], 'ASK')  # τ_exec=1.0: 0.5 에서 조기 호출 안 함
+        full = sage.select_action(bel(cand('c1', A, x=1)), [], {}, rm, rc['gate'], rc)
+        self.assertEqual(full['reason'], 'gate')  # π=1 이면 ≥ 1.0
+        ag = sage.SageAgent('m', rc, broker=seq(), neighborhood=seq(), llm=SageLlm([cands(JANG_UNK)], [ASK_TRUCK]))
+        ag.step(sdialog())
+        c = ag.log['config']
+        self.assertEqual((c['gate'], c['continuous_mode'], c['epsilon']),
+                         (dict(kind='tau_exec', threshold=1.0), 'perfect_resolution', 1e-4))
+        self.assertIn('§5.2 Step 3', c['sources']['continuous_mode'])
+        self.assertIn('사용자 결정', c['sources']['gate'])
+        self.assertEqual(c['candidate_mass'], 'completion_space')
 
 
 if __name__ == '__main__':
