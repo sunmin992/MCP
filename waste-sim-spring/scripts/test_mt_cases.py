@@ -69,8 +69,9 @@ class MtCasesTest(unittest.TestCase):
         self.assertNotIn("preferences.complaintCount", v)
 
     def test_unknown_candidate_rejected(self):
-        with self.assertRaises(ValueError):
-            load(expectedCandidates=["no-such-sim"])
+        with self.assertRaisesRegex(ValueError, "알 수 없는 시뮬레이터"):
+            load(expectedCandidates=["no-such-sim"], neededAspects=[], expectedQuestions={},
+                 expectedDecisions={})
 
     def test_none_not_a_need_but_empty_ok(self):
         with self.assertRaises(ValueError):
