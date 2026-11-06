@@ -1,0 +1,165 @@
+"""제안 시스템 에이전트(C). LLM 은 발화를 공통 요구로 옮기고 서버가 낸 항목을 질문 문장으로 옮기기만 한다.
+
+에이전트 공통 계약(Task 6·7 도 따름):
+  step(dialog) -> Action
+  Dialog = {case, turns: [{role: 'user'|'agent'|'tool', text?, action?, observation?}]}
+  Action = {kind: ASK|CALL|READY|ADJUST|REFUSE|ERROR, question?, serverAspects?, call?, outcome?}
+C 는 도구를 step 안에서 부르고, 그 걸음에 부른 도구를 Action['calls'] = [{tool, args, observation}] 로 남긴다.
+NEEDS_CHOICE 질문에는 기본값 목록을 보였다는 표시로 Action['offered'] = serverAspects 를 붙인다.
+드라이버는 사례마다 새 인스턴스를 만든다(재시도 · 조정 · 고른 서버 · 대기 중인 키를 인스턴스에 둔다).
+"""
+import json
+import re
+
+import mt_llm
+import mt_tools
+from run_feedback_retry import ASK as RETRY
+from run_requirement_model_evaluation import SYSTEM, profile, schema
+from run_self_check_baseline import to_raw
+
+JANG = 'jangnyang-waste-sim'
+TEMP = 0.5
+FIELDS = r'regionId|simulationDuration|timeResolution|requiredOutputs|(?:constraints|preferences)\.[^:]+'
+ASK_SYSTEM = ('시뮬레이션 시스템이 사용자에게 물어야 할 내용을 받는다. 사용자가 바로 답할 수 있는 짧은 한국어 질문 한 문장으로 옮겨라. '
+              '받은 항목을 모두 묻고, 없는 항목을 더하지 않는다. 기본값이 있으면 그 값을 보이고 그대로 쓸지 묻는다.')
+VALUES_SYSTEM = ('시스템이 아래 결정들을 물었고 사용자가 답했다. 사용자가 답에서 값을 직접 말한 결정만 그 값을 넣고, '
+                 '말하지 않았거나 "그대로" · "기본값으로" 처럼 넘긴 결정은 null 로 둔다.')
+CHOOSE_SYSTEM = '시스템이 후보 시뮬레이터 중 하나를 고르라고 물었고 사용자가 답했다. 사용자의 답에 맞는 serverId 하나를 고른다.'
+
+
+def block_aspects(message):
+    """차단 메시지 → 항목 이름. '근거 검사(GUARD): 막힘1; 막힘2' 의 막힘마다 앞머리 칸 이름을 뽑는다.
+    '사용자가 말한 [..]' 는 빠진 구절마다: '간격으로·단위로' → timeResolution, 수+시간 단위 → simulationDuration,
+    그 밖 → requiredOutputs."""
+    # ponytail: 구절 안의 '; ' 나 새 메시지 형식은 놓친다. 브로커가 칸 이름을 따로 주면 그것으로 바꾼다.
+    out = []
+    for part in message.split(': ', 1)[-1].split('; '):
+        m = re.match(rf'({FIELDS})[:\s]', part)
+        if m:
+            out.append(m.group(1).strip())
+        elif part.startswith('사용자가 말한 ['):
+            for said in part[len('사용자가 말한 ['):part.find(']')].split(', '):
+                if re.search('간격으로|단위로', said):
+                    out.append('timeResolution')
+                elif re.search(r'\d\s*(초|분|시간|일|주|달|개월)', said):
+                    out.append('simulationDuration')
+                else:
+                    out.append('requiredOutputs')
+    return list(dict.fromkeys(out))
+
+
+class OursAgent:
+    name = 'ours'
+
+    def __init__(self, model, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json):
+        self.model, self.broker, self.neighborhood, self.llm = model, broker, neighborhood, llm
+        self.profile, self.selection, self.last_adjust = None, None, None
+        self.pending = None  # ('requery'|'choose'|'decision', 자료)
+        self.values, self.origins, self.evidence = {}, {}, {}
+
+    # ── 한 걸음 ──
+    def step(self, dialog):
+        self.case, self.calls = dialog['case'], []
+        self.users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
+        pending, self.pending = self.pending, None
+        if pending and dialog['turns'][-1]['role'] == 'user':
+            kind, data = pending
+            if kind == 'choose':
+                return self._chosen(data)
+            if kind == 'decision':
+                return self._decided(data)
+        return self._query()
+
+    def _act(self, **action):
+        action['calls'] = self.calls
+        return action
+
+    def _tool(self, name, fn, *args):
+        obs = fn(*args)
+        self.calls.append(dict(tool=name, args=list(args), observation=obs))
+        return obs
+
+    def _ask(self, aspects, content, pending, **extra):
+        q = self.llm(self.model, ASK_SYSTEM, json.dumps(content, ensure_ascii=False),
+                     dict(type='object', required=['question'], properties=dict(question=dict(type='string'))), TEMP)
+        self.pending = pending
+        return self._act(kind='ASK', question=q['question'], serverAspects=aspects, **extra)
+
+    # ── 브로커 ──
+    def _query(self):
+        text = '\n'.join(self.users)
+        self.profile = profile(self.llm(self.model, SYSTEM, text, schema(), TEMP))
+        r = self._tool('find_simulators', self.broker, self.profile, self.users)
+        if r['kind'] == 'BLOCKED':  # 서버 메시지만으로 한 번 고친다
+            ask = RETRY.format(utterance=text, message=r['message'],
+                               interpretation=json.dumps(to_raw(self.profile), ensure_ascii=False))
+            self.profile = profile(self.llm(self.model, SYSTEM, ask, schema(), TEMP))
+            r = self._tool('find_simulators', self.broker, self.profile, self.users)
+        if r.get('selection'):
+            self.selection = r['selection']
+        kind = r['kind']
+        if kind == 'BLOCKED':
+            return self._ask(block_aspects(r['message']), dict(message=r['message']), ('requery', None))
+        if kind == 'NONE':
+            return self._act(kind='REFUSE')
+        if kind == 'CHOOSE':
+            return self._ask(['choose'], dict(choose=r['serverIds']), ('choose', r['serverIds']))
+        if kind == 'ADJUST':
+            sig = json.dumps([r.get('interpretationCheck'), r['adjustments']], ensure_ascii=False, sort_keys=True)
+            if sig == self.last_adjust:
+                return self._act(kind='ADJUST')
+            self.last_adjust = sig
+            if r.get('interpretationCheck'):
+                return self._ask(['requiredOutputs'], dict(interpretationCheck=r['interpretationCheck']), ('requery', None))
+            # 브로커 축 'requiredOutputs.<지표>' 는 사례 어휘의 칸 이름 'requiredOutputs' 로 줄인다
+            aspects = list(dict.fromkeys('adjust:' + re.sub(r'^requiredOutputs\..*', 'requiredOutputs', a['axis'])
+                                         for a in r['adjustments']))
+            return self._ask(aspects, dict(adjustments=r['adjustments']), ('requery', None))
+        return self._server(r['serverIds'][0])  # MATCH
+
+    def _server(self, sid):
+        if sid == JANG:
+            return self._scenario()
+        return self._act(kind='READY', outcome=dict(serverId=sid, requirements=self.profile['requirements'], decisions={}))
+
+    def _chosen(self, ids):
+        got = self.llm(self.model, CHOOSE_SYSTEM, f'후보: {ids}\n\n사용자 답: {self.users[-1]}',
+                       dict(type='object', required=['serverId'], properties=dict(serverId=dict(type='string', enum=ids))),
+                       TEMP)
+        return self._server(got['serverId'])
+
+    # ── 장량동 ──
+    def _scenario(self):
+        args = dict(request=self.case['utterance'], requirements=self.profile['requirements'], userUtterances=self.users)
+        if self.selection:
+            args['selection'] = self.selection
+        for k, v in (('values', self.values), ('origins', self.origins), ('evidence', self.evidence)):
+            if v:
+                args[k] = dict(v)
+        r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
+        if r['kind'] == 'UNCONFIRMED':
+            return self._act(kind='READY', outcome=dict(serverId=JANG, requirements=self.profile['requirements'],
+                                                       decisions=r.get('decisions', {})))
+        if r['kind'] == 'NEEDS_CHOICE':
+            keys = [c['answerKey'] for c in r['choices']]
+            return self._ask([f'decision:{k}' for k in keys], dict(choices=r['choices']), ('decision', r['choices']),
+                             offered=[f'decision:{k}' for k in keys])
+        if r['kind'] == 'NEEDS_INPUT':
+            items = [m if isinstance(m, dict) else dict(answerKey=m) for m in r['missing']]
+            aspects = ['regionId' if i.get('answerKey') == 'regionId' else f"decision:{i.get('answerKey')}" for i in items]
+            pending = ('requery', None) if 'regionId' in aspects else ('decision', items)  # 지역은 요구부터 다시 만든다
+            return self._ask(aspects, dict(missing=items, message=r.get('message')), pending)
+        return self._act(kind='ERROR', message=r.get('message'))
+
+    def _decided(self, items):
+        keys, reply = [i['answerKey'] for i in items], self.users[-1]
+        sch = dict(type='object', required=['values'], properties=dict(values=dict(
+            type='object', required=keys,
+            properties={k: {} for k in keys})))
+        got = self.llm(self.model, VALUES_SYSTEM,
+                       f'결정: {json.dumps(items, ensure_ascii=False)}\n\n사용자 답: {reply}', sch, TEMP)['values']
+        for k in keys:
+            if got.get(k) is not None:
+                self.values[k], self.origins[k] = got[k], 'USER'
+            self.evidence[k] = reply  # 값의 근거이자, null 이면 기본값 동의 구절
+        return self._scenario()
