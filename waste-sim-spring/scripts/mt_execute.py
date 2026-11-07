@@ -34,7 +34,7 @@ def review(case, status) -> dict:
         want = items(dict(requirements=case.get('expected', {}).get('requirements', {})))
         got = items(dict(requirements=v.get('requirements') or {}))
         mism += [k for k, w in want.items() if k not in got or not item_equal(k, w, got[k])]
-        dec = decisions(v)
+        dec = decisions(v) or status.get('values') or {}  # 형제 서버: 확인 화면의 values
         for k, w in case.get('expectedDecisions', {}).items():
             g = dec.get(k)
             if isinstance(g, list) and len(g) == 1 and not isinstance(w, list):
@@ -102,5 +102,5 @@ def stage(case, outcome, turns) -> dict:
         return dict(r, fields=dict(f, runError=res.get('_http5xx') or mt_tools._error_text(res)))
     v = res.get('validation') or status['validation']
     return dict(r, fields=dict(f, executed=True, executedConfig=dict(requirements=v.get('requirements'),
-                                                                     decisions=decisions(v)),
+                                                                     decisions=decisions(v) or status.get('values')),
                                outputsPresent=requested_outputs_present(case, sid, res)))

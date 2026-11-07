@@ -185,9 +185,28 @@ def _local(port):
         raise ValueError(f'시뮬레이터 포트가 아님: {port}')
 
 
+def _detail(port, scenarioId):
+    """확인 화면이 읽는 시나리오 상세(GET /api/scenarios/{id}). 없으면 {}."""
+    url = f'http://127.0.0.1:{port}/api/scenarios/{urllib.parse.quote(scenarioId)}'
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        e.close()
+        return {}
+
+
 def scenario_status(port, scenarioId):
+    """형제 서버의 상태에는 decisionRoles 가 없어, 확인 화면이 보여 주는 결정 값(values)을 함께 싣는다."""
     _local(port)
-    return _call(port, 'get_scenario_status', dict(scenarioId=scenarioId))
+    status = _call(port, 'get_scenario_status', dict(scenarioId=scenarioId))
+    if port in SIBLINGS and isinstance(status, dict) and '_http5xx' not in status and not status.get('toolError'):
+        detail = _detail(port, scenarioId)
+        if detail.get('values') is not None:
+            # 근거 검사를 통과한 실험 변수(days)는 values 에 없다 — 실행 설정에서 읽는다
+            runs = [r.get('days') for r in detail.get('runs') or [] if isinstance(r, dict) and 'days' in r]
+            status['values'] = dict({'days': runs} if runs else {}, **detail['values'])
+    return status
 
 
 def confirm(port, scenarioId):

@@ -73,6 +73,16 @@ class ReviewTest(unittest.TestCase):
 
 
 class OutputsTest(unittest.TestCase):
+    def test_sibling_decisions_come_from_confirm_screen_values(self):
+        # 형제 서버의 get_scenario_status 에는 decisionRoles 가 없다. 확인 화면(/api/scenarios/{id})의 values 로 대조한다
+        case = dict(CASE, expectedServer='pohang-counter-sim', expected=dict(requirements={}),
+                    expectedDecisions=dict(maxWaitMinutes=30, days=7))
+        st = dict(serverId='pohang-counter-sim', validation=dict(requirements={}),
+                  values=dict(maxWaitMinutes=30, counterCount=3, days=[7]))
+        self.assertTrue(mt_execute.review(case, st)['approve'])
+        st['values']['maxWaitMinutes'] = 20
+        self.assertEqual(mt_execute.review(case, st)['mismatches'], ['decision:maxWaitMinutes'])
+
     def test_requested_metric_maps_through_card(self):
         res = dict(runs=[dict(meanComplaints=1.5), dict(meanComplaints=2.0)])
         self.assertTrue(mt_execute.requested_outputs_present(CASE, JANG, res))
@@ -122,6 +132,13 @@ class ToolWrapperTest(unittest.TestCase):
         self.assertEqual(calls[0][:3], (8090, 'get_scenario_status', {'scenarioId': 's1'}))
         self.assertEqual(calls[1][:3], (8091, 'run_scenario_by_token', {'scenarioId': 's1', 'confirmToken': 'tok'}))
         self.assertGreater(calls[1][3]['timeout'], 20)  # 반복 30회 실행은 오래 걸린다
+
+    def test_sibling_status_adds_confirm_screen_values(self):
+        with mock.patch.object(mt_tools, '_call', lambda port, name, args: dict(scenarioId='s', validation={})),                 mock.patch.object(mt_tools, '_detail', lambda port, s: dict(values={'days': [7]})):
+            self.assertEqual(mt_tools.scenario_status(8093, 's')['values'], {'days': [7]})
+            self.assertNotIn('values', mt_tools.scenario_status(8090, 's'))
+        with mock.patch.object(mt_tools, '_call', lambda port, name, args: dict(scenarioId='s', validation={})),                 mock.patch.object(mt_tools, '_detail', lambda port, s: dict(values={'seeds': 30}, runs=[{'days': 7}])):
+            self.assertEqual(mt_tools.scenario_status(8093, 's')['values'], {'days': [7], 'seeds': 30})
 
     def test_non_simulator_port_is_refused(self):
         for f, args in ((mt_tools.scenario_status, (8089, 's')), (mt_tools.confirm, (80, 's')),
