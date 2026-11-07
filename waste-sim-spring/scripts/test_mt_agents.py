@@ -69,9 +69,23 @@ class OursTest(unittest.TestCase):
         self.assertEqual(len(broker.calls), 2)
         self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
 
-    def test_ours_broker_error_ends_error(self):
-        a = agent(seq(dict(kind='ERROR', message='HTTP 500: x'))).step(dialog())
-        self.assertEqual((a['kind'], a['message']), ('ERROR', 'HTTP 500: x'))
+    def test_ours_broker_error_ends_error_after_one_requery(self):
+        err = dict(kind='ERROR', message='HTTP 500: x')
+        broker = seq(err, err)
+        a = agent(broker).step(dialog())
+        self.assertEqual((a['kind'], a['message'], len(broker.calls)), ('ERROR', 'HTTP 500: x', 2))
+
+    def test_ours_broker_error_then_match_continues(self):
+        broker = seq(dict(kind='ERROR', message='HTTP 500: x'), MATCH)
+        a = agent(broker, seq(dict(kind='UNCONFIRMED', decisions={}))).step(dialog())
+        self.assertEqual((a['kind'], len(broker.calls)), ('READY', 2))
+
+    def test_ours_block_retry_prompt_uses_transcript(self):
+        llm = FakeLlm()
+        d = dialog('좋아요')
+        d['turns'][1]['action'] = {'kind': 'ASK', 'question': '간격은요?'}
+        agent(seq(BLOCK, BLOCK), llm=llm).step(d)
+        self.assertIn('질문: 간격은요?', llm.calls[1]['user'])
 
     def test_ours_extraction_sees_questions_and_declines(self):
         llm = FakeLlm()

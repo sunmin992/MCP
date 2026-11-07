@@ -8,16 +8,12 @@ SYSTEM = ('당신은 시뮬레이션을 부탁한 사용자다. 시스템의 질
 
 
 def _stated(case, aspect):
-    """사용자가 이미 말한 항목인가: 기대 요구에 있거나, 앞선 대화가 있는 요구 항목."""
+    """사용자가 이미 말한 항목인가: 기대 요구에 있는 항목."""
     reqs = case.get('expected', {}).get('requirements', {})
     kind, _, name = aspect.partition('.')
     if kind in ('constraints', 'preferences'):
-        if any(r['name'] == name for r in reqs.get(kind, [])):
-            return True
-    elif aspect in reqs:
-        return True
-    # ponytail: 앞선 대화(priorTurns)가 있으면 요구 항목은 모두 말한 것으로 본다. 턴별 내용을 읽지는 않는다.
-    return bool(case.get('priorTurns')) and not aspect.startswith(('decision:', 'adjust:')) and aspect != 'choose'
+        return any(r['name'] == name for r in reqs.get(kind, []))
+    return aspect in reqs
 
 
 def reply(case, question, offered=None, llm=chat_json):

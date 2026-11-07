@@ -43,10 +43,10 @@ class StatedTest(unittest.TestCase):
             r = mt_user.reply(STATED, '?', None, llm=fake([a]))
             self.assertEqual(r['text'], '아까 말한 대로예요: 쓰레기 수거를 돌려줘')
 
-    def test_prior_turns_count_as_stated(self):
-        case = dict(CASE, priorTurns=[dict(role='user', text='x')])
+    def test_prior_turns_alone_do_not_make_aspect_stated(self):
+        case = dict(CASE, priorTurns=[dict(role='user', text='x')], expected={'requirements': {'simulationDuration': {}}})
         r = mt_user.reply(case, '?', None, llm=fake(['timeResolution']))
-        self.assertTrue(r['text'].startswith('아까 말한 대로예요'))
+        self.assertEqual(r['text'], '상관없어, 기본값으로')
 
     def test_mixed_answers_then_restatement_once(self):
         r = mt_user.reply(STATED, '?', None, llm=fake(['simulationDuration', 'regionId', 'constraints.n']))

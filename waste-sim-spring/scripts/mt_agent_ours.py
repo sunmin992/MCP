@@ -95,16 +95,18 @@ class OursAgent:
         self.profile = profile(self.llm(self.model, SYSTEM, self.transcript, schema(), TEMP))
         r = self._tool('find_simulators', self.broker, self.profile, self.users)
         if r['kind'] == 'BLOCKED':  # 서버 메시지만으로 한 번 고친다
-            ask = RETRY.format(utterance=text, message=r['message'],
+            ask = RETRY.format(utterance=self.transcript, message=r['message'],
                                interpretation=json.dumps(to_raw(self.profile), ensure_ascii=False))
             self.profile = profile(self.llm(self.model, SYSTEM, ask, schema(), TEMP))
+            r = self._tool('find_simulators', self.broker, self.profile, self.users)
+        if r['kind'] == 'ERROR':  # 살아 있는 서버의 5xx: 한 번 다시 부른다
             r = self._tool('find_simulators', self.broker, self.profile, self.users)
         if r.get('selection'):
             self.selection = r['selection']
         kind = r['kind']
         if kind == 'BLOCKED':
             return self._ask(block_aspects(r['message']), dict(message=r['message']), ('requery', None))
-        if kind == 'ERROR':  # 살아 있는 서버의 5xx: 사례만 ERROR 로 끝낸다
+        if kind == 'ERROR':  # 다시 불러도 5xx: 사례만 ERROR 로 끝낸다
             return self._act(kind='ERROR', message=r['message'])
         if kind == 'NONE':
             return self._act(kind='REFUSE')
