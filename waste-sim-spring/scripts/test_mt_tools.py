@@ -67,6 +67,13 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(r['decisions'], {'a': 1, 'b': 2, 'c': 3})
         self.assertEqual(r['scenarioId'], 'scn-1')
 
+    def test_neighborhood_already_built_scenario_is_reviewable(self):
+        # 같은 설정은 같은 scenarioId 다. 앞선 실행이 확인 · 실행했어도 다시 확인하면 다시 돌릴 수 있다
+        for state in ('CONFIRMED', 'EXECUTED'):
+            mt_tools.tool = fake({'state': state, 'valid': True, 'scenarioId': 'scn-1', 'decisionRoles': {'intentGiven': {'a': 1}}})
+            r = mt_tools.neighborhood({})
+            self.assertEqual((r['kind'], r['scenarioId'], r['decisions'], r['state']), ('UNCONFIRMED', 'scn-1', {'a': 1}, state))
+
     def test_server_error_raises(self):
         mt_tools.tool = fake(exc=urllib.error.HTTPError('u', 500, 'boom', {}, None))
         mt_tools._alive = lambda port: False

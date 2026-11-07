@@ -116,11 +116,12 @@ def neighborhood(args):
         return dict(kind='NEEDS_CHOICE', choices=r.get('choices', []))
     if state in ('NEEDS_INPUT', 'NEEDS_REGION'):
         return dict(kind='NEEDS_INPUT', missing=r.get('missingInputs') or ['regionId'], message=r.get('message'))
-    if state == 'UNCONFIRMED':
+    if state in ('UNCONFIRMED', 'CONFIRMED', 'EXECUTED'):  # 같은 설정 = 같은 scenarioId. 앞선 실행분도 다시 확인하면 돈다
         decisions = {}
         for group in (r.get('decisionRoles') or {}).values():
             decisions.update(group)
-        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'))
+        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'),
+                    state=state)
     return dict(kind='ERROR', message=r.get('message') or f'알 수 없는 state: {state}')
 
 
