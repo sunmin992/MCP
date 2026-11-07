@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 from unittest import mock
 
+import mt_cases
 import mt_llm
 import mt_tools
 import run_requirement_model_evaluation as rme
@@ -97,6 +98,14 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(r['decisions'], {'truckCount': 2, 'days': 14})
         args = mt_tools.tool.calls[0][2]
         self.assertEqual((args['values'], args['variableValues']), ({'truckCount': 2}, [14]))
+
+    def test_build_scenario_records_every_card_output(self):
+        # 실서버: observations 가 없으면 requiredOutputs 가 '관측 설정 누락' 으로 INVALID 다. 세 방식 공통으로 카드의 결과 전부를 관측한다
+        f = fake({'scenarioId': 's', 'valid': True, 'state': 'UNCONFIRMED'})
+        mt_tools.tool = f
+        mt_tools.build_scenario(8093, dict(request='x', values={}))
+        self.assertEqual(f.calls[0][2]['observations'], mt_cases.card('pohang-counter-sim')['capabilities']['outputs'])
+        self.assertIn('judgement.meanWaitMinutesAll', f.calls[0][2]['observations'])
 
     def test_build_scenario_duration_default_and_weeks(self):
         f = fake({'scenarioId': 's', 'valid': True, 'state': 'UNCONFIRMED'})

@@ -158,6 +158,8 @@ def build_scenario(port, args):
     days = _days(sid, call)
     values.pop('days', None)
     call.update(values=values, variableAnswerKey='days', variableValues=[days])
+    # 서버는 observations 에 없는 requiredOutputs 를 '관측 설정 누락' 으로 막는다. 카드가 선언한 결과를 모두 관측한다
+    call.setdefault('observations', mt_cases.card(sid)['capabilities']['outputs'])
     r = _call(port, 'build_scenario', call)
     if '_http5xx' in r:
         return dict(kind='ERROR', message=r['_http5xx'])
