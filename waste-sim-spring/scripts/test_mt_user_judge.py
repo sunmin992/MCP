@@ -34,6 +34,29 @@ class UserTest(unittest.TestCase):
         self.assertEqual(r['text'], '오전 6시에 나머지는 그대로 해줘')
 
 
+STATED = dict(CASE, expected={'requirements': {'regionId': '덕명동', 'constraints': [{'name': 'n', 'value': 1}]}})
+
+
+class StatedTest(unittest.TestCase):
+    def test_already_stated_aspect_restates_utterance(self):
+        for a in ('regionId', 'constraints.n'):
+            r = mt_user.reply(STATED, '?', None, llm=fake([a]))
+            self.assertEqual(r['text'], '아까 말한 대로예요: 쓰레기 수거를 돌려줘')
+
+    def test_prior_turns_count_as_stated(self):
+        case = dict(CASE, priorTurns=[dict(role='user', text='x')])
+        r = mt_user.reply(case, '?', None, llm=fake(['timeResolution']))
+        self.assertTrue(r['text'].startswith('아까 말한 대로예요'))
+
+    def test_mixed_answers_then_restatement_once(self):
+        r = mt_user.reply(STATED, '?', None, llm=fake(['simulationDuration', 'regionId', 'constraints.n']))
+        self.assertEqual(r['text'], '이틀 동안 아까 말한 대로예요: 쓰레기 수거를 돌려줘')
+
+    def test_unstated_aspect_still_otherwise(self):
+        r = mt_user.reply(STATED, '?', None, llm=fake(['timeResolution']))
+        self.assertEqual(r['text'], '상관없어, 기본값으로')
+
+
 class JudgeTest(unittest.TestCase):
     def test_judge_drops_none_with_others(self):
         self.assertEqual(mt_judge.aspects(CASE, '질문', llm=fake(['choose', 'none'])), ['choose'])
