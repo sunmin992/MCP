@@ -90,6 +90,12 @@ def _check(c: dict, allow_draft: bool, tpls: dict):
     if c["endState"] != "READY" and "expectedServer" in c:
         raise ValueError(f"{cid}: expectedServer 는 READY 사례에만 둠")
     vocab = aspect_vocabulary(c)
+    answers = c["intent"].get("answers") if isinstance(c["intent"], dict) else None
+    if not isinstance(answers, dict):
+        raise ValueError(f"{cid}: intent.answers 가 없음(비어 있어도 둠)")
+    for k in answers:
+        if k not in vocab:
+            raise ValueError(f"{cid}: intent.answers 키가 닫힌 목록 밖 {k}")
     for a in c["neededAspects"]:
         if a == "none":
             raise ValueError(f"{cid}: none 은 판정 라벨이라 neededAspects 에 못 둠")

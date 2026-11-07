@@ -93,6 +93,13 @@ class MtCasesTest(unittest.TestCase):
         load(neededAspects=[], expectedQuestions={}, expectedDecisions={})
         self.assertIn("none", aspect_vocabulary(BASE))
 
+    def test_intent_answers_required_and_keys_in_vocabulary(self):
+        with self.assertRaisesRegex(ValueError, "t1: .*intent.answers"):
+            load(intent={"otherwise": "x"})
+        with self.assertRaisesRegex(ValueError, "t1: .*decision:noSuchKey"):
+            load(intent={"answers": {"decision:noSuchKey": "x"}})
+        load(intent={"answers": {}})
+
     def test_said_includes_assistant_prior_turns_in_order(self):
         c = dict(utterance="그걸로 돌려줘", priorTurns=[{"role": "user", "text": "창구 시뮬레이션"},
                                                      {"role": "assistant", "text": "대기 한도 30분으로 정했습니다"}])
