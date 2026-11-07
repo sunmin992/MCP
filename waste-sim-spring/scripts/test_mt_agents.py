@@ -494,6 +494,14 @@ class SageAgentTest(unittest.TestCase):
         self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
         self.assertEqual(ag.log['end'], 'READY')
 
+    def test_neighborhood_args_have_contract_shape(self):
+        bad = dict(id='c1', serverId=JANG, domain='waste-collection', args=dict(
+            regionId='덕명동', truckType='SMALL_1TON', values=dict(truckCount=2), evidence=dict(regionId='덕명동')))
+        nb = seq(dict(kind='UNCONFIRMED', decisions={}))
+        sage_agent(SageLlm([cands(bad)]), neighborhood=nb).step(sdialog())
+        self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
+                                              values={'truckType': 'SMALL_1TON', 'truckCount': 2}))
+
     def test_hidden_intent_never_reaches_llm(self):
         llm = SageLlm([cands(JANG_UNK)], [ASK_TRUCK])
         sage_agent(llm).step(sdialog())

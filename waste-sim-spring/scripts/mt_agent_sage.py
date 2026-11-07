@@ -422,8 +422,12 @@ class SageAgent:
 
     def _execute(self, dialog, c):
         sid, keys = c['serverId'], self.keys.get(c['serverId'], set())
-        reqs = {k: v for k, v in c['args'].items() if k not in keys and v != UNK}
-        values = {k: v for k, v in c['args'].items() if k in keys and v != UNK}
+        args = dict(c['args'])
+        nested = args.pop('values', None)  # 모델이 values 를 인수 안에 중첩해도 최상위로 올린다
+        args.update(nested if isinstance(nested, dict) else {})
+        args.pop('evidence', None)  # 서버 계약은 evidence 를 요구하지 않는다
+        reqs = {k: v for k, v in args.items() if k not in keys and v != UNK}
+        values = {k: v for k, v in args.items() if k in keys and v != UNK}
         if sid == JANG:
             tool, args = 'create_neighborhood_scenario', [dict(request=dialog['case']['utterance'], requirements=reqs,
                                                                 values=values)]
