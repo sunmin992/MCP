@@ -85,15 +85,16 @@ def norm(v):
 
 
 def _num(v):
-    """숫자 문자열 → 숫자. 아니면 None."""
+    """숫자 문자열 → 숫자. 아니면(유한하지 않은 값 포함) None."""
     if isinstance(v, bool):
         return None
-    if isinstance(v, (int, float)):
-        return norm(v)
     try:
-        return norm(float(str(v).strip()))
-    except ValueError:
+        f = float(v) if isinstance(v, (int, float)) else float(str(v).strip())
+    except (ValueError, OverflowError):
         return None
+    if not math.isfinite(f):
+        return None
+    return norm(v) if isinstance(v, (int, float)) else norm(f)
 
 
 def coerce(d, v):

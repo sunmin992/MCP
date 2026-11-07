@@ -158,10 +158,13 @@ class OursAgent:
         for k, v in (('values', self.values), ('origins', self.origins), ('evidence', self.evidence)):
             if v:
                 args[k] = dict(v)
-        if self.sid == JANG:
-            r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
-        else:
-            r = self._tool('build_scenario', self.build, mt_tools.PORTS[self.sid], args)
+        for _ in range(2):  # ERROR 관찰이면 같은 호출을 한 번 더(A · B 의 재시도 · 브로커 재질의와 같은 기회)
+            if self.sid == JANG:
+                r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
+            else:
+                r = self._tool('build_scenario', self.build, mt_tools.PORTS[self.sid], args)
+            if r['kind'] != 'ERROR':
+                break
         if r['kind'] == 'UNCONFIRMED':
             self.ready_keys = list(r.get('decisions') or {})
             return self._act(kind='READY', outcome=dict(serverId=self.sid, requirements=self.profile['requirements'],

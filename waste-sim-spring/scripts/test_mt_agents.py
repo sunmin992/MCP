@@ -220,6 +220,19 @@ class OursTest(unittest.TestCase):
         self.assertEqual(build.calls[1][1]['values'], {'truckCount': 5})
         self.assertEqual(a['outcome']['scenarioId'], 'scn-8')
 
+    def test_ours_scenario_error_is_retried_once(self):
+        err = dict(kind='ERROR', message='HTTP 500: x')
+        nb = seq(err, dict(kind='UNCONFIRMED', decisions={}, scenarioId='s'))
+        a = agent(seq(MATCH), nb).step(dialog())
+        self.assertEqual((a['kind'], len(nb.calls)), ('READY', 2))
+        nb = seq(err, err)
+        a = agent(seq(MATCH), nb).step(dialog())
+        self.assertEqual((a['kind'], len(nb.calls)), ('ERROR', 2))
+        match = dict(kind='MATCH', serverIds=[BUK], adjustments=[])
+        build = seq(err, BUILT)
+        a = agent(seq(match), build=build).step(dialog())
+        self.assertEqual((a['kind'], len(build.calls)), ('READY', 2))
+
     def test_block_aspects(self):
         f = mt_agent_ours.block_aspects
         self.assertEqual(f("근거 검사(GUARD): constraints.배차 간격: 근거 구절 없음; requiredOutputs ['x'] 은(는) 측정값이"),
@@ -529,6 +542,11 @@ class SageUpdateTest(unittest.TestCase):
         self.assertEqual((bad, b['restrict'].get((A, 'x'))), ([], None))
         self.assertEqual(len(dropped), 2)
         self.assertAlmostEqual(sage.beliefs(b, rm, cfg())['piMax'], 1 / 3)
+
+    def test_non_finite_numbers_are_not_numbers(self):
+        for v in ('nan', 'inf', '-inf', float('nan'), float('inf')):
+            self.assertIsNone(sage._num(v), v)
+        self.assertEqual(sage._num('3'), 3)
 
     def test_numeric_strings_are_coerced(self):
         b = bel(cand('c1', A, k=UNK), cand('c2', A, k='7'))
