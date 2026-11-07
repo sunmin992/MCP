@@ -215,6 +215,21 @@ class ToolWrapperTest(unittest.TestCase):
         with mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=err):
             self.assertEqual(mt_tools.confirm(8090, 's1'), {'errors': ['거절']})
 
+    def test_detail_failures_become_status_error(self):
+        live = mock.patch.object(mt_tools, '_alive', lambda port: True)
+        call = mock.patch.object(mt_tools, '_call', lambda port, name, args: dict(scenarioId='s', validation={}))
+        for exc in (urllib.error.URLError(TimeoutError('timed out')), TimeoutError('timed out'),
+                    urllib.error.HTTPError('u', 404, 'nf', {}, io.BytesIO(b''))):
+            with live, call, mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=exc):
+                st = mt_tools.scenario_status(8093, 's')
+            self.assertIn('_http5xx', st, repr(exc))
+            self.assertIn('8093', st['_http5xx'])
+
+    def test_confirm_timeout_on_live_server_is_errors(self):
+        with mock.patch.object(mt_tools, '_alive', lambda port: True),                 mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=urllib.error.URLError(TimeoutError('t'))):
+            r = mt_tools.confirm(8090, 's1')
+        self.assertIn('응답 시간 초과', r['errors'][0])
+
     def test_confirm_connection_refused_raises(self):
         with mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=urllib.error.URLError('x')):
             with self.assertRaises(mt_tools.ServerDown):
@@ -294,6 +309,14 @@ class StageTest(unittest.TestCase):
         self.assertEqual((r['end']['executed'], r['end']['rejections']), (False, 0))
         self.assertIn('runError', r['end'])
         self.assertEqual(self.calls, [])
+
+    def test_status_error_is_run_error_not_reply(self):
+        st = dict(status(), _http5xx='포트 8093 시나리오 상세 HTTP 404')
+        with mock.patch.object(mt_tools, 'scenario_status', lambda port, s: st):
+            r = run_case(CASE, Agent(ready('good')), user)
+        self.assertEqual((r['end']['executed'], r['end']['rejections']), (False, 0))
+        self.assertIn('HTTP 404', r['end']['runError'])
+        self.assertNotIn('confirm', [c[0] for c in self.calls])
 
     def test_run_tool_error_is_run_error(self):
         with mock.patch.object(mt_tools, 'run', lambda port, s, t: dict(toolError=True, response={})):

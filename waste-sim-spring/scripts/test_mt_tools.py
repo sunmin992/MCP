@@ -80,7 +80,37 @@ class MtToolsTest(unittest.TestCase):
         for state in ('CONFIRMED', 'EXECUTED'):
             mt_tools.tool = fake({'state': state, 'valid': True, 'scenarioId': 'scn-1', 'decisionRoles': {'intentGiven': {'a': 1}}})
             r = mt_tools.neighborhood({})
-            self.assertEqual((r['kind'], r['scenarioId'], r['decisions'], r['state']), ('UNCONFIRMED', 'scn-1', {'a': 1}, state))
+            self.assertEqual((r['kind'], r['scenarioId'], r['decisions']), ('UNCONFIRMED', 'scn-1', {'a': 1}))
+
+    def test_scenario_state_does_not_leak_to_agents(self):
+        # 앞선 방식이 같은 설정을 승인 · 실행했는지(state · executedAt)는 에이전트 관찰에 없어야 한다
+        for state in ('UNCONFIRMED', 'CONFIRMED', 'EXECUTED'):
+            mt_tools.tool = fake({'state': state, 'valid': True, 'scenarioId': 's', 'executedAt': 't', 'decisionRoles': {}})
+            self.assertEqual(set(mt_tools.neighborhood({})), {'kind', 'decisions', 'message', 'scenarioId'})
+            r = mt_tools.build_scenario(8093, dict(request='x', values={}))
+            self.assertEqual(set(r), {'kind', 'decisions', 'scenarioId'})
+
+    def test_tool_docs_show_value_type_without_range(self):
+        mt_tools.tool = fake({'candidates': []})
+        doc = mt_tools.tool_docs()
+        self.assertNotIn('None~None', doc)
+        self.assertIn('routeAvailableCapacityKg', doc)
+        line = next(l for l in doc.splitlines() if 'routeAvailableCapacityKg' in l)
+        self.assertIn('NUMBER', line)
+
+    def test_build_doc_says_undeclared_fields_are_refused(self):
+        self.assertIn('카드가 선언하지 않은 요구 칸(예: 형제 시뮬레이터의 timeResolution)은 거절된다', mt_tools.BUILD_DOC)
+
+    def test_4xx_and_jsonrpc_error_are_error_observations(self):
+        for exc in (urllib.error.HTTPError('u', 400, 'bad', {}, io.BytesIO(b'bad arg')), KeyError('content'),
+                    IndexError('list index out of range')):
+            mt_tools.tool = fake(exc=exc)
+            for port, f in ((8089, lambda: mt_tools.broker({'requirements': {}}, None)),
+                            (8090, lambda: mt_tools.neighborhood({})),
+                            (8093, lambda: mt_tools.build_scenario(8093, dict(request='x', values={})))):
+                r = f()
+                self.assertEqual(r['kind'], 'ERROR', repr(exc))
+                self.assertIn(str(port), r['message'])
 
     # 형제 build_scenario 응답 모양(BuildScenarioTool.call): 결정이 비면 valid=false · state=INVALID · blocks 에 '물어야 할 결정 <키>'
     def test_build_scenario_missing_decisions_is_needs_input(self):

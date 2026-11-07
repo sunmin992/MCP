@@ -155,12 +155,15 @@ def stage(case, outcome, turns) -> dict:
     status = dict(serverId=sid)
     if scn and sid in mt_tools.PORTS:
         status.update(mt_tools.scenario_status(mt_tools.PORTS[sid], scn))
+    if status.get('_http5xx') or status.get('toolError'):  # 상태를 읽지 못함: 방식의 설정 탓이 아니다. 거절 문장 없이 runError
+        why = status.get('_http5xx') or mt_tools._error_text(status)
+        return dict(approve=False, mismatches=['scenario'], reply=None,
+                    fields=dict(executed=False, runError=f'시나리오 상태를 읽지 못함: {why}'))
     r = review(case, status)
     if r['reply']:
         return r
     if not r['approve']:
-        why = status.get('_http5xx') or (status.get('response') if status.get('toolError') else None)
-        return dict(r, fields=dict(executed=False, runError=f'확인할 시나리오가 없음: {why or scn}'))
+        return dict(r, fields=dict(executed=False, runError=f'확인할 시나리오가 없음: {scn}'))
     port, f = mt_tools.PORTS[sid], dict(executed=False, executedServer=sid)
     c = mt_tools.confirm(port, scn)
     if not c.get('confirmToken'):

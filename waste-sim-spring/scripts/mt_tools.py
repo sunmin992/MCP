@@ -31,6 +31,7 @@ find_simulators 최상위: domain, spatialScale, environmentConditions, objectiv
 BUILD_DOC = """build_scenario (장량동이 아닌 시뮬레이터: bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)
 - 인수: serverId, requirements(find_simulators 와 같은 공통 요구), values{답변키: 값}
 - 아래 결정 목록의 답변키로 승인 전 시나리오를 만든다. 기간은 values.days(없으면 requirements.simulationDuration, 그것도 없으면 기본값)로 한 번 돈다.
+- 카드가 선언하지 않은 요구 칸(예: 형제 시뮬레이터의 timeResolution)은 거절된다
 - 결과: UNCONFIRMED(만들어짐, scenarioId) · NEEDS_INPUT(값이 빠진 결정의 답변키 목록) · ERROR(오류 메시지)"""
 
 
@@ -53,10 +54,16 @@ def _alive(port):
     return True  # 두 경로 모두 404 = 응답은 했다
 
 
+def _timed_out(e):
+    return isinstance(e, TimeoutError) or isinstance(getattr(e, 'reason', None), TimeoutError)
+
+
 def _call(port, name, args, **kw):
-    """살아 있는 서버의 5xx 는 {'_http5xx': 메시지} 로 돌려준다(호출한 쪽이 ERROR 관찰로 바꾼다)."""
+    """살아 있는 서버의 5xx · 4xx · JSON-RPC 오류 응답은 {'_http5xx': 메시지} 로 돌려준다(호출한 쪽이 ERROR 관찰로 바꾼다)."""
     try:
         return tool(port, name, args, **kw)
+    except (KeyError, IndexError, ValueError) as e:  # JSON-RPC error 응답: result 가 없다(demo_requirement_flow.tool)
+        return {'_http5xx': f'포트 {port} {name}: JSON-RPC 오류 응답(결과 없음): {e!r}'}
     except urllib.error.HTTPError as e:
         if e.code >= 500:
             try:
@@ -67,10 +74,14 @@ def _call(port, name, args, **kw):
             if not _alive(port):
                 raise ServerDown(f'포트 {port} 서버 오류 HTTP {e.code}, 응답 없음') from e
             return {'_http5xx': f'HTTP {e.code}: {body}'}
-        raise
+        try:
+            body = e.read().decode('utf-8', 'replace')[:200]
+        except Exception:
+            body = ''
+        e.close()
+        return {'_http5xx': f'포트 {port} {name}: HTTP {e.code}: {body}'}  # 4xx: 대개 잘못된 인수
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
-        timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, 'reason', None), TimeoutError)
-        if timed_out and _alive(port):  # 살아 있는 서버가 이 호출에만 늦었다: 5xx 처럼 ERROR 관찰
+        if _timed_out(e) and _alive(port):  # 살아 있는 서버가 이 호출에만 늦었다: 5xx 처럼 ERROR 관찰
             return {'_http5xx': f'응답 시간 초과: {e}'}
         raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
 
@@ -90,7 +101,12 @@ def tool_docs():
     for sid, items in mt_cases.templates().items():
         out.append(f'\n## {sid} 결정 목록')
         for t in items:
-            rng = '선택지 ' + '/'.join(map(str, t['allowed'])) if t.get('allowed') else f"{t.get('min')}~{t.get('max')}"
+            if t.get('allowed'):
+                rng = '선택지 ' + '/'.join(map(str, t['allowed']))
+            elif t.get('min') is None and t.get('max') is None:
+                rng = t['valueType']  # 범위가 없는 값: 'None~None' 대신 값 형식
+            else:
+                rng = f"{t.get('min') if t.get('min') is not None else ''}~{t.get('max') if t.get('max') is not None else ''}"
             unit = f" {t['unit']}" if t.get('unit') else ''
             out.append(f"- {t['answerKey']} ({t['label']}): {rng}{unit}, 기본값 {t.get('defaultValue')}")
     return '\n'.join(out)
@@ -135,8 +151,8 @@ def neighborhood(args):
         decisions = {}
         for group in (r.get('decisionRoles') or {}).values():
             decisions.update(group)
-        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'),
-                    state=state)
+        # state 는 넘기지 않는다: 앞선 방식이 같은 설정을 승인 · 실행했는지가 새어 나간다(드라이버는 상태를 직접 읽는다)
+        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'))
     return dict(kind='ERROR', message=r.get('message') or f'알 수 없는 state: {state}')
 
 
@@ -176,7 +192,7 @@ def build_scenario(port, args):
         return dict(kind='ERROR', message=_error_text(r))
     state = r.get('state')
     if r.get('valid') and state in ('UNCONFIRMED', 'CONFIRMED', 'EXECUTED'):
-        return dict(kind='UNCONFIRMED', decisions=dict(values, days=days), scenarioId=r.get('scenarioId'), state=state)
+        return dict(kind='UNCONFIRMED', decisions=dict(values, days=days), scenarioId=r.get('scenarioId'))  # state 는 숨김
     missing = {}
     for b in r.get('blocks') or []:  # 실행 설정마다 같은 결정이 되풀이된다
         m = MISSING.search(b)
@@ -195,14 +211,18 @@ def _local(port):
 
 
 def _detail(port, scenarioId):
-    """확인 화면이 읽는 시나리오 상세(GET /api/scenarios/{id}). 없으면 {}."""
+    """확인 화면이 읽는 시나리오 상세(GET /api/scenarios/{id}). 읽지 못하면 {'_http5xx': 메시지}(죽은 서버는 ServerDown)."""
     url = f'http://127.0.0.1:{port}/api/scenarios/{urllib.parse.quote(scenarioId)}'
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         e.close()
-        return {}
+        return {'_http5xx': f'포트 {port} 시나리오 상세 HTTP {e.code}'}
+    except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+        if _timed_out(e) and _alive(port):
+            return {'_http5xx': f'포트 {port} 시나리오 상세 응답 시간 초과: {e}'}
+        raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
 
 
 def scenario_status(port, scenarioId):
@@ -211,7 +231,9 @@ def scenario_status(port, scenarioId):
     status = _call(port, 'get_scenario_status', dict(scenarioId=scenarioId))
     if port in SIBLINGS and isinstance(status, dict) and '_http5xx' not in status and not status.get('toolError'):
         detail = _detail(port, scenarioId)
-        if detail.get('values') is not None:
+        if '_http5xx' in detail:
+            status['_http5xx'] = detail['_http5xx']
+        elif detail.get('values') is not None:
             # 근거 검사를 통과한 실험 변수(days)는 values 에 없다 — 실행 설정에서 읽는다
             runs = [r.get('days') for r in detail.get('runs') or [] if isinstance(r, dict) and 'days' in r]
             status['values'] = dict({'days': runs} if runs else {}, **detail['values'])
@@ -236,6 +258,8 @@ def confirm(port, scenarioId):
         except ValueError:
             return {'errors': [f'HTTP {e.code}: {body[:200]}']}
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+        if _timed_out(e) and _alive(port):
+            return {'errors': [f'포트 {port} 승인 응답 시간 초과: {e}']}
         raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
 
 
