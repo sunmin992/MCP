@@ -56,8 +56,13 @@ MATCH = dict(kind='MATCH', serverIds=[JANG], adjustments=[], selection={'serverI
 CHOICES = [dict(answerKey=k, label=k, question=f'{k}?', defaultValue=1) for k in ('truckType', 'truckCount', 'seeds')]
 
 
-def agent(broker, neighborhood=None, llm=None):
-    return mt_agent_ours.OursAgent('m', broker=broker, neighborhood=neighborhood or seq(), llm=llm or FakeLlm())
+def agent(broker, neighborhood=None, llm=None, build=None):
+    return mt_agent_ours.OursAgent('m', broker=broker, neighborhood=neighborhood or seq(), llm=llm or FakeLlm(),
+                                   build=build or seq())
+
+
+BUK = 'bukgu-district-waste-sim'
+BUILT = dict(kind='UNCONFIRMED', decisions={'truckCount': 3, 'days': 28}, scenarioId='scn-7', state='UNCONFIRMED')
 
 
 class OursTest(unittest.TestCase):
@@ -158,11 +163,13 @@ class OursTest(unittest.TestCase):
 
     def test_ours_choose_reply_maps_to_server(self):
         choose = dict(kind='CHOOSE', serverIds=[JANG, 'pohang-parking-sim'], adjustments=[])
-        llm = FakeLlm(server='pohang-parking-sim')
-        ag = agent(seq(choose), llm=llm)
+        llm, build = FakeLlm(server='pohang-parking-sim'), seq(dict(BUILT, scenarioId='scn-p'))
+        ag = agent(seq(choose), llm=llm, build=build)
         ag.step(dialog())
         a = ag.step(dialog('주차로 해줘'))
-        self.assertEqual((a['kind'], a['outcome']['serverId'], a['outcome']['decisions']), ('READY', 'pohang-parking-sim', {}))
+        self.assertEqual((a['kind'], a['outcome']['serverId'], a['outcome']['scenarioId']), ('READY', 'pohang-parking-sim', 'scn-p'))
+        self.assertEqual(build.calls[0][0], 8092)
+        self.assertNotIn('selection', build.calls[0][1])  # CHOOSE 에는 선택 증명이 없다
         self.assertEqual(llm.calls[-1]['schema']['properties']['serverId']['enum'], [JANG, 'pohang-parking-sim'])
 
     def test_ours_same_adjustment_twice_ends(self):
@@ -180,6 +187,39 @@ class OursTest(unittest.TestCase):
         a = agent(seq(adj)).step(dialog())
         self.assertEqual(a['serverAspects'], ['adjust:requiredOutputs.탄소 배출량', 'adjust:spatialScale'])
 
+    def test_ours_sibling_match_builds_asks_missing_then_ready(self):
+        match = dict(kind='MATCH', serverIds=[BUK], adjustments=[], selection={'serverId': BUK})
+        missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='truckCount', question='차량은 몇 대? 기본값 2'),
+                                                    dict(answerKey='scheduleMode', question='수거 일정? 기본값 POHANG_BUKGU')])
+        build = seq(missing, BUILT)
+        ag = agent(seq(match), llm=FakeLlm(values={'truckCount': 3, 'scheduleMode': None}), build=build)
+        a = ag.step(dialog())
+        self.assertEqual((a['kind'], a['serverAspects']), ('ASK', ['decision:truckCount', 'decision:scheduleMode']))
+        port, args = build.calls[0]
+        self.assertEqual(port, 8091)
+        self.assertEqual((args['request'], args['userUtterances'], args['selection']),
+                         (CASE['utterance'], [CASE['utterance']], {'serverId': BUK}))
+        self.assertEqual(args['requirements']['regionId'], '덕명동')
+        a = ag.step(dialog('3대로, 일정은 그대로'))
+        args = build.calls[1][1]
+        self.assertEqual(args['values'], {'truckCount': 3, 'scheduleMode': 'POHANG_BUKGU'})  # 넘긴 결정은 템플릿 기본값
+        self.assertEqual(args['origins'], {'truckCount': 'USER', 'scheduleMode': 'MODEL_DEFAULT'})
+        self.assertEqual(args['evidence'], {'truckCount': '3대로, 일정은 그대로', 'scheduleMode': '3대로, 일정은 그대로'})
+        self.assertEqual(args['userUtterances'], [CASE['utterance'], '3대로, 일정은 그대로'])
+        self.assertEqual((a['kind'], a['outcome']['serverId'], a['outcome']['scenarioId'], a['outcome']['decisions']),
+                         ('READY', BUK, 'scn-7', BUILT['decisions']))
+
+    def test_ours_sibling_rejection_restarts_with_corrected_decision(self):
+        match = dict(kind='MATCH', serverIds=[BUK], adjustments=[])
+        build = seq(BUILT, dict(BUILT, scenarioId='scn-8'))
+        ag = agent(seq(match), llm=FakeLlm(values={'truckCount': 5, 'days': None}), build=build)
+        d = dialog()
+        self.assertEqual(ag.step(d)['kind'], 'READY')
+        d['turns'] += [dict(role='agent', action={'kind': 'READY'}), dict(role='user', text='차량은 5대로')]
+        a = ag.step(d)
+        self.assertEqual(build.calls[1][1]['values'], {'truckCount': 5})
+        self.assertEqual(a['outcome']['scenarioId'], 'scn-8')
+
     def test_block_aspects(self):
         f = mt_agent_ours.block_aspects
         self.assertEqual(f("근거 검사(GUARD): constraints.배차 간격: 근거 구절 없음; requiredOutputs ['x'] 은(는) 측정값이"),
@@ -195,9 +235,10 @@ def step_json(action, **kw):
     return dict(dict(thought='', action=action, question=None, profile=None, serverId=None, values=None), **kw)
 
 
-def awn(llm, broker=None, neighborhood=None):
+def awn(llm, broker=None, neighborhood=None, build=None):
     """가짜 llm 은 seq(...) 로 걸음 JSON 을 차례로 낸다. 도구 설명은 후보 목록만 가짜로 준다."""
-    return mt_agent_awn.AwnAgent('m', broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm)
+    return mt_agent_awn.AwnAgent('m', broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm,
+                                 build=build or seq())
 
 
 @mock.patch.object(mt_tools, '_call', lambda port, name, args: {'candidates': [{'serverId': JANG, 'name': '장량동'}]})
@@ -259,6 +300,24 @@ class AwnTest(unittest.TestCase):
     def test_awn_ready_without_call_uses_llm_profile(self):
         a = awn(seq(step_json('READY', serverId='x-sim', profile=PROFILE))).step(dialog())
         self.assertEqual(a['outcome'], dict(serverId='x-sim', requirements=PROFILE['requirements'], decisions={}))
+
+    def test_awn_call_build_without_utterances_then_ready(self):
+        cnt = 'pohang-counter-sim'
+        build = seq(dict(kind='UNCONFIRMED', decisions={'counterCount': 2, 'days': 5}, scenarioId='scn-c'))
+        llm = seq(step_json('CALL_BUILD', serverId=cnt, profile=PROFILE, values={'counterCount': 2}),
+                  step_json('READY', serverId=cnt))
+        ag = awn(llm, build=build)
+        a = ag.step(dialog())
+        self.assertEqual(a['kind'], 'CALL')
+        self.assertEqual(build.calls[0], (8093, dict(request=CASE['utterance'], requirements=PROFILE['requirements'],
+                                                     values={'counterCount': 2})))
+        self.assertEqual(a['call']['tool'], 'build_scenario')
+        a = ag.step(dialog())
+        self.assertIn('UNCONFIRMED', llm.calls[1][2])
+        self.assertEqual(a['outcome'], dict(serverId=cnt, requirements=PROFILE['requirements'],
+                                            decisions={'counterCount': 2, 'days': 5}, scenarioId='scn-c'))
+        self.assertIn('CALL_BUILD', llm.calls[0][1])
+        self.assertIn('build_scenario', llm.calls[0][1])
 
     def test_awn_refuse(self):
         a = awn(seq(step_json('REFUSE'))).step(dialog())
@@ -501,8 +560,9 @@ def cands(*cs, out=False):
     return dict(outOfScope=out, candidates=list(cs))
 
 
-def sage_agent(llm, broker=None, neighborhood=None, **config):
-    return sage.SageAgent('m', cfg(**config), broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm)
+def sage_agent(llm, broker=None, neighborhood=None, build=None, **config):
+    return sage.SageAgent('m', cfg(**config), broker=broker or seq(), neighborhood=neighborhood or seq(), llm=llm,
+                          build=build or seq())
 
 
 def sdialog(*texts):
@@ -568,22 +628,24 @@ class SageAgentTest(unittest.TestCase):
         for c in llm.calls:
             self.assertNotIn('SECRET', c['system'] + c['user'])
 
-    def test_broker_call_without_utterances_then_ready(self):
-        broker = seq(dict(kind='MATCH', serverIds=[PARK], adjustments=[]))
-        ag = sage_agent(SageLlm([cands(PARK_SET)]), broker)
+    def test_sibling_build_without_utterances_then_ready(self):
+        build = seq(dict(kind='UNCONFIRMED', decisions={'lotCount': 4, 'days': 14}, scenarioId='scn-p'))
+        park = dict(PARK_SET, args=dict(regionId='장량동', lotCount=4))
+        ag = sage_agent(SageLlm([cands(park)]), build=build)
         a = ag.step(sdialog())
-        self.assertEqual(a['call'], dict(tool='find_simulators',
-                                         args=[dict(domain='parking', requirements={'regionId': '장량동'}), None]))
-        self.assertEqual(ag.step(sdialog())['outcome'], dict(serverId=PARK, requirements={'regionId': '장량동'}, decisions={}))
+        self.assertEqual(a['call'], dict(tool='build_scenario', args=[8092, dict(
+            request=SAGE_CASE['utterance'], requirements={'regionId': '장량동'}, values={'lotCount': 4})]))
+        self.assertEqual(ag.step(sdialog())['outcome'], dict(serverId=PARK, requirements={'regionId': '장량동'},
+                                                             decisions={'lotCount': 4, 'days': 14}, scenarioId='scn-p'))
 
     def test_failure_goes_to_observation_and_is_reevaluated(self):
-        none = dict(kind='NONE', serverIds=[], adjustments=[])
-        broker = seq(none, dict(kind='MATCH', serverIds=[PARK], adjustments=[]))
+        none = dict(kind='ERROR', message='NONE: 지역 없음')
+        build = seq(none, dict(kind='UNCONFIRMED', decisions={}, scenarioId='scn-p'))
         llm = SageLlm([cands(PARK_SET), cands(dict(PARK_SET, args=dict(regionId=UNK))), cands(PARK_SET)],
                       [dict(questions=[dict(id='e1', text='어느 지역인가요?', targetCandidateId='c1',
                                             aspects=[[PARK, 'regionId']])])],
                       [dict(constraints=[dict(tool=PARK, param='regionId', op='eq', value='장량동')])])
-        ag = sage_agent(llm, broker)
+        ag = sage_agent(llm, build=build)
         self.assertEqual(ag.step(sdialog())['kind'], 'CALL')
         a = ag.step(sdialog())  # 실패 관찰 → 오류 질문
         self.assertEqual((a['kind'], a['question']), ('ASK', '어느 지역인가요?'))
@@ -594,8 +656,8 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(ag.history, {(PARK, 'regionId'): 1})
 
     def test_action_cap_is_limit_not_success_or_refusal(self):
-        none = dict(kind='NONE', serverIds=[], adjustments=[])
-        ag = sage_agent(SageLlm([cands(PARK_SET)]), seq(none), max_actions=2)
+        none = dict(kind='ERROR', message='NONE')
+        ag = sage_agent(SageLlm([cands(PARK_SET)]), build=seq(none), max_actions=2)
         kinds = [ag.step(sdialog())['kind'] for _ in range(3)]
         self.assertEqual(kinds, ['CALL', 'CALL', 'LIMIT'])
         self.assertEqual(sum('NONE' in o for o in ag.observations), 2)

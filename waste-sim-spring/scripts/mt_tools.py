@@ -1,6 +1,8 @@
 """평가용 서버 도구 래퍼. 에이전트는 읽기 · 구성 도구만 부른다.
 승인 · 실행 래퍼(scenario_status · confirm · run)는 드라이버의 READY 뒤 단계만 부른다."""
 import json
+import math
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,6 +23,10 @@ REQUIREMENTS_DOC = """find_simulators 의 requirements (공통 요구 스키마,
 - constraints / preferences: [{name, value, unit?}] 사용자가 말한 수치 조건 (constraints 는 반드시, preferences 는 가능하면)
 - evidence: {필드명: 그 값을 말한 사용자 원문}
 find_simulators 최상위: domain, spatialScale, environmentConditions, objective, comparisonAxes, population"""
+BUILD_DOC = """build_scenario (장량동이 아닌 시뮬레이터: bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)
+- 인수: serverId, requirements(find_simulators 와 같은 공통 요구), values{답변키: 값}
+- 아래 결정 목록의 답변키로 승인 전 시나리오를 만든다. 기간은 values.days(없으면 requirements.simulationDuration, 그것도 없으면 기본값)로 한 번 돈다.
+- 결과: UNCONFIRMED(만들어짐, scenarioId) · NEEDS_INPUT(값이 빠진 결정의 답변키 목록) · ERROR(오류 메시지)"""
 
 
 class ServerDown(Exception):
@@ -71,7 +77,7 @@ def tool_docs():
     out = ['## 브로커 list_candidates']
     for c in _call(BROKER, 'list_candidates', {}).get('candidates', []):
         out.append(f"- {c['serverId']}: {c.get('name', '')}" + (' [가상]' if c.get('fictional') else ''))
-    out += ['', REQUIREMENTS_DOC]
+    out += ['', REQUIREMENTS_DOC, '', BUILD_DOC]
     for sid, items in mt_cases.templates().items():
         out.append(f'\n## {sid} 결정 목록')
         for t in items:
@@ -123,6 +129,52 @@ def neighborhood(args):
         return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'),
                     state=state)
     return dict(kind='ERROR', message=r.get('message') or f'알 수 없는 state: {state}')
+
+
+SIBLINGS = {p: s for s, p in PORTS.items() if p != JANGNYANG}
+DAYS = dict(day=1, week=7)
+MISSING = re.compile(r'물어야 할 결정 (\w+) — (.*)')
+
+
+def _days(sid, args):
+    """실험 변수 days 의 값 하나: values.days → requirements.simulationDuration(일 · 주) → 템플릿 기본값."""
+    values = args.get('values') or {}
+    if values.get('days') is not None:
+        return values['days']
+    dur = (args.get('requirements') or {}).get('simulationDuration') or {}
+    if isinstance(dur, dict) and isinstance(dur.get('value'), (int, float)) and dur.get('unit') in DAYS:
+        return math.ceil(dur['value'] * DAYS[dur['unit']])
+    return next(t.get('defaultValue') for t in mt_cases.templates()[sid] if t['answerKey'] == 'days')
+
+
+def build_scenario(port, args):
+    """형제 시뮬레이터(8091~8093)의 build_scenario. 기간(days)을 값 하나짜리 실험 변수로 넣는다(장량동과 같은 단일 실행).
+    관찰 kind: NEEDS_INPUT(missing=[{answerKey, question}]) · UNCONFIRMED(scenarioId, decisions) · ERROR(message)."""
+    sid = SIBLINGS.get(port)
+    if sid is None:
+        return dict(kind='ERROR', message=f'형제 시뮬레이터 포트가 아님: {port}')
+    call = dict(args)
+    values = dict(call.get('values') or {})
+    days = _days(sid, call)
+    values.pop('days', None)
+    call.update(values=values, variableAnswerKey='days', variableValues=[days])
+    r = _call(port, 'build_scenario', call)
+    if '_http5xx' in r:
+        return dict(kind='ERROR', message=r['_http5xx'])
+    if r.get('toolError'):
+        return dict(kind='ERROR', message=_error_text(r))
+    state = r.get('state')
+    if r.get('valid') and state in ('UNCONFIRMED', 'CONFIRMED', 'EXECUTED'):
+        return dict(kind='UNCONFIRMED', decisions=dict(values, days=days), scenarioId=r.get('scenarioId'), state=state)
+    missing = {}
+    for b in r.get('blocks') or []:  # 실행 설정마다 같은 결정이 되풀이된다
+        m = MISSING.search(b)
+        if m:
+            missing.setdefault(m.group(1), dict(answerKey=m.group(1), question=m.group(2)))
+    if missing:
+        return dict(kind='NEEDS_INPUT', missing=list(missing.values()))
+    errors = list(r.get('blocks') or []) + list((r.get('requirementReport') or {}).get('errors') or [])
+    return dict(kind='ERROR', message='; '.join(errors) or f'시나리오가 검증되지 않음: state={state}')
 
 
 # ── READY 뒤 단계(드라이버 전용): 이 컴퓨터의 시뮬레이터 서버만 ──

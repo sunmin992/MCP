@@ -11,6 +11,7 @@ NEEDS_CHOICE 질문에는 기본값 목록을 보였다는 표시로 Action['off
 import json
 import re
 
+import mt_cases
 import mt_llm
 import mt_tools
 from run_feedback_retry import ASK as RETRY
@@ -53,9 +54,12 @@ def block_aspects(message):
 class OursAgent:
     name = 'ours'
 
-    def __init__(self, model, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json):
-        self.model, self.broker, self.neighborhood, self.llm = model, broker, neighborhood, llm
-        self.profile, self.selection, self.last_adjust = None, None, None
+    def __init__(self, model, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json,
+                 build=mt_tools.build_scenario):
+        self.model, self.broker, self.neighborhood, self.llm, self.build = model, broker, neighborhood, llm, build
+        self.profile, self.selection, self.last_adjust, self.sid = None, None, None, None
+        self.defaults = {(sid, t['answerKey']): t.get('defaultValue') for sid, items in mt_cases.templates().items()
+                         for t in items}
         self.pending = None  # ('requery'|'choose'|'decision', 자료)
         self.values, self.origins, self.evidence = {}, {}, {}
         self.ready_keys = None  # 마지막 READY 시나리오의 결정 키. READY 뒤 사용자 턴(거절)에서 고친 값을 읽는다
@@ -134,7 +138,8 @@ class OursAgent:
         return self._server(r['serverIds'][0])  # MATCH
 
     def _server(self, sid):
-        if sid == JANG:
+        if sid in mt_tools.PORTS:  # 장량동 = create_neighborhood_scenario, 형제 = build_scenario
+            self.sid = sid
             return self._scenario()
         return self._act(kind='READY', outcome=dict(serverId=sid, requirements=self.profile['requirements'], decisions={}))
 
@@ -144,18 +149,22 @@ class OursAgent:
                        TEMP)
         return self._server(got['serverId'])
 
-    # ── 장량동 ──
+    # ── 시나리오 구성: 장량동 · 형제 시뮬레이터 ──
     def _scenario(self):
         args = dict(request=self.case['utterance'], requirements=self.profile['requirements'], userUtterances=self.users)
-        if self.selection:
+        # 선택 증명은 그 서버를 고른 MATCH 의 것만 넘긴다(형제 서버는 다른 서버의 selection 을 거절한다)
+        if self.selection and (self.sid == JANG or self.selection.get('serverId') == self.sid):
             args['selection'] = self.selection
         for k, v in (('values', self.values), ('origins', self.origins), ('evidence', self.evidence)):
             if v:
                 args[k] = dict(v)
-        r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
+        if self.sid == JANG:
+            r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
+        else:
+            r = self._tool('build_scenario', self.build, mt_tools.PORTS[self.sid], args)
         if r['kind'] == 'UNCONFIRMED':
             self.ready_keys = list(r.get('decisions') or {})
-            return self._act(kind='READY', outcome=dict(serverId=JANG, requirements=self.profile['requirements'],
+            return self._act(kind='READY', outcome=dict(serverId=self.sid, requirements=self.profile['requirements'],
                                                        decisions=r.get('decisions', {}), scenarioId=r.get('scenarioId')))
         if r['kind'] == 'NEEDS_CHOICE':
             keys = [c['answerKey'] for c in r['choices']]
@@ -188,5 +197,8 @@ class OursAgent:
         for k in keys:
             if got.get(k) is not None:
                 self.values[k], self.origins[k] = got[k], 'USER'
+            elif self.sid != JANG and self.defaults.get((self.sid, k)) is not None:
+                # 형제 서버는 기본값을 받아들인 결정도 values 에 MODEL_DEFAULT 로 넣으라고 한다(서버 차단 메시지)
+                self.values[k], self.origins[k] = self.defaults[(self.sid, k)], 'MODEL_DEFAULT'
             self.evidence[k] = reply  # 값의 근거이자, null 이면 기본값 동의 구절
         return self._scenario()

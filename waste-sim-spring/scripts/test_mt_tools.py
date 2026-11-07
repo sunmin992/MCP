@@ -74,6 +74,48 @@ class MtToolsTest(unittest.TestCase):
             r = mt_tools.neighborhood({})
             self.assertEqual((r['kind'], r['scenarioId'], r['decisions'], r['state']), ('UNCONFIRMED', 'scn-1', {'a': 1}, state))
 
+    # 형제 build_scenario 응답 모양(BuildScenarioTool.call): 결정이 비면 valid=false · state=INVALID · blocks 에 '물어야 할 결정 <키>'
+    def test_build_scenario_missing_decisions_is_needs_input(self):
+        f = fake({'sesId': 'pohang-counter-ses', 'scenarioId': 'scn-9', 'valid': False, 'state': 'INVALID',
+                  'blocks': ['days=5: 물어야 할 결정 counterCount — 창구는 몇 개입니까? (사용자가 기본값 3 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)',
+                             'days=5: 물어야 할 결정 queueDiscipline — 줄은 어떻게 섭니까? (사용자가 기본값 SINGLE_LINE 을(를) ...)',
+                             'days=5: 보류된 결정 reservationShare — reservationMode 이(가) 정해져야 필요한지 알 수 있습니다'],
+                  'requirementReport': {'ready': True, 'checks': [], 'errors': []}})
+        mt_tools.tool = f
+        r = mt_tools.build_scenario(8093, dict(request='창구', values={}, requirements={
+            'simulationDuration': {'value': 5, 'unit': 'day'}}))
+        self.assertEqual(r['kind'], 'NEEDS_INPUT')
+        self.assertEqual([m['answerKey'] for m in r['missing']], ['counterCount', 'queueDiscipline'])
+        self.assertIn('기본값 3', r['missing'][0]['question'])
+        port, name, args = f.calls[0]
+        self.assertEqual((port, name, args['variableAnswerKey'], args['variableValues']), (8093, 'build_scenario', 'days', [5]))
+
+    def test_build_scenario_built_is_unconfirmed(self):
+        mt_tools.tool = fake({'scenarioId': 'scn-1', 'valid': True, 'state': 'UNCONFIRMED', 'blocks': []})
+        r = mt_tools.build_scenario(8091, dict(request='x', values={'truckCount': 2, 'days': 14}))
+        self.assertEqual((r['kind'], r['scenarioId']), ('UNCONFIRMED', 'scn-1'))
+        self.assertEqual(r['decisions'], {'truckCount': 2, 'days': 14})
+        args = mt_tools.tool.calls[0][2]
+        self.assertEqual((args['values'], args['variableValues']), ({'truckCount': 2}, [14]))
+
+    def test_build_scenario_duration_default_and_weeks(self):
+        f = fake({'scenarioId': 's', 'valid': True, 'state': 'UNCONFIRMED'})
+        mt_tools.tool = f
+        mt_tools.build_scenario(8092, dict(request='x', values={}))
+        mt_tools.build_scenario(8092, dict(request='x', values={}, requirements={'simulationDuration': {'value': 2, 'unit': 'week'}}))
+        self.assertEqual([c[2]['variableValues'] for c in f.calls], [[14], [14]])  # 주차 기본 14일 · 2주
+
+    def test_build_scenario_errors(self):
+        mt_tools.tool = fake({'toolError': True, 'response': {'result': {'content': [{'text': '값 범위 밖'}]}}})
+        self.assertEqual(mt_tools.build_scenario(8093, dict(request='x', values={})), dict(kind='ERROR', message='값 범위 밖'))
+        mt_tools.tool = fake({'valid': False, 'state': 'INVALID', 'blocks': ['days=5: 창구 수가 0'],
+                              'requirementReport': {'ready': False, 'errors': ['requiredOutputs 미지원']}})
+        r = mt_tools.build_scenario(8093, dict(request='x', values={}))
+        self.assertEqual(r['kind'], 'ERROR')
+        self.assertIn('창구 수가 0', r['message'])
+        self.assertIn('requiredOutputs 미지원', r['message'])
+        self.assertEqual(mt_tools.build_scenario(8090, dict(request='x', values={}))['kind'], 'ERROR')  # 형제 포트 아님
+
     def test_server_error_raises(self):
         mt_tools.tool = fake(exc=urllib.error.HTTPError('u', 500, 'boom', {}, None))
         mt_tools._alive = lambda port: False

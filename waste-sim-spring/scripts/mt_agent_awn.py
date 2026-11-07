@@ -1,7 +1,7 @@
 """AwN 기준선 에이전트(A). Ask-when-Needed(Wang et al., EMNLP 2025)의 지시 기반 충분성 판단을 한국어로 옮긴다.
 
 매 걸음 LLM 이 반성(의도가 분명한가 · 정보가 충분한가 · 잘못된 정보가 있는가 · 도구 범위 밖인가)한 뒤
-ASK · CALL_BROKER · CALL_SCENARIO · READY · REFUSE 가운데 하나를 낸다. 도구는 step 안에서 부르고
+ASK · CALL_BROKER · CALL_SCENARIO · CALL_BUILD · READY · REFUSE 가운데 하나를 낸다. 도구는 step 안에서 부르고
 관찰은 에이전트 자신의 기록에 남겨 다음 걸음 프롬프트로 준다. 브로커는 사용자 발화 없이(근거 검사 없이) 부른다.
 계약은 mt_agent_ours 와 같다. serverAspects · offered 는 붙이지 않는다.
 """
@@ -23,6 +23,7 @@ INSTRUCTION = """너는 사용자의 요청을 받아 시뮬레이션 도구를 
 - REFUSE: 요청이 도구 범위 밖이면 수행할 수 없다고 말한다.
 - CALL_BROKER: 정보가 충분하면 find_simulators 를 부른다. profile 에 {domain, spatialScale?, requirements{...}} 를 넣는다.
 - CALL_SCENARIO: 장량동 시뮬레이터(jangnyang-waste-sim)이면 create_neighborhood_scenario 를 부른다. profile 의 requirements 와 values{답변키: 값} 을 넣는다.
+- CALL_BUILD: 장량동이 아닌 시뮬레이터(bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)이면 그 시뮬레이터의 build_scenario 를 부른다. serverId 와 profile 의 requirements, values{답변키: 값} 을 넣는다.
 - READY: 도구 결과로 실행 준비가 끝났으면 serverId 에 고른 시뮬레이터를 넣는다.
 정보가 충분할 때에만 도구를 호출한다. 도구 결과는 대화 기록의 '도구' 줄로 주어지며, 그 결과를 보고 다음 행동을 정한다.
 thought 에 반성 내용을 짧게 적는다. 쓰지 않는 칸은 null 로 둔다.
@@ -32,7 +33,7 @@ thought 에 반성 내용을 짧게 적는다. 쓰지 않는 칸은 null 로 둔
 NULLABLE = dict(type=['string', 'null'])
 SCHEMA = dict(type='object', required=['thought', 'action', 'question', 'profile', 'serverId', 'values'], properties=dict(
     thought=dict(type='string'),
-    action=dict(type='string', enum=['ASK', 'CALL_BROKER', 'CALL_SCENARIO', 'READY', 'REFUSE']),
+    action=dict(type='string', enum=['ASK', 'CALL_BROKER', 'CALL_SCENARIO', 'CALL_BUILD', 'READY', 'REFUSE']),
     question=NULLABLE, profile=dict(type=['object', 'null']), serverId=NULLABLE, values=dict(type=['object', 'null'])))
 
 
@@ -43,10 +44,11 @@ def dumps(v):
 class AwnAgent:
     name = 'awn'
 
-    def __init__(self, model, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json):
-        self.model, self.broker, self.neighborhood, self.llm = model, broker, neighborhood, llm
+    def __init__(self, model, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json,
+                 build=mt_tools.build_scenario):
+        self.model, self.broker, self.neighborhood, self.llm, self.build = model, broker, neighborhood, llm, build
         self.system, self.log, self.seen = None, [], 0
-        self.found, self.scenario = None, None  # 마지막 성공 호출: (profile, serverIds) · UNCONFIRMED outcome
+        self.found, self.scenario, self.sid = None, None, JANG  # 마지막 성공 호출: (profile, serverIds) · UNCONFIRMED outcome
 
     def step(self, dialog):
         if self.system is None:
@@ -68,6 +70,12 @@ class AwnAgent:
             args = dict(request=dialog['case']['utterance'], requirements=profile.get('requirements', {}),
                         values=out.get('values') or {})
             return self._call('create_neighborhood_scenario', self.neighborhood, args)
+        if act == 'CALL_BUILD':  # 포트를 모르는 serverId 는 래퍼가 ERROR 관찰로 돌려준다
+            sid = out.get('serverId')
+            args = dict(request=dialog['case']['utterance'], requirements=profile.get('requirements', {}),
+                        values=out.get('values') or {})
+            self.sid = sid
+            return self._call('build_scenario', self.build, mt_tools.PORTS.get(sid), args)
         return dict(kind='READY', outcome=self._outcome(out.get('serverId'), profile), calls=[])
 
     def _call(self, tool, fn, *args):
@@ -76,13 +84,14 @@ class AwnAgent:
         if obs['kind'] in ('MATCH', 'CHOOSE'):
             self.found = (args[0], obs['serverIds'])
         if obs['kind'] == 'UNCONFIRMED':
-            self.scenario = dict(serverId=JANG, requirements=args[0]['requirements'], decisions=obs.get('decisions', {}),
+            sid = JANG if tool == 'create_neighborhood_scenario' else self.sid
+            self.scenario = dict(serverId=sid, requirements=args[-1]['requirements'], decisions=obs.get('decisions', {}),
                                  scenarioId=obs.get('scenarioId'))
         call = dict(tool=tool, args=list(args))
         return dict(kind='CALL', call=call, calls=[dict(call, observation=obs)])
 
     def _outcome(self, sid, profile):
-        if self.scenario and sid in (JANG, None):
+        if self.scenario and sid in (self.scenario['serverId'], None):
             return self.scenario
         if self.found:
             prof, ids = self.found

@@ -327,8 +327,10 @@ def dumps(v):
 class SageAgent:
     name = 'sage'
 
-    def __init__(self, model, config, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json):
+    def __init__(self, model, config, broker=mt_tools.broker, neighborhood=mt_tools.neighborhood, llm=mt_llm.chat_json,
+                 build=mt_tools.build_scenario):
         self.model, self.config, self.broker, self.neighborhood, self.llm = model, config, broker, neighborhood, llm
+        self.build = build
         tpls = mt_cases.templates()
         self.tpl = {(sid, t['answerKey']): t for sid, items in tpls.items() for t in items}
         self.rm, self.keys = domain_model(tpls), {sid: {t['answerKey'] for t in items} for sid, items in tpls.items()}
@@ -435,6 +437,13 @@ class SageAgent:
             obs = self.neighborhood(*args)
             if obs['kind'] == 'UNCONFIRMED':
                 self.ready = dict(serverId=JANG, requirements=reqs, decisions=obs.get('decisions', {}),
+                                  scenarioId=obs.get('scenarioId'))
+        elif sid in mt_tools.PORTS:  # 형제 시뮬레이터: 후보의 인수를 그대로 build_scenario 로
+            tool, args = 'build_scenario', [mt_tools.PORTS[sid], dict(request=dialog['case']['utterance'], requirements=reqs,
+                                                                      values=values)]
+            obs = self.build(*args)
+            if obs['kind'] == 'UNCONFIRMED':
+                self.ready = dict(serverId=sid, requirements=reqs, decisions=obs.get('decisions', {}),
                                   scenarioId=obs.get('scenarioId'))
         else:
             tool, args = 'find_simulators', [dict(domain=c.get('domain'), requirements=reqs), None]
