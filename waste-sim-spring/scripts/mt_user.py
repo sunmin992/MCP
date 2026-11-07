@@ -1,5 +1,5 @@
 """사용자 시뮬레이터. LLM 은 질문이 묻는 항목만 고르고, 답 문장은 코드가 준비된 답으로 만든다."""
-from mt_cases import aspect_vocabulary, card, said
+from mt_cases import aspect_vocabulary, card, said, templates
 from mt_llm import chat_json
 
 MODEL = 'gemma2:9b'
@@ -8,9 +8,13 @@ SYSTEM = ('당신은 시뮬레이션을 부탁한 사용자다. 시스템의 질
 
 
 def _stated(case, aspect):
-    """사용자가 이미 말한(의도에 값이 있는) 항목인가: 기대 요구에 있는 항목, 또는 expectedDecisions 에 있는 결정."""
+    """사용자가 이미 말한(의도에 값이 있는) 항목인가: 기대 요구에 있는 항목, 또는 기본값과 다른 expectedDecisions 결정.
+    기본값과 같은 결정은 기본값을 받아들이는 것과 같다."""
     if aspect.startswith('decision:'):
-        return aspect.split(':', 1)[1] in case.get('expectedDecisions', {})
+        k = aspect.split(':', 1)[1]
+        want = case.get('expectedDecisions', {})
+        default = {t['answerKey']: t.get('defaultValue') for t in templates().get(case.get('expectedServer'), [])}
+        return k in want and want[k] != default.get(k)
     reqs = case.get('expected', {}).get('requirements', {})
     kind, _, name = aspect.partition('.')
     if kind in ('constraints', 'preferences'):

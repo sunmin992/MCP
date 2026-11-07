@@ -76,6 +76,15 @@ class IntendedDecisionTest(unittest.TestCase):
         r = mt_user.reply(M24, '?', ['decision:truckCount', 'decision:seeds'], llm=fake([]))
         self.assertEqual(r['text'], SAID + ' 나머지는 그대로 해줘')  # seeds 는 의도에 없다
 
+    def test_intended_decision_equal_to_default_is_accepting_default(self):
+        e01 = dict(M24, priorTurns=[], expectedDecisions={'truckType': 'LARGE_5TON', 'truckCount': 2})  # 5톤 = 기본값
+        r = mt_user.reply(e01, '차량 크기는요?', None, llm=fake(['decision:truckType']))
+        self.assertEqual(r['text'], '상관없어, 기본값으로')
+        r = mt_user.reply(e01, '?', ['decision:truckType'], llm=fake([]))
+        self.assertEqual(r['text'], '나머지는 그대로 해줘')
+        r = mt_user.reply(e01, '?', ['decision:truckType', 'decision:truckCount'], llm=fake([]))
+        self.assertEqual(r['text'], f"아까 말한 대로예요: {M24['utterance']} 나머지는 그대로 해줘")
+
     def test_choose_without_answer_names_expected_server(self):
         r = mt_user.reply(M24, '어느 시뮬레이터로 할까요?', None, llm=fake(['choose']))
         self.assertEqual(r['text'], '생활폐기물 수거 블록 시뮬레이터 (임의 지역 공개 지도 블록 구성 지원) 쪽으로 해 줘')
