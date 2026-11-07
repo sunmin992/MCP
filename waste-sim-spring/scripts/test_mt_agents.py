@@ -617,7 +617,8 @@ class SageAgentTest(unittest.TestCase):
 
     def test_neighborhood_args_have_contract_shape(self):
         bad = dict(id='c1', serverId=JANG, domain='waste-collection', args=dict(
-            regionId='덕명동', truckType='SMALL_1TON', values=dict(truckCount=2), evidence=dict(regionId='덕명동')))
+            regionId='덕명동', truckType='SMALL_1TON', values=dict(truckCount=2), evidence=dict(regionId='덕명동'),
+            origins=dict(truckType='MODEL_DEFAULT')))  # 실연습 E16: 모델이 낸 origins 가 requirements 로 가 'Unknown requirement'
         nb = seq(dict(kind='UNCONFIRMED', decisions={}))
         sage_agent(SageLlm([cands(bad)]), neighborhood=nb).step(sdialog())
         self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
