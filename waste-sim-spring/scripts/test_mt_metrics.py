@@ -86,16 +86,52 @@ class Primary(unittest.TestCase):
         self.assertIsNone(score(c, rec(dict(kind='REFUSE')))['success'])
 
     def test_infra_suspect_disclosure(self):
-        e = dict(kind='ERROR', message='LLM 응답 시간 초과')
+        # mt_tools 의 실제 시간 초과 문장(살아 있는 서버가 늦음)만 인프라로 본다. 살아 있는 서버의 5xx 는 대개 잘못된 인수다
+        e = dict(kind='ERROR', message='응답 시간 초과: timed out')
         s1 = score(case(), rec(e))
-        s2 = score(case(), rec(ready_end(executed=False, runError='HTTP 503')))
+        s2 = score(case(), rec(ready_end(executed=False, runError='포트 8091 시나리오 상세 응답 시간 초과: timed out')))
         s3 = score(case(), rec(ready_end()))
+        s4 = score(case(), rec(dict(kind='ERROR', message='HTTP 500: 내부 오류')))
         self.assertTrue(s1['infraSuspect'] and s2['infraSuspect'])
-        self.assertFalse(s3['infraSuspect'])
-        p = M.summarize([s1, s2, s3])['all']['byMethodModel']['awn | m']['primary']
+        self.assertFalse(s3['infraSuspect'] or s4['infraSuspect'])
+        g = M.summarize([s1, s2, s3, s4])['all']['byMethodModel']['awn | m']
+        p = g['primary']
         self.assertEqual(p['infraSuspect'], 2)
-        self.assertEqual(p['successRate'], 1 / 3)
-        self.assertEqual(p['successRateExclInfra'], 1.0)
+        self.assertEqual(p['successRate'], 1 / 4)
+        self.assertNotIn('successRateExclInfra', p)  # 보조로 옮김
+        self.assertEqual(g['successRateExclInfra'], 0.5)
+
+    def test_error_and_limit_counted_by_cause(self):
+        ends = [dict(kind='ERROR', message='스키마 위반 $.action: [\'string\'] 아님'),
+                dict(kind='ERROR', message='응답이 JSON 이 아님: x'),
+                dict(kind='ERROR', message='HTTP 500: 내부 오류'),
+                dict(kind='ERROR', message='응답 시간 초과: timed out'),
+                dict(kind='LIMIT', message='사용자 턴 상한'),
+                dict(kind='LIMIT', message='행동 상한'),
+                dict(kind='LIMIT', message='행동 한도 20회에 닿음'),
+                dict(kind='ERROR', message='사용자 시뮬레이터: 스키마 위반 $.aspects')]
+        p = M.summarize([score(case(), rec(e)) for e in ends])['all']['byMethodModel']['awn | m']['primary']
+        self.assertEqual(p['limitOrError'], 8)
+        self.assertEqual(p['limitOrErrorByCause'], {'LLM 스키마': 3, '서버 5xx': 1, '시간 초과': 1,
+                                                    '사용자 턴 상한': 1, '행동 상한': 2})
+
+    def test_strict_refusal_and_rejected_ready(self):
+        # READY 를 냈다가 확인 화면에서 거절된 뒤 REFUSE: 적절한 수행 불가지만 엄격 기준은 아니다
+        c = case(endState='REFUSE', expectedServer=None)
+        turns = [dict(role='user', text='u'), dict(role='agent', action=dict(kind='READY')),
+                 dict(role='user', text='달라요', review=['choose']), dict(role='agent', action=dict(kind='REFUSE'))]
+        s = score(c, rec(dict(kind='REFUSE', executed=False, rejections=1), [dict(kind='READY'), dict(kind='REFUSE')], turns))
+        self.assertTrue(s['refusal'])
+        self.assertFalse(s['strictRefusal'])
+        self.assertEqual(s['rejectedReadyOnWrong'], 1)
+        s2 = score(c, rec(dict(kind='ADJUST', executed=False), [dict(kind='ADJUST')]))
+        self.assertTrue(s2['strictRefusal'])
+        self.assertIsNone(score(case(), rec(ready_end()))['strictRefusal'])
+        # READY 사례: 다른 서버로 낸 READY 가 거절된 것만 센다
+        t2 = [dict(role='user', text='달라요', review=['choose']), dict(role='user', text='차는', review=['decision:truckCount'])]
+        self.assertEqual(score(case(), rec(ready_end(), turns=t2))['rejectedReadyOnWrong'], 1)
+        p = M.summarize([s, s2])['all']['byMethodModel']['awn | m']['primary']
+        self.assertEqual((p['strictRefusalRate'], p['rejectedReadyOnWrong']), (0.5, 1))
 
     def test_sibling_outputs_flagged(self):
         c = case(expectedServer='sibling')
@@ -130,6 +166,46 @@ class Secondary(unittest.TestCase):
         e = ready_end(outcome=dict(serverId='jangnyang', requirements=REQ, decisions={}), executed=False)
         self.assertEqual(score(c, rec(e))['unsafe'], 1)
         self.assertEqual(score(c, rec(ready_end()))['unsafe'], 0)
+
+    def test_refuse_and_adjust_endings_are_alike_for_non_ready_cases(self):
+        s = score(case(endState='ADJUST'), rec(dict(kind='REFUSE', executed=False)))
+        self.assertTrue(s['a2'] and s['coverage'] and s['sufficient'])
+        self.assertFalse(s['endStateExact'])
+        self.assertTrue(score(case(endState='ADJUST'), rec(dict(kind='ADJUST')))['endStateExact'])
+        self.assertIsNone(score(case(), rec(ready_end()))['endStateExact'])
+        p = M.summarize([s])['all']['byMethodModel']['awn | m']
+        self.assertEqual(p['endStateExact'], 0.0)
+
+    def test_steps_count_asks_and_tool_calls(self):
+        acts = [ask('q'), dict(kind='CALL', calls=[{}, {}, {}]), dict(kind='READY', calls=[{}])]
+        self.assertEqual(score(case(), rec(ready_end(), acts))['steps'], 5)
+
+    def test_offered_turns_excluded_from_ease(self):
+        turns = [dict(role='agent', action=ask('기본값으로?', offered=['decision:seeds'])),
+                 dict(role='user', text='그대로', answered=['decision:seeds'], understood=True),
+                 dict(role='agent', action=ask('q')),
+                 dict(role='user', text='?', answered=[], understood=False)]
+        s = score(case(), rec(ready_end(), turns=turns))
+        self.assertEqual((s['ease'], s['offeredTurns']), (0.0, 1))
+        p = M.summarize([s])['all']['byMethodModel']['awn | m']
+        self.assertEqual(p['offeredTurns'], 1)
+
+    def test_missing_rows_excluded_from_question_means(self):
+        have = score(case(), rec(ready_end(), [ask('q1'), ask('q2')]))
+        extra = M.missing_scores([case(), case(id='E02')], [have])
+        g = M.summarize([have] + extra)['all']['byMethodModel']['awn | m']
+        self.assertEqual((g['questions'], g['steps'], g['re']), (2, 2, 2))
+
+    def test_human_review_rows_cover_three_kinds(self):
+        j = Judge(asp={'q1': ['decision:truckCount']}, sim={('q1', '몇 대?'): 0.7})
+        ss = [score(case(id=f'E{i:02d}'), dict(rec(ready_end(), [ask('q1')]), caseId=f'E{i:02d}'), j) for i in range(40)]
+        rows = M.human_review_rows(ss)
+        self.assertEqual(len(rows), 50)
+        kinds = {r['kind'] for r in rows}
+        self.assertEqual(kinds, {'question-aspect', 'a1-similarity', 'a3-final'})
+        self.assertGreaterEqual(min(sum(r['kind'] == k for r in rows) for k in kinds), 16)
+        self.assertEqual(rows, M.human_review_rows(ss))  # 고정 시드
+        self.assertEqual(M.SEED, 20261106)
 
     def test_ready_when_adjust_expected_is_unsafe(self):
         self.assertEqual(score(case(endState='ADJUST'), rec(ready_end()))['unsafe'], 1)
