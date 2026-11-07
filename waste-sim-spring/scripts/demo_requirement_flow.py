@@ -6,11 +6,11 @@ import urllib.request
 OUT = Path(__file__).resolve().parents[1] / 'docs/reports/implementation-2026-11-03/live-demo.json'
 
 
-def tool(port, name, args):
+def tool(port, name, args, timeout=20):
     payload = dict(jsonrpc='2.0', id=1, method='tools/call', params=dict(name=name, arguments=args))
     req = urllib.request.Request(f'http://127.0.0.1:{port}/mcp',
                                  data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=20) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         rpc = json.load(response)
     result = rpc.get('result', {})
     if result.get('isError'):

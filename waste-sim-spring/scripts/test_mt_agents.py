@@ -109,8 +109,9 @@ class OursTest(unittest.TestCase):
         self.assertEqual(a['serverAspects'], ['decision:truckType', 'decision:truckCount', 'decision:seeds'])
 
     def test_ours_ready_on_unconfirmed(self):
-        a = agent(seq(MATCH), seq(dict(kind='UNCONFIRMED', decisions={'days': 2}))).step(dialog())
+        a = agent(seq(MATCH), seq(dict(kind='UNCONFIRMED', decisions={'days': 2}, scenarioId='scn-1'))).step(dialog())
         self.assertEqual(a['kind'], 'READY')
+        self.assertEqual(a['outcome']['scenarioId'], 'scn-1')  # 드라이버가 확인 · 실행할 시나리오
         self.assertEqual(a['outcome']['serverId'], JANG)
         self.assertEqual(a['outcome']['decisions'], {'days': 2})
         self.assertEqual(a['outcome']['requirements']['regionId'], '덕명동')
@@ -219,14 +220,16 @@ class AwnTest(unittest.TestCase):
         self.assertIn('NEEDS_CHOICE', llm.calls[1][2])
 
     def test_awn_ready_from_last_unconfirmed(self):
-        nb = seq(dict(kind='UNCONFIRMED', decisions={'days': 1}), dict(kind='UNCONFIRMED', decisions={'days': 2}))
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'days': 1}, scenarioId='scn-1'),
+                 dict(kind='UNCONFIRMED', decisions={'days': 2}, scenarioId='scn-2'))
         llm = seq(step_json('CALL_SCENARIO', profile=PROFILE, values={}), step_json('CALL_SCENARIO', profile=PROFILE, values={}),
                   step_json('READY', serverId=JANG, profile=dict(domain='x', requirements={})))
         ag = awn(llm, neighborhood=nb)
         ag.step(dialog()), ag.step(dialog())
         a = ag.step(dialog())
         self.assertEqual(a['kind'], 'READY')
-        self.assertEqual(a['outcome'], dict(serverId=JANG, requirements=PROFILE['requirements'], decisions={'days': 2}))
+        self.assertEqual(a['outcome'], dict(serverId=JANG, requirements=PROFILE['requirements'], decisions={'days': 2},
+                                            scenarioId='scn-2'))
 
     def test_awn_ready_after_match_uses_chosen_server(self):
         choose = dict(kind='CHOOSE', serverIds=[JANG, 'pohang-parking-sim'], adjustments=[])
@@ -500,7 +503,7 @@ ASK_TRUCK = dict(questions=[dict(id='q1', text='트럭 종류는요?', targetCan
 @mock.patch.object(mt_tools, '_call', lambda port, name, args: {'candidates': [{'serverId': JANG, 'name': '장량동'}]})
 class SageAgentTest(unittest.TestCase):
     def test_ask_update_call_ready(self):
-        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckType': 'SMALL_1TON', 'days': 30}))
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckType': 'SMALL_1TON', 'days': 30}, scenarioId='scn-1'))
         llm = SageLlm([cands(JANG_UNK), cands(JANG_SET)], [ASK_TRUCK],
                       [dict(constraints=[dict(tool=JANG, param='truckType', op='eq', value='SMALL_1TON')])])
         ag = sage_agent(llm, neighborhood=nb)
@@ -515,7 +518,7 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(a['calls'][0]['observation']['kind'], 'UNCONFIRMED')
         a = ag.step(sdialog('작은 트럭'))
         self.assertEqual(a['outcome'], dict(serverId=JANG, requirements={'regionId': '덕명동'},
-                                            decisions={'truckType': 'SMALL_1TON', 'days': 30}))
+                                            decisions={'truckType': 'SMALL_1TON', 'days': 30}, scenarioId='scn-1'))
         self.assertEqual(ag.history, {(JANG, 'truckType'): 1})
         self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
         self.assertEqual(ag.log['end'], 'READY')

@@ -76,7 +76,8 @@ class AwnAgent:
         if obs['kind'] in ('MATCH', 'CHOOSE'):
             self.found = (args[0], obs['serverIds'])
         if obs['kind'] == 'UNCONFIRMED':
-            self.scenario = dict(serverId=JANG, requirements=args[0]['requirements'], decisions=obs.get('decisions', {}))
+            self.scenario = dict(serverId=JANG, requirements=args[0]['requirements'], decisions=obs.get('decisions', {}),
+                                 scenarioId=obs.get('scenarioId'))
         call = dict(tool=tool, args=list(args))
         return dict(kind='CALL', call=call, calls=[dict(call, observation=obs)])
 

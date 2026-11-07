@@ -1,12 +1,17 @@
-"""평가용 서버 도구 래퍼. 읽기 · 구성 도구만 부른다."""
+"""평가용 서버 도구 래퍼. 에이전트는 읽기 · 구성 도구만 부른다.
+승인 · 실행 래퍼(scenario_status · confirm · run)는 드라이버의 READY 뒤 단계만 부른다."""
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import demo_requirement_flow
 import mt_cases
 
 BROKER, JANGNYANG = 8089, 8090
+PORTS = {'jangnyang-waste-sim': 8090, 'bukgu-district-waste-sim': 8091, 'pohang-parking-sim': 8092,
+         'pohang-counter-sim': 8093}
+RUN_TIMEOUT = 1800  # 반복 30회 실행은 몇 분 걸릴 수 있다
 tool = demo_requirement_flow.tool  # 테스트가 바꿔 끼운다
 
 REQUIREMENTS_DOC = """find_simulators 의 requirements (공통 요구 스키마, 모든 필드 선택):
@@ -29,6 +34,7 @@ def _alive(port):
             urllib.request.urlopen(f'http://127.0.0.1:{port}{path}', timeout=5).close()
             return True
         except urllib.error.HTTPError as e:
+            e.close()
             if e.code != 404:
                 return True
         except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
@@ -36,10 +42,10 @@ def _alive(port):
     return True  # 두 경로 모두 404 = 응답은 했다
 
 
-def _call(port, name, args):
+def _call(port, name, args, **kw):
     """살아 있는 서버의 5xx 는 {'_http5xx': 메시지} 로 돌려준다(호출한 쪽이 ERROR 관찰로 바꾼다)."""
     try:
-        return tool(port, name, args)
+        return tool(port, name, args, **kw)
     except urllib.error.HTTPError as e:
         if e.code >= 500:
             if not _alive(port):
@@ -114,5 +120,42 @@ def neighborhood(args):
         decisions = {}
         for group in (r.get('decisionRoles') or {}).values():
             decisions.update(group)
-        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'))
+        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'))
     return dict(kind='ERROR', message=r.get('message') or f'알 수 없는 state: {state}')
+
+
+# ── READY 뒤 단계(드라이버 전용): 이 컴퓨터의 시뮬레이터 서버만 ──
+def _local(port):
+    if port not in PORTS.values():
+        raise ValueError(f'시뮬레이터 포트가 아님: {port}')
+
+
+def scenario_status(port, scenarioId):
+    _local(port)
+    return _call(port, 'get_scenario_status', dict(scenarioId=scenarioId))
+
+
+def confirm(port, scenarioId):
+    """확인 화면의 승인 버튼과 같은 요청. 사용자 시뮬레이터가 대조를 마쳤으므로 발화 · 해석 확인도 함께 보낸다.
+    성공이면 {scenarioId, confirmToken, ...}, 서버가 거절하면 {errors: [...]}."""
+    _local(port)
+    url = f'http://127.0.0.1:{port}/api/scenarios/{urllib.parse.quote(scenarioId)}/confirm?spokenAcknowledged=true'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=b'', method='POST'), timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode('utf-8', 'replace')
+        e.close()
+        if e.code >= 500 and not _alive(port):
+            raise ServerDown(f'포트 {port} 승인 HTTP {e.code}, 응답 없음') from e
+        try:
+            return json.loads(body)
+        except ValueError:
+            return {'errors': [f'HTTP {e.code}: {body[:200]}']}
+    except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+        raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
+
+
+def run(port, scenarioId, token):
+    _local(port)
+    return _call(port, 'run_scenario_by_token', dict(scenarioId=scenarioId, confirmToken=token), timeout=RUN_TIMEOUT)

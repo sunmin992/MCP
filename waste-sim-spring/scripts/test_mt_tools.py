@@ -60,11 +60,12 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(f.calls[1][2]['userUtterances'], ['x'])
 
     def test_neighborhood_merges_decisions(self):
-        mt_tools.tool = fake({'state': 'UNCONFIRMED', 'valid': True, 'decisionRoles': {
+        mt_tools.tool = fake({'state': 'UNCONFIRMED', 'valid': True, 'scenarioId': 'scn-1', 'decisionRoles': {
             'intentGiven': {'a': 1}, 'intentDefaults': {'b': 2}, 'dataFromRegion': {}, 'dataGaps': {}, 'assumptions': {'c': 3}}})
         r = mt_tools.neighborhood({})
         self.assertEqual(r['kind'], 'UNCONFIRMED')
         self.assertEqual(r['decisions'], {'a': 1, 'b': 2, 'c': 3})
+        self.assertEqual(r['scenarioId'], 'scn-1')
 
     def test_server_error_raises(self):
         mt_tools.tool = fake(exc=urllib.error.HTTPError('u', 500, 'boom', {}, None))
@@ -102,11 +103,14 @@ class MtToolsTest(unittest.TestCase):
         with mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=urllib.error.URLError('x')):
             self.assertFalse(mt_tools._alive(8090))
 
-    def test_never_calls_approval_tools(self):
-        with open(mt_tools.__file__, encoding='utf-8') as f:
-            src = f.read()
-        self.assertNotIn('confirm', src)
-        self.assertNotIn('run_scenario', src)
+    def test_agents_never_call_approval_tools(self):
+        # 승인 · 실행은 드라이버의 READY 뒤 단계만 부른다(mt_tools.confirm · run). 에이전트 코드에는 없어야 한다
+        import mt_agent_awn, mt_agent_ours, mt_agent_sage
+        for m in (mt_agent_awn, mt_agent_ours, mt_agent_sage):
+            with open(m.__file__, encoding='utf-8') as f:
+                src = f.read()
+            for word in ('confirm', 'run_scenario', 'mt_tools.run', 'scenario_status'):
+                self.assertNotIn(word, src, m.__name__)
 
     def test_connection_refused_raises(self):
         mt_tools.tool = fake(exc=urllib.error.URLError('refused'))

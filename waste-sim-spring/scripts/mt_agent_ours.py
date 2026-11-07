@@ -148,7 +148,7 @@ class OursAgent:
         r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
         if r['kind'] == 'UNCONFIRMED':
             return self._act(kind='READY', outcome=dict(serverId=JANG, requirements=self.profile['requirements'],
-                                                       decisions=r.get('decisions', {})))
+                                                       decisions=r.get('decisions', {}), scenarioId=r.get('scenarioId')))
         if r['kind'] == 'NEEDS_CHOICE':
             keys = [c['answerKey'] for c in r['choices']]
             return self._ask([f'decision:{k}' for k in keys], dict(choices=r['choices']), ('decision', r['choices']),

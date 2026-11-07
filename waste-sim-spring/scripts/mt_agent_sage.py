@@ -433,7 +433,8 @@ class SageAgent:
                                                                 values=values)]
             obs = self.neighborhood(*args)
             if obs['kind'] == 'UNCONFIRMED':
-                self.ready = dict(serverId=JANG, requirements=reqs, decisions=obs.get('decisions', {}))
+                self.ready = dict(serverId=JANG, requirements=reqs, decisions=obs.get('decisions', {}),
+                                  scenarioId=obs.get('scenarioId'))
         else:
             tool, args = 'find_simulators', [dict(domain=c.get('domain'), requirements=reqs), None]
             obs = self.broker(*args)

@@ -1,12 +1,14 @@
 """다중 턴 질문 평가 대화 드라이버. 사례마다 새 에이전트로 대화를 돌려 기록을 남긴다."""
 import argparse
 import json
+import os
 from pathlib import Path
 
 import mt_agent_awn
 import mt_agent_ours
 import mt_agent_sage
 import mt_cases
+import mt_execute
 import mt_llm
 import mt_tools
 from mt_user import reply
@@ -21,8 +23,12 @@ FACTORIES = dict(
 )
 
 
-def _dialogue(case, agent, user):
-    """질문 대화 단계. READY 이후 단계(승인 · 실행 · 결과 확인)는 run_case 에서 이 뒤에 붙인다."""
+END_KINDS = {'READY', 'ADJUST', 'REFUSE', 'ERROR', 'LIMIT'}
+
+
+def _dialogue(case, agent, user, on_ready=lambda outcome, turns: None):
+    """질문 대화. READY 마다 on_ready 를 부르고, 거절 문장이 오면 사용자 턴으로 넣어 같은 에이전트로 잇는다
+    (사용자 턴 한도는 질문 답과 공유)."""
     prior = [dict(role='agent' if t['role'] == 'assistant' else t['role'], text=t['text'])
              for t in case.get('priorTurns', [])]
     turns = prior + [dict(role='user', text=case['utterance'])]
@@ -49,15 +55,37 @@ def _dialogue(case, agent, user):
             replies += 1
             turns.append(dict(role='user', text=r['text'], answered=r.get('answered'),
                               understood=r.get('understood')))
+        elif kind == 'READY' and (rej := on_ready(a.get('outcome') or {}, turns)):
+            if replies >= MAX_USER:
+                end = dict(kind='LIMIT', message='사용자 턴 상한')
+                break
+            replies += 1
+            turns.append(dict(role='user', text=rej['reply'], review=rej['mismatches']))
         else:
-            end = dict(kind=kind, **{k: a[k] for k in ('outcome', 'message') if a.get(k) is not None})
+            if kind not in END_KINDS:
+                end = dict(kind='ERROR', message=f'알 수 없는 행동: {kind}')
+            else:
+                end = dict(kind=kind, **{k: a[k] for k in ('outcome', 'message') if a.get(k) is not None})
+            if kind == 'ERROR' and a.get('message'):
+                errors.append(a['message'])
             break
     return turns, actions, errors, end
 
 
 def run_case(case, agent, user=reply) -> dict:
-    turns, actions, errors, end = _dialogue(case, agent, user)
-    # 여기가 READY 이후 단계(Task 8b) 를 끼울 자리
+    post = dict(approvedAtFirstReview=False, rejections=0, executed=False)
+
+    def on_ready(outcome, turns):
+        """READY 뒤 단계: 대조해 거절이면 {reply, mismatches} 를 돌려 대화를 잇고, 아니면 승인 · 실행 결과를 남긴다."""
+        r = mt_execute.stage(case, outcome, turns)
+        if r['reply']:
+            return r
+        post['approvedAtFirstReview'] = r['approve'] and not any('review' in t for t in turns)
+        post.update(r.get('fields', {}))
+
+    turns, actions, errors, end = _dialogue(case, agent, user, on_ready)
+    post['rejections'] = sum(1 for t in turns if 'review' in t)  # 대화로 돌려보낸 거절만 센다
+    end.update(post)
     rec = dict(caseId=case['id'], agent=getattr(agent, 'name', '?'), model=getattr(agent, 'model', None),
                turns=turns, actions=actions, end=end, errors=errors)
     if hasattr(agent, 'config'):
@@ -75,12 +103,17 @@ def main(argv=None):
     p.add_argument('--allow-draft', action='store_true')
     p.add_argument('--cases-file', default=str(EVAL / 'cases.jsonl'))
     a = p.parse_args(argv)
+    names = a.agents.split(',')
+    if unknown := [n for n in names if n not in FACTORIES]:
+        raise SystemExit(f'알 수 없는 에이전트: {unknown}')
     cases = mt_cases.load_cases(a.cases_file, a.allow_draft)
     if a.cases:
         want = a.cases.split(',')
+        if unknown := sorted(set(want) - {c['id'] for c in cases}):
+            raise SystemExit(f'알 수 없는 사례 id: {unknown}')
         cases = [c for c in cases if c['id'] in want]
     base = EVAL / ('draft' if a.allow_draft else 'runs')
-    for name in a.agents.split(','):
+    for name in names:
         out = base / f"{name}-{a.model.replace(':', '-')}"
         out.mkdir(parents=True, exist_ok=True)
         for c in cases:
@@ -88,12 +121,19 @@ def main(argv=None):
             if f.exists():
                 continue
             try:
-                rec = run_case(c, FACTORIES[name](a.model))
+                rec = run_case(c, FACTORIES[name](a.model), reply)
             except mt_tools.ServerDown as e:
                 raise SystemExit(f'서버 중단: {e}')
-            f.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding='utf-8')
-            n = sum(1 for t in rec['turns'] if t['role'] == 'user') - 1
-            print(f"{name} {c['id']} end={rec['end']['kind']} 질문답={n}", flush=True)
+            tmp = f.with_suffix('.tmp')  # 중간에 끊겨도 잘린 기록이 남아 다음 실행이 건너뛰지 않게
+            try:
+                tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding='utf-8')
+                os.replace(tmp, f)
+            finally:
+                tmp.unlink(missing_ok=True)
+            n = sum(1 for t in rec['turns'][len(c.get('priorTurns', [])):] if t['role'] == 'user') - 1
+            e = rec['end']
+            print(f"{name} {c['id']} end={e['kind']} 질문답={n} 거절={e['rejections']} 실행={e['executed']}"
+                  f" 결과={e.get('outputsPresent')}", flush=True)
 
 
 if __name__ == '__main__':

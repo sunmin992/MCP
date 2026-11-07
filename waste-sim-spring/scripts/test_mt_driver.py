@@ -1,7 +1,14 @@
+import io
+import json
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
 
 import mt_llm
 import mt_tools
+import run_multiturn_eval as drv
 from run_multiturn_eval import run_case
 
 CASE = dict(id='T1', utterance='덕명동 쓰레기 수거를 돌려줘')
@@ -31,6 +38,11 @@ user.offered = []
 
 
 class DriverTest(unittest.TestCase):
+    def setUp(self):  # 승인 · 실행 단계는 test_mt_execute 가 본다. 여기서는 대화만
+        p = mock.patch.object(drv.mt_execute, 'stage', lambda case, outcome, turns: dict(approve=False, mismatches=[], reply=None))
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_ends_on_ready(self):
         r = run_case(CASE, Fake(ASK, dict(kind='READY', outcome='x')), user)
         users = [t for t in r['turns'] if t['role'] == 'user']
@@ -77,6 +89,86 @@ class DriverTest(unittest.TestCase):
         user.offered.clear()
         run_case(CASE, Fake(dict(ASK, offered=['a']), dict(kind='READY')), user)
         self.assertEqual(user.offered, [['a']])
+
+    def test_agent_error_message_goes_to_errors(self):
+        r = run_case(CASE, Fake(dict(kind='ERROR', message='서버 5xx')), user)
+        self.assertEqual((r['end']['kind'], r['errors']), ('ERROR', ['서버 5xx']))
+
+    def test_unknown_action_kind_is_error(self):
+        r = run_case(CASE, Fake(dict(kind='DANCE')), user)
+        self.assertEqual(r['end']['kind'], 'ERROR')
+        self.assertIn('DANCE', r['end']['message'])
+
+    def test_sage_record_keeps_config_and_log(self):
+        a = Fake(dict(kind='REFUSE'))
+        a.name, a.config, a.log = 'sage', {'gate': 'body'}, {'end': 'REFUSE'}
+        r = run_case(CASE, a, user)
+        self.assertEqual((r['caseId'], r['agent'], r['model']), ('T1', 'sage', 'm'))
+        self.assertEqual((r['config'], r['agentLog']), ({'gate': 'body'}, {'end': 'REFUSE'}))
+
+
+class MainTest(unittest.TestCase):
+    CASES = [dict(CASE, id='E01', priorTurns=[dict(role='user', text='앞'), dict(role='assistant', text='답')]),
+             dict(CASE, id='E02')]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.made = []
+
+        def factory(model):
+            a = Fake(ASK, dict(kind='REFUSE'))
+            a.model = model
+            self.made.append(a)
+            return a
+        for x in (mock.patch.object(drv, 'EVAL', Path(self.tmp.name)),
+                  mock.patch.object(drv, 'FACTORIES', dict(ours=factory)),
+                  mock.patch.object(drv, 'reply', user),
+                  mock.patch.object(drv.mt_cases, 'load_cases', lambda path, allow: [dict(c) for c in self.CASES])):
+            x.start()
+            self.addCleanup(x.stop)
+
+    def main(self, *argv):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            drv.main(['--model', 'qwen2.5:7b', '--agents', 'ours', *argv])
+        return out.getvalue()
+
+    def test_draft_path_model_name_and_record_fields(self):
+        log = self.main('--allow-draft')
+        f = Path(self.tmp.name) / 'draft' / 'ours-qwen2.5-7b' / 'E01.json'
+        rec = json.loads(f.read_text(encoding='utf-8'))
+        self.assertEqual((rec['caseId'], rec['agent'], rec['model']), ('E01', 'fake', 'qwen2.5:7b'))
+        self.assertIn('ours E01 end=REFUSE 질문답=1', log)  # 앞 대화의 사용자 턴은 세지 않는다
+        self.assertEqual(list(f.parent.glob('*.tmp')), [])
+
+    def test_runs_path_and_skip_existing(self):
+        out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
+        out.mkdir(parents=True)
+        (out / 'E01.json').write_text('{"keep": 1}', encoding='utf-8')
+        self.main()
+        self.assertEqual(json.loads((out / 'E01.json').read_text(encoding='utf-8')), {'keep': 1})
+        self.assertEqual(len(self.made), 1)  # E02 만 돌았다
+
+    def test_unknown_case_id_fails(self):
+        with self.assertRaises(SystemExit):
+            self.main('--cases', 'E01,E99')
+
+    def test_unknown_agent_fails_before_running(self):
+        with self.assertRaises(SystemExit):
+            drv.main(['--model', 'm', '--agents', 'ours,nope'])
+        self.assertEqual(self.made, [])
+
+    def test_failed_write_leaves_no_partial_file(self):
+        real = Path.write_text
+
+        def boom(self_, text, **kw):
+            real(self_, text[:5], **kw)
+            raise OSError('disk full')
+        with mock.patch.object(Path, 'write_text', boom):
+            with self.assertRaises(OSError):
+                self.main('--allow-draft', '--cases', 'E02')
+        self.assertFalse((Path(self.tmp.name) / 'draft' / 'ours-qwen2.5-7b' / 'E02.json').exists())
 
 
 if __name__ == '__main__':
