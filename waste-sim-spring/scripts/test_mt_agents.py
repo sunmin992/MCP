@@ -139,6 +139,23 @@ class OursTest(unittest.TestCase):
         self.assertEqual(args['request'], CASE['utterance'])
         self.assertEqual(args['selection'], {'serverId': JANG})
 
+    def test_ours_rejection_after_ready_restarts_with_corrected_decision(self):
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckCount': 1, 'seeds': 30}, scenarioId='scn-1'),
+                 dict(kind='UNCONFIRMED', decisions={'truckCount': 2, 'seeds': 30}, scenarioId='scn-2'))
+        broker, llm = seq(MATCH), FakeLlm(values={'truckCount': 2, 'seeds': None})
+        ag = agent(broker, nb, llm)
+        d = dialog()
+        self.assertEqual(ag.step(d)['kind'], 'READY')
+        d['turns'] += [dict(role='agent', action={'kind': 'READY'}), dict(role='user', text='차량은 2대로 해 줘')]
+        a = ag.step(d)
+        self.assertEqual(len(broker.calls), 2)  # 대화 전체에서 다시 추출 · 다시 질의
+        values_calls = [c for c in llm.calls if 'values' in c['schema']['properties']]
+        self.assertEqual(len(values_calls), 1)
+        self.assertEqual(set(values_calls[0]['schema']['properties']['values']['properties']), {'truckCount', 'seeds'})
+        self.assertIn('차량은 2대로 해 줘', values_calls[0]['user'])
+        self.assertEqual(nb.calls[1][0]['values'], {'truckCount': 2})
+        self.assertEqual(a['outcome']['scenarioId'], 'scn-2')
+
     def test_ours_choose_reply_maps_to_server(self):
         choose = dict(kind='CHOOSE', serverIds=[JANG, 'pohang-parking-sim'], adjustments=[])
         llm = FakeLlm(server='pohang-parking-sim')
@@ -522,6 +539,20 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(ag.history, {(JANG, 'truckType'): 1})
         self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
         self.assertEqual(ag.log['end'], 'READY')
+
+    def test_rejection_after_ready_is_reevaluated(self):
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckType': 'SMALL_1TON'}, scenarioId='scn-1'))
+        llm = SageLlm([cands(JANG_SET)])
+        ag = sage_agent(llm, neighborhood=nb)
+        d = sdialog()
+        self.assertEqual(ag.step(d)['kind'], 'CALL')
+        ready = ag.step(d)
+        self.assertEqual(ready['kind'], 'READY')
+        n = len(llm.calls)
+        d['turns'] += [dict(role='agent', action=ready), dict(role='user', text='이 설정은 제가 원한 것과 달라요')]
+        a = ag.step(d)
+        self.assertGreater(len(llm.calls), n)  # 같은 READY 를 되풀이하지 않고 다시 판단한다
+        self.assertFalse(a['kind'] == 'READY' and a['calls'] == [] and a['outcome'] == ready['outcome'])
 
     def test_neighborhood_args_have_contract_shape(self):
         bad = dict(id='c1', serverId=JANG, domain='waste-collection', args=dict(

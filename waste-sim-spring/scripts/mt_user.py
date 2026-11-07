@@ -1,5 +1,5 @@
 """사용자 시뮬레이터. LLM 은 질문이 묻는 항목만 고르고, 답 문장은 코드가 준비된 답으로 만든다."""
-from mt_cases import aspect_vocabulary
+from mt_cases import aspect_vocabulary, card, said
 from mt_llm import chat_json
 
 MODEL = 'gemma2:9b'
@@ -8,7 +8,9 @@ SYSTEM = ('당신은 시뮬레이션을 부탁한 사용자다. 시스템의 질
 
 
 def _stated(case, aspect):
-    """사용자가 이미 말한 항목인가: 기대 요구에 있는 항목."""
+    """사용자가 이미 말한(의도에 값이 있는) 항목인가: 기대 요구에 있는 항목, 또는 expectedDecisions 에 있는 결정."""
+    if aspect.startswith('decision:'):
+        return aspect.split(':', 1)[1] in case.get('expectedDecisions', {})
     reqs = case.get('expected', {}).get('requirements', {})
     kind, _, name = aspect.partition('.')
     if kind in ('constraints', 'preferences'):
@@ -16,11 +18,17 @@ def _stated(case, aspect):
     return aspect in reqs
 
 
+def _restate(case):
+    return f'아까 말한 대로예요: {said(case)}'
+
+
 def reply(case, question, offered=None, llm=chat_json):
     answers = case['intent']['answers']
-    if offered:  # NEEDS_CHOICE: 기본값 목록을 한꺼번에 받아들이고 의도에 값이 있는 것만 말한다
+    if offered:  # NEEDS_CHOICE: 의도에 값이 있는 것만 말하고, 의도에 없는 기본값만 받아들인다
         parts = [answers[a] for a in offered if a in answers]
-        if any(a not in answers for a in offered):
+        if any(a not in answers and _stated(case, a) for a in offered):
+            parts.append(_restate(case))
+        if any(a not in answers and not _stated(case, a) for a in offered):
             parts.append('나머지는 그대로 해줘')
         return dict(text=' '.join(parts), answered=list(offered), understood=True)
     vocab = aspect_vocabulary(case)
@@ -32,7 +40,9 @@ def reply(case, question, offered=None, llm=chat_json):
     if not chosen:
         return dict(text='무슨 뜻인지 모르겠어', answered=[], understood=False)
     parts = [answers[a] for a in chosen if a in answers]
+    if 'choose' in chosen and 'choose' not in answers and case.get('expectedServer'):
+        parts.append(f"{card(case['expectedServer'])['name']} 쪽으로 해 줘")
     if any(a not in answers and _stated(case, a) for a in chosen):
-        parts.append(f"아까 말한 대로예요: {case['utterance']}")
+        parts.append(_restate(case))
     text = ' '.join(parts) if parts else case['intent'].get('otherwise', '상관없어, 기본값으로')
     return dict(text=text, answered=chosen, understood=True)

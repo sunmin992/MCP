@@ -24,6 +24,8 @@ ASK_SYSTEM = ('시뮬레이션 시스템이 사용자에게 물어야 할 내용
               '받은 항목을 모두 묻고, 없는 항목을 더하지 않는다. 기본값이 있으면 그 값을 보이고 그대로 쓸지 묻는다.')
 VALUES_SYSTEM = ('시스템이 아래 결정들을 물었고 사용자가 답했다. 사용자가 답에서 값을 직접 말한 결정만 그 값을 넣고, '
                  '말하지 않았거나 "그대로" · "기본값으로" 처럼 넘긴 결정은 null 로 둔다.')
+CORRECT_SYSTEM = ('사용자가 확인 화면의 설정을 거절하며 고칠 점을 말했다. 아래 결정 가운데 사용자가 값을 직접 말한 것만 '
+                  '그 값을 넣고, 말하지 않은 결정은 null 로 둔다.')
 CHOOSE_SYSTEM = '시스템이 후보 시뮬레이터 중 하나를 고르라고 물었고 사용자가 답했다. 사용자의 답에 맞는 serverId 하나를 고른다.'
 
 
@@ -56,6 +58,7 @@ class OursAgent:
         self.profile, self.selection, self.last_adjust = None, None, None
         self.pending = None  # ('requery'|'choose'|'decision', 자료)
         self.values, self.origins, self.evidence = {}, {}, {}
+        self.ready_keys = None  # 마지막 READY 시나리오의 결정 키. READY 뒤 사용자 턴(거절)에서 고친 값을 읽는다
 
     # ── 한 걸음 ──
     def step(self, dialog):
@@ -66,6 +69,10 @@ class OursAgent:
             f"사용자: {t['text']}" if t['role'] == 'user' else f"질문: {t.get('text') or t['action']['question']}"
             for t in dialog['turns'] if t['role'] == 'user' or t.get('text') or (t.get('action') or {}).get('question'))
         pending, self.pending = self.pending, None
+        if self.ready_keys and dialog['turns'][-1]['role'] == 'user':  # 확인 화면 거절: 고친 값을 읽고 처음부터
+            keys, self.ready_keys = self.ready_keys, None
+            self._corrected(keys)
+            return self._query()
         if pending and dialog['turns'][-1]['role'] == 'user':
             kind, data = pending
             if kind == 'choose':
@@ -147,6 +154,7 @@ class OursAgent:
                 args[k] = dict(v)
         r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
         if r['kind'] == 'UNCONFIRMED':
+            self.ready_keys = list(r.get('decisions') or {})
             return self._act(kind='READY', outcome=dict(serverId=JANG, requirements=self.profile['requirements'],
                                                        decisions=r.get('decisions', {}), scenarioId=r.get('scenarioId')))
         if r['kind'] == 'NEEDS_CHOICE':
@@ -159,6 +167,16 @@ class OursAgent:
             pending = ('requery', None) if 'regionId' in aspects else ('decision', items)  # 지역은 요구부터 다시 만든다
             return self._ask(aspects, dict(missing=items, message=r.get('message')), pending)
         return self._act(kind='ERROR', message=r.get('message'))
+
+    def _corrected(self, keys):
+        reply = self.users[-1]
+        sch = dict(type='object', required=['values'], properties=dict(values=dict(
+            type='object', required=keys,
+            properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
+        got = self.llm(self.model, CORRECT_SYSTEM, f'결정: {json.dumps(keys)}\n\n사용자 답: {reply}', sch, TEMP)['values']
+        for k in keys:  # 말하지 않은 키는 이전 값을 그대로 둔다
+            if got.get(k) is not None:
+                self.values[k], self.origins[k], self.evidence[k] = got[k], 'USER', reply
 
     def _decided(self, items):
         keys, reply = [i['answerKey'] for i in items], self.users[-1]

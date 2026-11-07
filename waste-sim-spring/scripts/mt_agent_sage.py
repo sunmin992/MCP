@@ -346,6 +346,7 @@ class SageAgent:
         cfg = check_config(self.config.get('gate'), self.config)
         users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
         for text in users[self.seen:]:
+            self.ready = None  # READY 뒤 사용자 턴(확인 화면 거절)이면 다시 판단한다
             self.observations.append(f'사용자: {text}')
             if self.pending:
                 self._absorb(self.pending, text)

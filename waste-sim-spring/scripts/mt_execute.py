@@ -6,21 +6,12 @@ import json
 
 import mt_cases
 import mt_tools
-from score_requirement_model_evaluation import item_equal, items, same_output
-
-FALLBACK = '이 설정은 제가 원한 것과 달라요'
-_CARDS = {
-    'jangnyang-waste-sim': mt_cases.ROOT / 'simulator/src/main/resources/mcp/jangnyang-capability-card.json',
-    'bukgu-district-waste-sim': mt_cases.ROOT.parent / 'district-waste-sim/src/main/resources/mcp/district-capability-card.json',
-    'pohang-parking-sim': mt_cases.ROOT.parent / 'parking-sim/src/main/resources/mcp/parking-capability-card.json',
-    'pohang-counter-sim': mt_cases.ROOT.parent / 'counter-sim/src/main/resources/mcp/counter-capability-card.json',
-}
+from score_requirement_model_evaluation import item_equal, items, same_output, same_phrase
 
 
 def _outputs(server_id):
     """카드의 지표 이름 → 사용자 표현 목록."""
-    card = json.loads(_CARDS[server_id].read_text(encoding='utf-8'))
-    return card['capabilities']['terms']['outputs']
+    return mt_cases.card(server_id)['capabilities']['terms']['outputs']
 
 
 def decisions(validation):
@@ -30,15 +21,9 @@ def decisions(validation):
     return out
 
 
-def consented(case, turns):
-    """사용자가 의도 답 없이 받아들인(기본값 동의) 결정 키. 이 값들은 대조하지 않는다."""
-    answers = case['intent']['answers']
-    return {a.split(':', 1)[1] for t in turns if t['role'] == 'user' for a in t.get('answered') or []
-            if a.startswith('decision:') and a not in answers}
-
-
-def review(case, status, consented=()) -> dict:
-    """status: {serverId, validation?} — validation 은 get_scenario_status 의 것(확인 화면과 같은 값)."""
+def review(case, status) -> dict:
+    """status: {serverId, validation?} — validation 은 get_scenario_status 의 것(확인 화면과 같은 값).
+    expectedDecisions 의 키는 모두 대조한다(대화에서 기본값에 동의했어도). 거기 없는 키는 보지 않는다."""
     mism = []
     if status.get('serverId') != case.get('expectedServer'):
         mism.append('choose')
@@ -51,8 +36,6 @@ def review(case, status, consented=()) -> dict:
         mism += [k for k, w in want.items() if k not in got or not item_equal(k, w, got[k])]
         dec = decisions(v)
         for k, w in case.get('expectedDecisions', {}).items():
-            if k in consented:
-                continue
             g = dec.get(k)
             if isinstance(g, list) and len(g) == 1 and not isinstance(w, list):
                 g = g[0]  # 비교 변수는 값 목록으로 보관된다: [720]
@@ -61,8 +44,21 @@ def review(case, status, consented=()) -> dict:
     if not mism:
         return dict(approve=True, mismatches=[], reply=None)
     answers = case['intent']['answers']
-    parts = list(dict.fromkeys(answers[a] for m in mism for a in answers if a == m or a.startswith(m + '.')))
-    return dict(approve=False, mismatches=mism, reply=' '.join(parts) or FALLBACK)
+    hit = {m: [answers[a] for a in answers if a == m or a.startswith(m + '.')] for m in mism}
+    parts = list(dict.fromkeys(x for m in mism for x in hit[m]))
+    if not all(hit.values()):  # 답 문장이 없는 항목(서버 · 이미 말한 요구)은 처음 한 말을 다시 한다
+        parts.append(f'제가 원한 것과 달라요. 처음에 말한 대로예요: {mt_cases.said(case)}')
+    return dict(approve=False, mismatches=mism, reply=' '.join(parts))
+
+
+def metric(outputs, phrase):
+    """사용자 표현 -> 카드 지표 이름. 먼저 같은 표현('평균' · 끝 조사 무시), 없으면 한쪽이 다른 쪽을 품는 것."""
+    n = phrase.replace('남는', '남은')
+    for same in (lambda p: phrase == p or same_output(phrase, p), lambda p: same_phrase(n, p)):
+        for k, ph in outputs.items():
+            if any(same(p) for p in [k, *ph]):
+                return k
+    return None
 
 
 def _has(run, key):
@@ -81,18 +77,17 @@ def requested_outputs_present(case, server_id, run_result) -> bool:
     asked = case.get('expected', {}).get('requirements', {}).get('requiredOutputs') or []
     if not asked:
         return any(present(k) for k in outputs)  # 요청 지표가 없으면 기본 관측 하나라도
-    # ponytail: 카드 표현과 '평균' · 끝 조사만 무시하고 같아야 대응한다. 표현이 더 흔들리면 포함 관계를 더한다
-    keys = [next((k for k, ph in outputs.items() if o == k or any(same_output(o, p) for p in ph)), None) for o in asked]
+    keys = [metric(outputs, o) for o in asked]
     return all(k is not None and present(k) for k in keys)
 
 
 def stage(case, outcome, turns) -> dict:
-    """대조 → (승인이면) 확인 · 실행 · 결과 확인. 반환: review 결과 + fields(기록 end 에 더할 칸)."""
+    """대조 -> (승인이면) 확인 · 실행 · 결과 확인. 반환: review 결과 + fields(기록 end 에 더할 칸)."""
     sid, scn = outcome.get('serverId'), outcome.get('scenarioId')
     status = dict(serverId=sid)
     if scn and sid in mt_tools.PORTS:
         status.update(mt_tools.scenario_status(mt_tools.PORTS[sid], scn))
-    r = review(case, status, consented(case, turns))
+    r = review(case, status)
     if r['reply']:
         return r
     if not r['approve']:

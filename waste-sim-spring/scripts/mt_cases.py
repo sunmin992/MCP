@@ -9,6 +9,12 @@ _SES = {
     "pohang-parking-sim": ROOT.parent / "parking-sim/src/main/resources/ses/parking-templates.json",
     "pohang-counter-sim": ROOT.parent / "counter-sim/src/main/resources/ses/counter-templates.json",
 }
+CARDS = {
+    "jangnyang-waste-sim": ROOT / "simulator/src/main/resources/mcp/jangnyang-capability-card.json",
+    "bukgu-district-waste-sim": ROOT.parent / "district-waste-sim/src/main/resources/mcp/district-capability-card.json",
+    "pohang-parking-sim": ROOT.parent / "parking-sim/src/main/resources/mcp/parking-capability-card.json",
+    "pohang-counter-sim": ROOT.parent / "counter-sim/src/main/resources/mcp/counter-capability-card.json",
+}
 AWN = {"EXPLICIT", "IMKI", "IMR", "IwE", "IBTC"}
 SAGE = {"Explicit", "Ambiguous", "Infeasible"}
 END = {"READY", "ADJUST", "REFUSE"}
@@ -23,6 +29,15 @@ def templates() -> dict:
         d = json.loads(path.read_text(encoding="utf-8"))
         out[sid] = d["templates"] if isinstance(d, dict) else d
     return out
+
+
+def card(server_id: str) -> dict:
+    return json.loads(CARDS[server_id].read_text(encoding="utf-8"))
+
+
+def said(case: dict) -> str:
+    # 사용자가 직접 한 말 전부: 앞 대화의 사용자 턴 + 이번 발화
+    return " ".join([t["text"] for t in case.get("priorTurns", []) if t["role"] == "user"] + [case["utterance"]])
 
 
 def aspect_vocabulary(case: dict) -> list:

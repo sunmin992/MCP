@@ -57,6 +57,30 @@ class StatedTest(unittest.TestCase):
         self.assertEqual(r['text'], '상관없어, 기본값으로')
 
 
+M24 = dict(id='M24', utterance='아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘',
+           priorTurns=[dict(role='user', text='장량동 수거를 2대로 2주 돌려줘'), dict(role='assistant', text='준비했습니다')],
+           expected={'requirements': {}}, expectedCandidates=['jangnyang-waste-sim'], expectedServer='jangnyang-waste-sim',
+           expectedDecisions={'truckCount': 2, 'collectionTimeMinutes': 1320},
+           intent=dict(answers={}, otherwise='상관없어, 기본값으로'))
+SAID = '아까 말한 대로예요: 장량동 수거를 2대로 2주 돌려줘 아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘'
+
+
+class IntendedDecisionTest(unittest.TestCase):
+    def test_asked_intended_decision_restates_not_default(self):
+        r = mt_user.reply(M24, '차는 몇 대요?', None, llm=fake(['decision:truckCount']))
+        self.assertEqual(r['text'], SAID)
+
+    def test_offered_intended_decision_restates_without_keep_rest(self):
+        r = mt_user.reply(M24, '기본값으로 갈까요?', ['decision:truckCount'], llm=fake([]))
+        self.assertEqual(r['text'], SAID)
+        r = mt_user.reply(M24, '?', ['decision:truckCount', 'decision:seeds'], llm=fake([]))
+        self.assertEqual(r['text'], SAID + ' 나머지는 그대로 해줘')  # seeds 는 의도에 없다
+
+    def test_choose_without_answer_names_expected_server(self):
+        r = mt_user.reply(M24, '어느 시뮬레이터로 할까요?', None, llm=fake(['choose']))
+        self.assertEqual(r['text'], '생활폐기물 수거 블록 시뮬레이터 (임의 지역 공개 지도 블록 구성 지원) 쪽으로 해 줘')
+
+
 class JudgeTest(unittest.TestCase):
     def test_judge_drops_none_with_others(self):
         self.assertEqual(mt_judge.aspects(CASE, '질문', llm=fake(['choose', 'none'])), ['choose'])

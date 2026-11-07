@@ -3,6 +3,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
+import mt_cases
 import mt_execute
 import mt_tools
 from run_multiturn_eval import run_case
@@ -41,7 +42,6 @@ class ReviewTest(unittest.TestCase):
     def test_wrong_server_rejects(self):
         r = mt_execute.review(CASE, dict(status(), serverId='pohang-parking-sim'))
         self.assertEqual((r['approve'], r['mismatches']), (False, ['choose']))
-        self.assertEqual(r['reply'], '이 설정은 제가 원한 것과 달라요')  # choose 답이 없으면 대체 문장
 
     def test_requirement_differs_rejects(self):
         st = status()
@@ -49,17 +49,27 @@ class ReviewTest(unittest.TestCase):
         r = mt_execute.review(CASE, st)
         self.assertEqual((r['mismatches'], r['reply']), (['regionId'], '덕명동이에요'))
 
-    def test_consented_default_is_not_checked(self):
-        r = mt_execute.review(CASE, status(truckCount=1), consented={'truckCount'})
-        self.assertTrue(r['approve'])
+    def test_offered_default_that_differs_from_intent_is_rejected(self):
+        # 사용자가 기본값을 받아들였어도 expectedDecisions 와 다르면 거절한다
+        r = mt_execute.review(CASE, status(truckCount=1))
+        self.assertEqual(r['mismatches'], ['decision:truckCount'])
+
+    def test_key_absent_from_expected_decisions_is_not_checked(self):
+        self.assertTrue(mt_execute.review(CASE, status(trafficMode='LIVE'))['approve'])
+
+    def test_mismatch_without_answer_restates_what_user_said(self):
+        case = dict(CASE, priorTurns=[dict(role='user', text='앞 요청'), dict(role='assistant', text='네')])
+        r = mt_execute.review(case, dict(status(), serverId='pohang-parking-sim'))
+        self.assertEqual(r['reply'], f"제가 원한 것과 달라요. 처음에 말한 대로예요: 앞 요청 {CASE['utterance']}")
+        st = status(truckCount=1)
+        st['validation']['requirements'] = dict(VALIDATION['requirements'], simulationDuration=dict(value=3, unit='day'))
+        r = mt_execute.review(CASE, st)  # 답 문장이 있는 항목 + 없는 항목
+        self.assertEqual(r['reply'], f"차는 두 대로 해줘 제가 원한 것과 달라요. 처음에 말한 대로예요: {CASE['utterance']}")
 
     def test_no_scenario_is_not_approved_and_not_replied(self):
         r = mt_execute.review(CASE, dict(serverId=JANG))
         self.assertEqual(r, dict(approve=False, mismatches=['scenario'], reply=None))
 
-    def test_consented_reads_default_answers_from_turns(self):
-        turns = [dict(role='user', text='x'), dict(role='user', text='y', answered=['decision:seeds', 'decision:truckCount'])]
-        self.assertEqual(mt_execute.consented(CASE, turns), {'seeds'})  # truckCount 는 의도 답이 있다
 
 
 class OutputsTest(unittest.TestCase):
@@ -75,6 +85,18 @@ class OutputsTest(unittest.TestCase):
         case = dict(CASE, expected=dict(requirements={}))
         self.assertTrue(mt_execute.requested_outputs_present(case, JANG, dict(runs=[dict(peakFillKg=3)])))
         self.assertFalse(mt_execute.requested_outputs_present(case, JANG, dict(runs=[dict(x=1)])))
+
+    def test_every_ready_case_output_maps_to_its_server_metric(self):
+        cases = mt_cases.load_cases(mt_cases.ROOT / 'docs/reports/multiturn-eval/cases.jsonl', True)
+        seen = set()
+        for c in cases:
+            if c['endState'] != 'READY':
+                continue
+            outs = mt_execute._outputs(c['expectedServer'])
+            for o in c['expected']['requirements'].get('requiredOutputs') or []:
+                seen.add(c['id'])
+                self.assertIsNotNone(mt_execute.metric(outs, o), f"{c['id']} {o}")
+        self.assertLessEqual({'M18', 'E13', 'M06', 'M08', 'M28'}, seen)
 
     def test_sibling_dotted_metric(self):
         case = dict(CASE, expected=dict(requirements=dict(requiredOutputs=['최대 대기 일수'])))
@@ -176,6 +198,15 @@ class StageTest(unittest.TestCase):
         self.assertEqual((e['approvedAtFirstReview'], e['rejections'], e['executed']), (False, 1, True))
         self.assertEqual([c[0] for c in self.calls], ['status', 'status', 'confirm', 'run'])
         self.assertEqual(agent.dialogs[1][-1], dict(role='user', text='차는 두 대로 해줘', review=['decision:truckCount']))
+
+    def test_default_accepted_in_dialogue_is_still_checked(self):
+        bad = status()  # 사용자가 기본값에 동의했지만 의도(30)와 다르다
+        bad['validation']['decisionRoles']['intentDefaults']['seeds'] = 10
+        with mock.patch.object(mt_tools, 'scenario_status', lambda port, s: bad):
+            ok = lambda case, q, offered=None: dict(text='그대로', answered=['decision:seeds'], understood=True)
+            r = run_case(CASE, Agent(dict(kind='ASK', question='반복은요?'), ready('x'), dict(kind='REFUSE')), ok)
+        self.assertEqual(r['end']['rejections'], 1)
+        self.assertFalse(r['end']['executed'])
 
     def test_rejections_share_user_turn_cap(self):
         r = run_case(CASE, Agent(ready('bad')), user)
