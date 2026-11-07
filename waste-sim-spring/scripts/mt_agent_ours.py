@@ -100,6 +100,8 @@ class OursAgent:
         kind = r['kind']
         if kind == 'BLOCKED':
             return self._ask(block_aspects(r['message']), dict(message=r['message']), ('requery', None))
+        if kind == 'ERROR':  # 살아 있는 서버의 5xx: 사례만 ERROR 로 끝낸다
+            return self._act(kind='ERROR', message=r['message'])
         if kind == 'NONE':
             return self._act(kind='REFUSE')
         if kind == 'CHOOSE':

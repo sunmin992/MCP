@@ -1,6 +1,7 @@
 """평가용 서버 도구 래퍼. 읽기 · 구성 도구만 부른다."""
 import json
 import urllib.error
+import urllib.request
 
 import demo_requirement_flow
 import mt_cases
@@ -21,12 +22,33 @@ class ServerDown(Exception):
     pass
 
 
+def _alive(port):
+    """살아 있나. health 가 404 면 루트를 본다. 어떤 HTTP 응답이든 살아 있는 것이다."""
+    for path in ('/actuator/health', '/'):
+        try:
+            urllib.request.urlopen(f'http://127.0.0.1:{port}{path}', timeout=5).close()
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                return True
+        except (urllib.error.URLError, ConnectionError, TimeoutError, OSError):
+            return False
+    return True  # 두 경로 모두 404 = 응답은 했다
+
+
 def _call(port, name, args):
+    """살아 있는 서버의 5xx 는 {'_http5xx': 메시지} 로 돌려준다(호출한 쪽이 ERROR 관찰로 바꾼다)."""
     try:
         return tool(port, name, args)
     except urllib.error.HTTPError as e:
         if e.code >= 500:
-            raise ServerDown(f'포트 {port} 서버 오류 HTTP {e.code}') from e
+            if not _alive(port):
+                raise ServerDown(f'포트 {port} 서버 오류 HTTP {e.code}, 응답 없음') from e
+            try:
+                body = e.read().decode('utf-8', 'replace')[:200]
+            except Exception:
+                body = ''
+            return {'_http5xx': f'HTTP {e.code}: {body}'}
         raise
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
         raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
@@ -57,10 +79,13 @@ KINDS = dict(MATCH='MATCH', CHOOSE='CHOOSE', ADJUST_REQUEST='ADJUST', NONE='NONE
 
 
 def broker(profile, utterances):
+    """kind: MATCH|CHOOSE|ADJUST|NONE|BLOCKED|ERROR (ERROR = 살아 있는 서버의 HTTP 5xx)."""
     args = dict(profile)
     if utterances is not None:
         args['userUtterances'] = utterances
     r = _call(BROKER, 'find_simulators', args)
+    if '_http5xx' in r:
+        return dict(kind='ERROR', message=r['_http5xx'])
     if r.get('toolError'):
         return dict(kind='BLOCKED', message=_error_text(r), serverIds=[], adjustments=[])
     matches = r.get('matches') or []
@@ -76,6 +101,8 @@ def broker(profile, utterances):
 
 def neighborhood(args):
     r = _call(JANGNYANG, 'create_neighborhood_scenario', args)
+    if '_http5xx' in r:
+        return dict(kind='ERROR', message=r['_http5xx'])
     if r.get('toolError'):
         return dict(kind='ERROR', message=_error_text(r))
     state = r.get('state')

@@ -1,5 +1,8 @@
+import io
 import unittest
 import urllib.error
+import urllib.request
+from unittest import mock
 
 import mt_llm
 import mt_tools
@@ -18,10 +21,10 @@ def fake(reply=None, exc=None):
 
 class MtToolsTest(unittest.TestCase):
     def setUp(self):
-        self._orig = mt_tools.tool
+        self._orig, self._alive = mt_tools.tool, mt_tools._alive
 
     def tearDown(self):
-        mt_tools.tool = self._orig
+        mt_tools.tool, mt_tools._alive = self._orig, self._alive
 
     def test_tool_docs_hide_roles(self):
         mt_tools.tool = fake({'candidates': [{'serverId': 'x', 'name': 'X', 'fictional': True}]})
@@ -65,12 +68,43 @@ class MtToolsTest(unittest.TestCase):
 
     def test_server_error_raises(self):
         mt_tools.tool = fake(exc=urllib.error.HTTPError('u', 500, 'boom', {}, None))
+        mt_tools._alive = lambda port: False
         with self.assertRaises(mt_tools.ServerDown) as c:
             mt_tools.neighborhood({})
         self.assertIn('8090', str(c.exception))
 
+    def _http500(self, alive):
+        mt_tools.tool = fake(exc=urllib.error.HTTPError('u', 500, 'boom', {}, io.BytesIO('내부 오류'.encode())))
+        mt_tools._alive = lambda port: alive
+
+    def test_500_with_live_server_is_error_observation(self):
+        self._http500(True)
+        r = mt_tools.broker({'requirements': {}}, None)
+        self.assertEqual((r['kind'], r['message']), ('ERROR', 'HTTP 500: 내부 오류'))
+        self.assertEqual(mt_tools.neighborhood({})['kind'], 'ERROR')
+
+    def test_500_with_dead_server_raises(self):
+        self._http500(False)
+        with self.assertRaises(mt_tools.ServerDown):
+            mt_tools.neighborhood({})
+
+    def test_alive_probe_falls_back_to_root_on_404(self):
+        seen = []
+
+        def op(url, timeout):
+            seen.append(url)
+            if url.endswith('/actuator/health'):
+                raise urllib.error.HTTPError(url, 404, 'nf', {}, None)
+            return io.BytesIO()
+        with mock.patch.object(mt_tools.urllib.request, 'urlopen', op):
+            self.assertTrue(mt_tools._alive(8090))
+        self.assertEqual(seen, ['http://127.0.0.1:8090/actuator/health', 'http://127.0.0.1:8090/'])
+        with mock.patch.object(mt_tools.urllib.request, 'urlopen', side_effect=urllib.error.URLError('x')):
+            self.assertFalse(mt_tools._alive(8090))
+
     def test_never_calls_approval_tools(self):
-        src = open(mt_tools.__file__, encoding='utf-8').read()
+        with open(mt_tools.__file__, encoding='utf-8') as f:
+            src = f.read()
         self.assertNotIn('confirm', src)
         self.assertNotIn('run_scenario', src)
 

@@ -69,6 +69,10 @@ class OursTest(unittest.TestCase):
         self.assertEqual(len(broker.calls), 2)
         self.assertTrue(all(c['temperature'] == 0.5 for c in llm.calls))
 
+    def test_ours_broker_error_ends_error(self):
+        a = agent(seq(dict(kind='ERROR', message='HTTP 500: x'))).step(dialog())
+        self.assertEqual((a['kind'], a['message']), ('ERROR', 'HTTP 500: x'))
+
     def test_ours_choose_asks_choice(self):
         a = agent(seq(dict(kind='CHOOSE', serverIds=[JANG, 'bukgu-district-waste-sim'], adjustments=[]))).step(dialog())
         self.assertEqual((a['kind'], a['serverAspects']), ('ASK', ['choose']))
