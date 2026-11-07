@@ -35,9 +35,13 @@ def card(server_id: str) -> dict:
     return json.loads(CARDS[server_id].read_text(encoding="utf-8"))
 
 
+PRIOR_AGENT = "앞서 정한 내용:"
+
+
 def said(case: dict) -> str:
-    # 사용자가 직접 한 말 전부: 앞 대화의 사용자 턴 + 이번 발화
-    return " ".join([t["text"] for t in case.get("priorTurns", []) if t["role"] == "user"] + [case["utterance"]])
+    # 대화에 이미 있는 것 전부: 앞 대화의 사용자 턴 · 어시스턴트가 확인한 내용(차례대로) + 이번 발화
+    prior = [t["text"] if t["role"] == "user" else f"{PRIOR_AGENT} {t['text']}" for t in case.get("priorTurns", [])]
+    return " ".join(prior + [case["utterance"]])
 
 
 def aspect_vocabulary(case: dict) -> list:

@@ -62,7 +62,7 @@ M24 = dict(id='M24', utterance='아까 그 설정에서 수거 시각만 밤 10�
            expected={'requirements': {}}, expectedCandidates=['jangnyang-waste-sim'], expectedServer='jangnyang-waste-sim',
            expectedDecisions={'truckCount': 2, 'collectionTimeMinutes': 1320},
            intent=dict(answers={}, otherwise='상관없어, 기본값으로'))
-SAID = '아까 말한 대로예요: 장량동 수거를 2대로 2주 돌려줘 아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘'
+SAID = '아까 말한 대로예요: 장량동 수거를 2대로 2주 돌려줘 앞서 정한 내용: 준비했습니다 아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘'
 
 
 class IntendedDecisionTest(unittest.TestCase):

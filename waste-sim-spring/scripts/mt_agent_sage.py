@@ -346,14 +346,18 @@ class SageAgent:
 
     def step(self, dialog):
         cfg = check_config(self.config.get('gate'), self.config)
-        users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
-        for text in users[self.seen:]:
+        # 앞 대화의 어시스턴트 턴(text 가 있는 agent 턴)도 대화에 보이는 그대로 관찰로 넣는다(C 와 같은 정보)
+        said = [t for t in dialog['turns'] if t['role'] == 'user' or (t['role'] == 'agent' and t.get('text'))]
+        for t in said[self.seen:]:
+            if t['role'] != 'user':
+                self.observations.append(f"에이전트(앞선 대화): {t['text']}")
+                continue
             self.ready = None  # READY 뒤 사용자 턴(확인 화면 거절)이면 다시 판단한다
-            self.observations.append(f'사용자: {text}')
+            self.observations.append(f"사용자: {t['text']}")
             if self.pending:
-                self._absorb(self.pending, text)
+                self._absorb(self.pending, t['text'])
                 self.pending = None
-        self.seen = len(users)
+        self.seen = len(said)
         if self.ready:
             return self._end(dict(kind='READY', outcome=self.ready, calls=[]))
         if self.actions >= cfg['max_actions']:

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mt_cases import load_cases, templates, aspect_vocabulary
+from mt_cases import load_cases, templates, aspect_vocabulary, said
 
 BASE = {
     "id": "t1", "awnType": "IMKI", "sageType": "Ambiguous",
@@ -92,6 +92,11 @@ class MtCasesTest(unittest.TestCase):
             load(neededAspects=["none"], expectedQuestions={"none": "x"})
         load(neededAspects=[], expectedQuestions={}, expectedDecisions={})
         self.assertIn("none", aspect_vocabulary(BASE))
+
+    def test_said_includes_assistant_prior_turns_in_order(self):
+        c = dict(utterance="그걸로 돌려줘", priorTurns=[{"role": "user", "text": "창구 시뮬레이션"},
+                                                     {"role": "assistant", "text": "대기 한도 30분으로 정했습니다"}])
+        self.assertEqual(said(c), "창구 시뮬레이션 앞서 정한 내용: 대기 한도 30분으로 정했습니다 그걸로 돌려줘")
 
 
 if __name__ == "__main__":

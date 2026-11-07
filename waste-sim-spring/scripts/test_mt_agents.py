@@ -320,6 +320,16 @@ class AwnTest(unittest.TestCase):
         self.assertIn('CALL_BUILD', llm.calls[0][1])
         self.assertIn('build_scenario', llm.calls[0][1])
 
+    def test_awn_log_includes_assistant_prior_turn(self):
+        llm = seq(step_json('ASK', question='?'))
+        d = dict(case=CASE, turns=[dict(role='user', text='창구 시뮬레이션'), dict(role='agent', text='대기 한도 30분으로 정했습니다'),
+                                   dict(role='user', text=CASE['utterance'])])
+        awn(llm).step(d)
+        log = llm.calls[0][2]
+        self.assertIn('대기 한도 30분', log)
+        self.assertLess(log.index('창구 시뮬레이션'), log.index('대기 한도 30분'))
+        self.assertLess(log.index('대기 한도 30분'), log.index(CASE['utterance']))
+
     def test_awn_refuse(self):
         a = awn(seq(step_json('REFUSE'))).step(dialog())
         self.assertEqual((a['kind'], a['calls']), ('REFUSE', []))
@@ -675,6 +685,15 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(kinds, ['CALL', 'CALL', 'LIMIT'])
         self.assertEqual(sum('NONE' in o for o in ag.observations), 2)
         self.assertEqual(ag.log['end'], 'LIMIT')
+
+    def test_context_includes_assistant_prior_turn(self):
+        llm = SageLlm([cands(out=True)])
+        d = sdialog()
+        d['turns'] = [dict(role='user', text='창구 시뮬레이션'), dict(role='agent', text='대기 한도 30분으로 정했습니다')] + d['turns']
+        sage_agent(llm).step(d)
+        ctx = llm.calls[0]['user']
+        self.assertIn('대기 한도 30분', ctx)
+        self.assertLess(ctx.index('대기 한도 30분'), ctx.index(SAGE_CASE['utterance']))
 
     def test_refuse_only_when_out_of_scope(self):
         ag = sage_agent(SageLlm([cands(out=True)]))

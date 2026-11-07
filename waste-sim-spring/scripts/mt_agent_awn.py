@@ -53,9 +53,11 @@ class AwnAgent:
     def step(self, dialog):
         if self.system is None:
             self.system = INSTRUCTION + mt_tools.tool_docs()
-        users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
-        self.log += [f'사용자: {u}' for u in users[self.seen:]]
-        self.seen = len(users)
+        # 앞 대화의 어시스턴트 턴(text 가 있는 agent 턴)도 대화에 보이는 그대로 넣는다(C 와 같은 정보)
+        said = [f"사용자: {t['text']}" if t['role'] == 'user' else f"에이전트(앞선 대화): {t['text']}"
+                for t in dialog['turns'] if t['role'] == 'user' or (t['role'] == 'agent' and t.get('text'))]
+        self.log += said[self.seen:]
+        self.seen = len(said)
         out = self.llm(self.model, self.system, '\n'.join(self.log), SCHEMA, TEMP)
         act, profile = out['action'], out.get('profile') or {}
         if act == 'ASK':

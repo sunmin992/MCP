@@ -60,7 +60,7 @@ class ReviewTest(unittest.TestCase):
     def test_mismatch_without_answer_restates_what_user_said(self):
         case = dict(CASE, priorTurns=[dict(role='user', text='앞 요청'), dict(role='assistant', text='네')])
         r = mt_execute.review(case, dict(status(), serverId='pohang-parking-sim'))
-        self.assertEqual(r['reply'], f"제가 원한 것과 달라요. 처음에 말한 대로예요: 앞 요청 {CASE['utterance']}")
+        self.assertEqual(r['reply'], f"제가 원한 것과 달라요. 처음에 말한 대로예요: 앞 요청 앞서 정한 내용: 네 {CASE['utterance']}")
         st = status(truckCount=1)
         st['validation']['requirements'] = dict(VALIDATION['requirements'], simulationDuration=dict(value=3, unit='day'))
         r = mt_execute.review(CASE, st)  # 답 문장이 있는 항목 + 없는 항목
