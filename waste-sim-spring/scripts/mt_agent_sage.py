@@ -429,6 +429,9 @@ class SageAgent:
         nested = args.pop('values', None)  # 모델이 values 를 인수 안에 중첩해도 최상위로 올린다
         args.update(nested if isinstance(nested, dict) else {})
         args.pop('evidence', None)  # 서버 계약은 evidence 를 요구하지 않는다
+        args.pop('request', None)  # request 는 사례 원문을 쓴다
+        nested = args.pop('requirements', None)  # 모델이 공통 요구를 requirements 로 묶어도 같은 칸으로 푼다
+        args = dict(nested if isinstance(nested, dict) else {}, **args)
         reqs = {k: v for k, v in args.items() if k not in keys and v != UNK}
         values = {k: v for k, v in args.items() if k in keys and v != UNK}
         if sid == JANG:

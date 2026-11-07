@@ -622,6 +622,15 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
                                               values={'truckType': 'SMALL_1TON', 'truckCount': 2}))
 
+    def test_nested_requirements_and_request_are_lifted(self):
+        # 실연습(E13 · E14 · E16): 모델이 args 안에 requirements · request 를 중첩해 requirements.requirements 로 보냈다
+        nested = dict(id='c1', serverId=PARK, domain='parking', args=dict(
+            request='x', requirements=dict(regionId=UNK, simulationDuration={'value': 10, 'unit': 'day'}), lotCount=4))
+        build = seq(dict(kind='UNCONFIRMED', decisions={}, scenarioId='s'))
+        sage_agent(SageLlm([cands(nested)]), build=build).step(sdialog())
+        self.assertEqual(build.calls[0][1], dict(request=SAGE_CASE['utterance'], values={'lotCount': 4},
+                                                 requirements={'simulationDuration': {'value': 10, 'unit': 'day'}}))
+
     def test_hidden_intent_never_reaches_llm(self):
         llm = SageLlm([cands(JANG_UNK)], [ASK_TRUCK])
         sage_agent(llm).step(sdialog())
