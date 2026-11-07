@@ -197,6 +197,30 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(r['adjustments'][0]['axis'], 'x')
 
 
+class LlmTransportTest(unittest.TestCase):
+    def test_transport_failures_are_unavailable(self):
+        for exc in (urllib.error.URLError(ConnectionRefusedError('refused')), TimeoutError('timed out'),
+                    urllib.error.URLError(TimeoutError('timed out')),
+                    urllib.error.HTTPError('u', 503, 'busy', {}, io.BytesIO(b''))):
+            with mock.patch.object(mt_llm.urllib.request, 'urlopen', side_effect=exc):
+                with self.assertRaises(mt_llm.LlmUnavailable, msg=repr(exc)):
+                    mt_llm.chat_json('m', 's', 'u', {'type': 'object'})
+
+    def test_unavailable_is_not_llm_error(self):
+        # 사례 ERROR 로 삼키면 안 된다: 드라이버의 except LlmError 를 빠져나가야 한다
+        self.assertFalse(issubclass(mt_llm.LlmUnavailable, mt_llm.LlmError))
+
+    def test_bad_reply_and_4xx_stay_llm_error(self):
+        with mock.patch.object(mt_llm.urllib.request, 'urlopen',
+                               side_effect=urllib.error.HTTPError('u', 400, 'bad', {}, io.BytesIO(b''))):
+            with self.assertRaises(mt_llm.LlmError):
+                mt_llm.chat_json('m', 's', 'u', {'type': 'object'})
+        with mock.patch.object(mt_llm.urllib.request, 'urlopen',
+                               lambda req, timeout: io.BytesIO(b'{"message": {"content": "not json"}}')):
+            with self.assertRaises(mt_llm.LlmError):
+                mt_llm.chat_json('m', 's', 'u', {'type': 'object'})
+
+
 class SchemaCheckTest(unittest.TestCase):
     def test_union_types(self):
         s = rme.schema()

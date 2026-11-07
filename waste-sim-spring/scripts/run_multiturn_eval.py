@@ -37,7 +37,7 @@ def _dialogue(case, agent, user, on_ready=lambda outcome, turns: None):
     while len(actions) < MAX_ACTIONS:
         try:
             a = agent.step(dialog)
-        except mt_llm.LlmError as e:  # 모델 오류는 사례만 끝낸다. ServerDown 은 그대로 올라간다
+        except mt_llm.LlmError as e:  # 모델 오류는 사례만 끝낸다. ServerDown · LlmUnavailable 은 그대로 올라간다
             errors.append(str(e))
             end = dict(kind='ERROR', message=str(e))
             break
@@ -51,7 +51,12 @@ def _dialogue(case, agent, user, on_ready=lambda outcome, turns: None):
             if replies >= MAX_USER:
                 end = dict(kind='LIMIT', message='사용자 턴 상한')
                 break
-            r = user(case, a['question'], a.get('offered'))
+            try:
+                r = user(case, a['question'], a.get('offered'))
+            except mt_llm.LlmError as e:  # 사용자 시뮬레이터의 스키마 오류: 사례만 ERROR
+                errors.append(f'사용자 시뮬레이터: {e}')
+                end = dict(kind='ERROR', message=f'사용자 시뮬레이터: {e}')
+                break
             replies += 1
             turns.append(dict(role='user', text=r['text'], answered=r.get('answered'),
                               understood=r.get('understood')))
@@ -124,6 +129,8 @@ def main(argv=None):
                 rec = run_case(c, FACTORIES[name](a.model), reply)
             except mt_tools.ServerDown as e:
                 raise SystemExit(f'서버 중단: {e}')
+            except mt_llm.LlmUnavailable as e:
+                raise SystemExit(f'Ollama 중단(LLM 서버에 닿지 못함, 기록 안 남김): {e}')
             tmp = f.with_suffix('.tmp')  # 중간에 끊겨도 잘린 기록이 남아 다음 실행이 건너뛰지 않게
             try:
                 tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding='utf-8')

@@ -65,6 +65,24 @@ class DriverTest(unittest.TestCase):
         self.assertEqual(r['end']['kind'], 'ERROR')
         self.assertTrue(r['errors'])
 
+    def test_llm_unavailable_from_agent_stops_run(self):
+        with self.assertRaises(mt_llm.LlmUnavailable):
+            run_case(CASE, Fake(mt_llm.LlmUnavailable('Ollama 연결 실패')), user)
+
+    def test_user_simulator_schema_error_ends_case_error(self):
+        def bad(case, q, offered=None):
+            raise mt_llm.LlmError('스키마 위반')
+        r = run_case(CASE, Fake(ASK, dict(kind='READY')), bad)
+        self.assertEqual(r['end']['kind'], 'ERROR')
+        self.assertIn('사용자 시뮬레이터', r['end']['message'])
+        self.assertTrue(r['errors'])
+
+    def test_user_simulator_unavailable_stops_run(self):
+        def down(case, q, offered=None):
+            raise mt_llm.LlmUnavailable('Ollama 연결 실패')
+        with self.assertRaises(mt_llm.LlmUnavailable):
+            run_case(CASE, Fake(ASK, dict(kind='READY')), down)
+
     def test_server_down_stops_run(self):
         with self.assertRaises(mt_tools.ServerDown):
             run_case(CASE, Fake(mt_tools.ServerDown('포트 8089')), user)
@@ -158,6 +176,15 @@ class MainTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             drv.main(['--model', 'm', '--agents', 'ours,nope'])
         self.assertEqual(self.made, [])
+
+    def test_llm_unavailable_exits_naming_ollama_and_writes_nothing(self):
+        def factory(model):
+            return Fake(mt_llm.LlmUnavailable('연결 거부'))
+        with mock.patch.object(drv, 'FACTORIES', dict(ours=factory)):
+            with self.assertRaises(SystemExit) as c:
+                self.main('--allow-draft')
+        self.assertIn('Ollama', str(c.exception))
+        self.assertEqual(list((Path(self.tmp.name) / 'draft').rglob('*.json')), [])
 
     def test_failed_write_leaves_no_partial_file(self):
         real = Path.write_text

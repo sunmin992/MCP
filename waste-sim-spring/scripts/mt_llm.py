@@ -1,13 +1,18 @@
 """Ollama 호출 래퍼. 표준 라이브러리만 쓴다."""
 import json
 import math
+import urllib.error
 import urllib.request
 
 OLLAMA = 'http://localhost:11434'
 
 
 class LlmError(Exception):
-    pass
+    """모델 응답 문제(스키마 · JSON · 4xx). 사례만 ERROR 로 끝낸다."""
+
+
+class LlmUnavailable(Exception):
+    """Ollama 에 닿지 못함(연결 거부 · 시간 초과 · 5xx). ServerDown 처럼 평가를 멈춘다. LlmError 가 아니다."""
 
 
 def _post(path, body, timeout=300):
@@ -16,6 +21,12 @@ def _post(path, body, timeout=300):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code >= 500:
+            raise LlmUnavailable(f'Ollama {path} HTTP {e.code}: {e}') from e
+        raise LlmError(f'{path} 호출 실패: {e}') from e
+    except (urllib.error.URLError, ConnectionError, TimeoutError) as e:  # socket.timeout 은 TimeoutError
+        raise LlmUnavailable(f'Ollama {path} 연결 실패: {e}') from e
     except Exception as e:
         raise LlmError(f'{path} 호출 실패: {e}') from e
 
