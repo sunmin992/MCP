@@ -60,6 +60,10 @@ class AwnAgent:
         self.seen = len(said)
         out = self.llm(self.model, self.system, '\n'.join(self.log), SCHEMA, TEMP)
         act, profile = out['action'], out.get('profile') or {}
+        if act == 'ASK' and not (out.get('question') or '').strip():
+            # 빈 질문은 사용자에게 보내지 않는다. 오류 관찰로 남기고 다시 걸음(드라이버 행동 상한에 든다)
+            self.log.append('도구 ask_user → {"kind": "ERROR", "message": "질문이 비어 있음"}')
+            return dict(kind='CALL', call=None, calls=[])
         if act == 'ASK':
             self.log.append(f"에이전트: {out.get('question')}")
             return dict(kind='ASK', question=out.get('question'), calls=[])

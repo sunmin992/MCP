@@ -330,6 +330,15 @@ class AwnTest(unittest.TestCase):
         self.assertLess(log.index('창구 시뮬레이션'), log.index('대기 한도 30분'))
         self.assertLess(log.index('대기 한도 30분'), log.index(CASE['utterance']))
 
+    def test_awn_empty_question_is_not_asked(self):
+        llm = seq(step_json('ASK', question=None), step_json('ASK', question=''), step_json('ASK', question='며칠요?'))
+        ag = awn(llm)
+        for _ in range(2):
+            a = ag.step(dialog())
+            self.assertEqual((a['kind'], a['calls']), ('CALL', []))
+        self.assertIn('ERROR', llm.calls[1][2])
+        self.assertEqual(ag.step(dialog())['kind'], 'ASK')
+
     def test_awn_refuse(self):
         a = awn(seq(step_json('REFUSE'))).step(dialog())
         self.assertEqual((a['kind'], a['calls']), ('REFUSE', []))

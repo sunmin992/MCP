@@ -3,6 +3,7 @@ from mt_cases import aspect_vocabulary, card, said, templates
 from mt_llm import chat_json
 
 MODEL = 'gemma2:9b'
+TEMP = 0
 SYSTEM = ('당신은 시뮬레이션을 부탁한 사용자다. 시스템의 질문이 아래 항목 중 무엇을 묻는지 모두 고른다. '
           '어느 것도 아니거나 질문을 이해할 수 없으면 none 만 고른다.')
 
@@ -39,7 +40,7 @@ def reply(case, question, offered=None, llm=chat_json):
     schema = dict(type='object', required=['aspects'], properties=dict(
         aspects=dict(type='array', items=dict(type='string', enum=vocab))))
     user = f'항목: {", ".join(vocab)}\n\n질문: {question}'
-    got = llm(MODEL, SYSTEM, user, schema, 0)['aspects']
+    got = llm(MODEL, SYSTEM, user, schema, TEMP)['aspects']
     chosen = [a for a in vocab if a in got and a != 'none']
     if not chosen:
         return dict(text='무슨 뜻인지 모르겠어', answered=[], understood=False)

@@ -59,6 +59,30 @@ class DriverTest(unittest.TestCase):
         call = dict(kind='CALL', call='x', calls=[])
         r = run_case(CASE, Fake(call), user)
         self.assertEqual((r['end']['kind'], len(r['actions'])), ('LIMIT', 20))
+        self.assertEqual(r['end']['message'], '행동 상한')
+
+    def test_action_cap_counts_tool_calls_not_steps(self):
+        # 한 걸음에 도구를 여러 번 부르는 방식(C)도 같은 일의 양으로 센다: ASK + 도구 호출 수
+        calls = [dict(tool='t', args={}, observation='o')] * 4
+        r = run_case(CASE, Fake(dict(kind='CALL', call='x', calls=calls)), user)
+        self.assertEqual((r['end']['kind'], r['end']['message'], len(r['actions'])), ('LIMIT', '행동 상한', 5))
+
+    def test_user_turn_limit_reason(self):
+        r = run_case(CASE, Fake(ASK), user)
+        self.assertEqual(r['end']['message'], '사용자 턴 상한')
+
+    def test_agents_receive_only_id_utterance_prior_turns(self):
+        full = dict(CASE, priorTurns=[dict(role='user', text='앞')], expected={'x': 1}, intent={'answers': {}},
+                    neededAspects=['regionId'], expectedServer='s', endState='READY')
+        seen = []
+
+        class Peek(Fake):
+            def step(self, dialog):
+                seen.append(dict(dialog['case']))
+                return super().step(dialog)
+        run_case(full, Peek(ASK, dict(kind='READY')), user)
+        for c in seen:
+            self.assertEqual(set(c), {'id', 'utterance', 'priorTurns'})
 
     def test_llm_error_ends_case_not_run(self):
         r = run_case(CASE, Fake(mt_llm.LlmError('boom')), user)
@@ -163,10 +187,34 @@ class MainTest(unittest.TestCase):
     def test_runs_path_and_skip_existing(self):
         out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
         out.mkdir(parents=True)
-        (out / 'E01.json').write_text('{"keep": 1}', encoding='utf-8')
+        keep = dict(keep=1, provenance=drv.provenance(self.CASES[0], 'qwen2.5:7b', 'ours'))
+        (out / 'E01.json').write_text(json.dumps(keep), encoding='utf-8')
         self.main()
-        self.assertEqual(json.loads((out / 'E01.json').read_text(encoding='utf-8')), {'keep': 1})
+        self.assertEqual(json.loads((out / 'E01.json').read_text(encoding='utf-8')), keep)
         self.assertEqual(len(self.made), 1)  # E02 만 돌았다
+
+    def test_record_has_provenance(self):
+        self.main('--allow-draft', '--cases', 'E02')
+        rec = json.loads((Path(self.tmp.name) / 'draft' / 'ours-qwen2.5-7b' / 'E02.json').read_text(encoding='utf-8'))
+        p = rec['provenance']
+        self.assertEqual(set(p), {'caseHash', 'harnessCommit', 'agentModel', 'userModel', 'judgeModel',
+                                  'agentTemperature', 'userTemperature'})
+        self.assertEqual((p['agentModel'], p['userModel'], p['agentTemperature']), ('qwen2.5:7b', 'gemma2:9b', 0.5))
+        self.assertEqual(len(p['caseHash']), 64)
+
+    def test_changed_case_or_commit_is_rerun(self):
+        out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
+        out.mkdir(parents=True)
+        old = dict(dict(self.CASES[0]), utterance='바뀌기 전 발화')
+        (out / 'E01.json').write_text(json.dumps(dict(keep=1, provenance=drv.provenance(old, 'qwen2.5:7b', 'ours'))),
+                                      encoding='utf-8')
+        stale = drv.provenance(self.CASES[1], 'qwen2.5:7b', 'ours')
+        (out / 'E02.json').write_text(json.dumps(dict(keep=1, provenance=dict(stale, harnessCommit='0' * 40))),
+                                      encoding='utf-8')
+        log = self.main()
+        self.assertEqual(len(self.made), 2)
+        self.assertNotIn('keep', json.loads((out / 'E01.json').read_text(encoding='utf-8')))
+        self.assertIn('다시 돌림', log)
 
     def test_unknown_case_id_fails(self):
         with self.assertRaises(SystemExit):

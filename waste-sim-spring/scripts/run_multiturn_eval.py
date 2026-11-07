@@ -1,7 +1,9 @@
 """다중 턴 질문 평가 대화 드라이버. 사례마다 새 에이전트로 대화를 돌려 기록을 남긴다."""
 import argparse
+import hashlib
 import json
 import os
+import subprocess
 from pathlib import Path
 
 import mt_agent_awn
@@ -9,8 +11,10 @@ import mt_agent_ours
 import mt_agent_sage
 import mt_cases
 import mt_execute
+import mt_judge
 import mt_llm
 import mt_tools
+import mt_user
 from mt_user import reply
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +25,8 @@ FACTORIES = dict(
     awn=lambda m: mt_agent_awn.AwnAgent(m),
     sage=lambda m: mt_agent_sage.SageAgent(m, mt_agent_sage.REPORT_CONFIG),
 )
+TEMPS = dict(ours=mt_agent_ours.TEMP, awn=mt_agent_awn.TEMP, sage=mt_agent_sage.TEMP)
+AGENT_VIEW = ('id', 'utterance', 'priorTurns')  # 에이전트가 보는 사례 칸. 정답 · 의도는 넘기지 않는다
 
 
 END_KINDS = {'READY', 'ADJUST', 'REFUSE', 'ERROR', 'LIMIT'}
@@ -32,9 +38,10 @@ def _dialogue(case, agent, user, on_ready=lambda outcome, turns: None):
     prior = [dict(role='agent' if t['role'] == 'assistant' else t['role'], text=t['text'])
              for t in case.get('priorTurns', [])]
     turns = prior + [dict(role='user', text=case['utterance'])]
-    dialog, actions, errors, replies = dict(case=case, turns=turns), [], [], 0
-    end = dict(kind='LIMIT', message='에이전트 행동 상한')
-    while len(actions) < MAX_ACTIONS:
+    view = {k: case[k] for k in AGENT_VIEW if k in case}
+    dialog, actions, errors, replies, work = dict(case=view, turns=turns), [], [], 0, 0
+    end = dict(kind='LIMIT', message='행동 상한')
+    while work < MAX_ACTIONS:  # 일의 양 = 질문 + 도구 호출 수(한 걸음에 여러 번 부르는 방식도 같은 잣대)
         try:
             a = agent.step(dialog)
         except mt_llm.LlmError as e:  # 모델 오류는 사례만 끝낸다. ServerDown · LlmUnavailable 은 그대로 올라간다
@@ -44,6 +51,7 @@ def _dialogue(case, agent, user, on_ready=lambda outcome, turns: None):
         actions.append(a)
         turns.append(dict(role='agent', action=a))
         kind = a['kind']
+        work += len(a.get('calls') or []) + (kind == 'ASK') or (kind == 'CALL')  # 도구 없는 CALL 도 한 번
         if kind == 'CALL':
             turns += [dict(role='tool', tool=c.get('tool'), observation=c.get('observation'))
                       for c in a.get('calls', [])]
@@ -100,6 +108,31 @@ def run_case(case, agent, user=reply) -> dict:
     return rec
 
 
+def _commit():
+    try:
+        return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True,
+                              timeout=10).stdout.strip() or 'unknown'
+    except (OSError, subprocess.SubprocessError):
+        return 'unknown'
+
+
+def provenance(case, model, name):
+    """기록의 출처. 사례 해시는 칸 순서와 무관한 정규 JSON 의 sha256."""
+    line = json.dumps(case, ensure_ascii=False, sort_keys=True)
+    return dict(caseHash=hashlib.sha256(line.encode('utf-8')).hexdigest(), harnessCommit=_commit(),
+                agentModel=model, userModel=mt_user.MODEL, judgeModel=mt_judge.MODEL,
+                agentTemperature=TEMPS.get(name), userTemperature=mt_user.TEMP)
+
+
+def _fresh(f, prov):
+    """이어 돌리기: 같은 사례 · 같은 하네스 커밋으로 만든 기록만 건너뛴다."""
+    try:
+        old = json.loads(f.read_text(encoding='utf-8')).get('provenance') or {}
+    except (OSError, ValueError, AttributeError):
+        return False
+    return all(old.get(k) == prov[k] for k in ('caseHash', 'harnessCommit'))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('--agents', default='ours,awn,sage')
@@ -123,14 +156,18 @@ def main(argv=None):
         out.mkdir(parents=True, exist_ok=True)
         for c in cases:
             f = out / f"{c['id']}.json"
+            prov = provenance(c, a.model, name)
             if f.exists():
-                continue
+                if _fresh(f, prov):
+                    continue
+                print(f"{name} {c['id']} 사례 또는 하네스 커밋이 바뀐 기록: 다시 돌림", flush=True)
             try:
                 rec = run_case(c, FACTORIES[name](a.model), reply)
             except mt_tools.ServerDown as e:
                 raise SystemExit(f'서버 중단: {e}')
             except mt_llm.LlmUnavailable as e:
                 raise SystemExit(f'Ollama 중단(LLM 서버에 닿지 못함, 기록 안 남김): {e}')
+            rec['provenance'] = prov
             tmp = f.with_suffix('.tmp')  # 중간에 끊겨도 잘린 기록이 남아 다음 실행이 건너뛰지 않게
             try:
                 tmp.write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding='utf-8')
