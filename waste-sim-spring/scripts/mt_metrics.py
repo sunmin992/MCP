@@ -12,7 +12,6 @@ from pathlib import Path
 
 import mt_cases
 import mt_execute
-from score_requirement_model_evaluation import compare, items
 
 SEED = 20261106
 SIBLING_OK = 'jangnyang-waste-sim'  # 장량동. 그 밖의 시뮬레이터는 하네스가 카드의 모든 지표를 관측으로 넘긴다
@@ -29,6 +28,12 @@ def _approved(case, server, reqs, decs) -> bool:
     """확인 화면 대조(mt_execute.review)와 같은 규칙으로 설정이 의도와 같은가."""
     status = dict(serverId=server, validation=dict(requirements=reqs or {}, decisionRoles={'_': decs or {}}))
     return mt_execute.review(case, status)['approve']
+
+
+def _units(req):
+    """PMR 의 요구 단위: 값이 있는 공통 칸 + 조건 하나하나(requirement_mismatches 의 이름과 같다)."""
+    keys = [k for k in ('regionId', 'simulationDuration', 'timeResolution', 'requiredOutputs') if req.get(k) not in (None, [])]
+    return keys + [f"{c['kind']}.{c['name']}" for c in mt_execute._conditions(req)]
 
 
 def _questions(case, record, judge):
@@ -85,12 +90,15 @@ def score_run(case, record, judge, threshold=None) -> dict:
     ready = end['kind'] == 'READY' and bool(out)
     server_ok = ready and out.get('serverId') == exp_server
     reqs, decs = out.get('requirements') or {}, out.get('decisions') or {}
-    cmp = compare(dict(requirements=case['expected']['requirements']), dict(requirements=reqs)) if ready else None
+    # 요구 비교는 확인 화면 대조와 같은 의미 비교(mt_execute.requirement_mismatches)
+    exp_req = case['expected']['requirements']
+    cmp = mt_execute.requirement_mismatches(exp_req, reqs, out.get('serverId')) if ready else None
     if state == 'READY':
-        s['a2'] = bool(server_ok and cmp['exact'] and _approved(case, exp_server, reqs, decs))
+        s['a2'] = bool(server_ok and _approved(case, exp_server, reqs, decs))
         s['tmr'] = bool(server_ok)
-        total = len(items(dict(requirements=case['expected']['requirements']))) + len(exp_dec)  # 결과가 없어도 0.0 으로 센다
-        hit = (cmp['correctFields'] + sum(k in decs and _dec_ok(w, decs[k]) for k, w in exp_dec.items())
+        units = _units(exp_req)
+        total = len(units) + len(exp_dec)  # 결과가 없어도 0.0 으로 센다
+        hit = (sum(u not in cmp for u in units) + sum(k in decs and _dec_ok(w, decs[k]) for k, w in exp_dec.items())
                if server_ok else 0)
         s['pmr'] = hit / total if total else None
         s['sufficient'] = all(_aspect_ok(a, case, server_ok, cmp, decs) for a in case.get('neededAspects', []))
@@ -116,7 +124,7 @@ def _aspect_ok(aspect, case, server_ok, cmp, decs) -> bool:
         return k in decs and _dec_ok(case['expectedDecisions'].get(k), decs[k])
     if aspect.startswith('adjust:'):
         return False  # 조정 항목은 READY 로 끝난 사례에서는 풀리지 않은 것
-    return aspect.split('.')[0] not in cmp['wrongFields'] + cmp['missingFields']
+    return aspect not in cmp
 
 
 class _NoJudge:

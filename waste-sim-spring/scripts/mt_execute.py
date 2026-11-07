@@ -3,10 +3,15 @@
 대조는 코드로 한다. 사용자 시뮬레이터는 자기 의도(expectedServer · expected · expectedDecisions)를 안다.
 """
 import json
+import math
 
 import mt_cases
 import mt_tools
-from score_requirement_model_evaluation import item_equal, items, same_output, same_phrase
+from score_requirement_model_evaluation import item_equal, same_output, same_phrase
+
+SECONDS = dict(second=1, minute=60, hour=3600, day=86400, week=604800)
+PERCENT = ('%', '퍼센트', 'percent')
+BOOKKEEPING = ('schemaVersion', 'evidence')
 
 
 def _outputs(server_id):
@@ -21,6 +26,70 @@ def decisions(validation):
     return out
 
 
+def _seconds(t):
+    if isinstance(t, dict) and isinstance(t.get('value'), (int, float)) and t.get('unit') in SECONDS:
+        return t['value'] * SECONDS[t['unit']]
+    return t
+
+
+def _same_value(w, g):
+    """조건 값: 단위는 보지 않고 수로 비교한다. 퍼센트는 비율과 같다(30% == 0.3)."""
+    if w['value'] == g['value']:
+        return True
+    n = lambda c: c['value'] / 100 if isinstance(c['value'], (int, float)) and c.get('unit') in PERCENT else c['value']
+    a, b = n(w), n(g)
+    return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-9)
+
+
+def _conditions(req):
+    out = []
+    for kind in ('constraints', 'preferences'):
+        v = req.get(kind) or []
+        if isinstance(v, dict):  # 옛 형식 {이름: 값}
+            v = [dict(name=k, value=x) for k, x in v.items()]
+        out += [dict(c, kind=kind) for c in v if isinstance(c, dict)]
+    return out
+
+
+def requirement_mismatches(want, got, server_id) -> list:
+    """의도한 요구(want)와 시나리오의 요구(got)의 의미 비교. 다른 항목 이름 목록(비면 같다).
+    기간은 초로 · 조건은 constraints/preferences 를 합쳐 이름 포함 관계와 수로(단위 무시) · 결과는 카드 지표 키 집합으로 ·
+    지역은 포함 관계로 본다. got 에만 있는 칸(지어낸 요구)도 다르다. schemaVersion · evidence 는 보지 않는다."""
+    want, got = want or {}, got or {}
+    mism = []
+    for k in ('regionId', 'simulationDuration', 'timeResolution', 'requiredOutputs'):
+        w, g = want.get(k), got.get(k)
+        if w in (None, []) and g in (None, []):
+            continue
+        if w in (None, []) or g in (None, []):
+            mism.append(k)
+        elif k == 'regionId':
+            mism += [] if same_phrase(w, g) else [k]
+        elif k == 'requiredOutputs':
+            if server_id in mt_cases.CARDS:
+                outs = _outputs(server_id)
+                key = lambda p: metric(outs, p) or ('?', p)
+                mism += [] if {key(p) for p in w} == {key(p) for p in g} else [k]
+            else:
+                mism += [] if item_equal(k, sorted(w), sorted(g)) else [k]
+        elif _seconds(w) != _seconds(g):
+            mism.append(k)
+    left = _conditions(got)
+    for w in _conditions(want):
+        named = [g for g in left if same_phrase(w['name'], g['name'])]
+        hit = next((g for g in named if _same_value(w, g)), None)
+        if hit is None:
+            mism.append(f"{w['kind']}.{w['name']}")
+            hit = named[0] if named else None  # 값만 틀린 조건은 지어낸 조건으로 또 세지 않는다
+        if hit is not None:
+            left.remove(hit)
+    mism += [f"{g['kind']}.{g['name']}" for g in left]  # 의도에 없는 조건
+    known = {'regionId', 'simulationDuration', 'timeResolution', 'requiredOutputs', 'constraints', 'preferences',
+             *BOOKKEEPING}
+    mism += [k for k, v in got.items() if k not in known and k not in want and v not in (None, [], {})]
+    return mism
+
+
 def review(case, status) -> dict:
     """status: {serverId, validation?} — validation 은 get_scenario_status 의 것(확인 화면과 같은 값).
     expectedDecisions 의 키는 모두 대조한다(대화에서 기본값에 동의했어도). 거기 없는 키는 보지 않는다."""
@@ -31,9 +100,8 @@ def review(case, status) -> dict:
         return dict(approve=False, mismatches=['scenario'], reply=None)  # 확인할 시나리오가 없다
     else:
         v = status['validation']
-        want = items(dict(requirements=case.get('expected', {}).get('requirements', {})))
-        got = items(dict(requirements=v.get('requirements') or {}))
-        mism += [k for k, w in want.items() if k not in got or not item_equal(k, w, got[k])]
+        mism += requirement_mismatches(case.get('expected', {}).get('requirements', {}), v.get('requirements') or {},
+                                       status.get('serverId'))
         dec = decisions(v) or status.get('values') or {}  # 형제 서버: 확인 화면의 values
         for k, w in case.get('expectedDecisions', {}).items():
             g = dec.get(k)

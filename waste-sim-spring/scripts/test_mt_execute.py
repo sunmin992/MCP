@@ -71,8 +71,61 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(r, dict(approve=False, mismatches=['scenario'], reply=None))
 
 
+class SameRequirementsTest(unittest.TestCase):
+    """확인 화면 대조는 우리 추출 프롬프트의 표기 관례를 강제하지 않는다(C2) · 지어낸 요구 칸은 거절(I11)."""
+
+    def mism(self, want, got, sid=JANG):
+        return mt_execute.requirement_mismatches(want, got, sid)
+
+    def test_duration_compared_in_seconds(self):
+        self.assertEqual(self.mism(dict(simulationDuration=dict(value=14, unit='day')),
+                                   dict(simulationDuration=dict(value=2, unit='week'))), [])
+        self.assertEqual(self.mism(dict(simulationDuration=dict(value=14, unit='day')),
+                                   dict(simulationDuration=dict(value=1, unit='week'))), ['simulationDuration'])
+
+    def test_condition_unit_ignored_and_percent_is_ratio(self):
+        want = dict(constraints=[dict(name='민원', value=3, unit='개')])
+        self.assertEqual(self.mism(want, dict(constraints=[dict(name='민원', value=3)])), [])
+        self.assertEqual(self.mism(want, dict(constraints=[dict(name='민원', value=4, unit='개')])), ['constraints.민원'])
+        self.assertEqual(self.mism(dict(constraints=[dict(name='가동률', value=30, unit='%')]),
+                                   dict(constraints=[dict(name='차량 가동률', value=0.3)])), [])
+
+    def test_constraint_placed_in_preferences_is_same(self):
+        self.assertEqual(self.mism(dict(constraints=[dict(name='대기 시간', value=30, unit='분')]),
+                                   dict(preferences=[dict(name='평균 대기 시간', value=30, unit='minute')])), [])
+
+    def test_outputs_matched_through_card_metric(self):
+        self.assertEqual(self.mism(dict(requiredOutputs=['평균 민원 수']), dict(requiredOutputs=['민원 건수'])), [])
+        self.assertEqual(self.mism(dict(requiredOutputs=['평균 민원 수']), dict(requiredOutputs=['가동률'])),
+                         ['requiredOutputs'])
+
+    def test_invented_fields_fail(self):
+        want = dict(regionId='덕명동', requiredOutputs=['평균 민원 수'])
+        self.assertEqual(self.mism(want, dict(want, timeResolution=dict(value=1, unit='hour'))), ['timeResolution'])
+        self.assertEqual(self.mism(want, dict(want, requiredOutputs=['평균 민원 수', '가동률'])), ['requiredOutputs'])
+        self.assertTrue(self.mism(want, dict(want, constraints=[dict(name='민원', value=3)])))
+        self.assertEqual(self.mism(want, dict(want, schemaVersion='1.0.0', evidence=dict(regionId='덕명동'))), [])
+
+    def test_review_uses_semantic_comparison(self):
+        st = status()
+        st['validation']['requirements'] = dict(VALIDATION['requirements'], simulationDuration=dict(value=48, unit='hour'),
+                                                requiredOutputs=['민원 수'], evidence=dict(x='y'))
+        self.assertTrue(mt_execute.review(CASE, st)['approve'])
+
+    def test_missing_condition_reply_uses_its_answer(self):
+        case = dict(CASE, intent=dict(answers={'constraints.민원': '민원은 3건 이하'}, otherwise='기본'),
+                    expected=dict(requirements=dict(VALIDATION['requirements'], constraints=[dict(name='민원', value=3)])))
+        r = mt_execute.review(case, status())
+        self.assertEqual((r['mismatches'], r['reply']), (['constraints.민원'], '민원은 3건 이하'))
+
 
 class OutputsTest(unittest.TestCase):
+    def test_known_phrases_map_to_intended_metric(self):
+        for sid, phrase, key in ((JANG, '평균 민원 수', 'meanComplaints'),
+                                 ('pohang-counter-sim', '평균 대기 시간', 'judgement.meanWaitMinutesAll'),
+                                 ('pohang-parking-sim', '평균 주차 탐색 시간', 'judgement.meanSearchMinutesAll')):
+            self.assertEqual(mt_execute.metric(mt_execute._outputs(sid), phrase), key)
+
     def test_sibling_decisions_come_from_confirm_screen_values(self):
         # 형제 서버의 get_scenario_status 에는 decisionRoles 가 없다. 확인 화면(/api/scenarios/{id})의 values 로 대조한다
         case = dict(CASE, expectedServer='pohang-counter-sim', expected=dict(requirements={}),

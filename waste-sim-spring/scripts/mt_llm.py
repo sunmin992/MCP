@@ -22,6 +22,7 @@ def _post(path, body, timeout=300):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
+        e.close()
         if e.code >= 500:
             raise LlmUnavailable(f'Ollama {path} HTTP {e.code}: {e}') from e
         raise LlmError(f'{path} 호출 실패: {e}') from e

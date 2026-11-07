@@ -35,6 +35,13 @@ class MtToolsTest(unittest.TestCase):
         self.assertIn('collectionTimeMinutes', doc)
         self.assertIn('counterCount', doc)
 
+    def test_requirements_doc_has_common_contract_conventions(self):
+        doc = mt_tools.REQUIREMENTS_DOC
+        for word in ('waste-collection', 'public-parking', 'civil-service-counter', 'public-bus',
+                     '한 블록', '행정동', '도심', '민원실', '가능하면', '{name, value, unit'):
+            self.assertIn(word, doc)
+        self.assertIn('전체 실행 기간', doc)  # simulationDuration 과 timeResolution 의 뜻
+
     def test_broker_normalizes_block(self):
         text = '검증 실패: 근거 검사(GUARD): timeResolution: 근거 없음'
         mt_tools.tool = fake({'toolError': True, 'response': {'result': {'content': [{'text': text}]}}})
@@ -201,7 +208,7 @@ class LlmTransportTest(unittest.TestCase):
     def test_transport_failures_are_unavailable(self):
         for exc in (urllib.error.URLError(ConnectionRefusedError('refused')), TimeoutError('timed out'),
                     urllib.error.URLError(TimeoutError('timed out')),
-                    urllib.error.HTTPError('u', 503, 'busy', {}, io.BytesIO(b''))):
+                    urllib.error.HTTPError('u', 503, 'busy', {}, None)):
             with mock.patch.object(mt_llm.urllib.request, 'urlopen', side_effect=exc):
                 with self.assertRaises(mt_llm.LlmUnavailable, msg=repr(exc)):
                     mt_llm.chat_json('m', 's', 'u', {'type': 'object'})
@@ -212,7 +219,7 @@ class LlmTransportTest(unittest.TestCase):
 
     def test_bad_reply_and_4xx_stay_llm_error(self):
         with mock.patch.object(mt_llm.urllib.request, 'urlopen',
-                               side_effect=urllib.error.HTTPError('u', 400, 'bad', {}, io.BytesIO(b''))):
+                               side_effect=urllib.error.HTTPError('u', 400, 'bad', {}, None)):
             with self.assertRaises(mt_llm.LlmError):
                 mt_llm.chat_json('m', 's', 'u', {'type': 'object'})
         with mock.patch.object(mt_llm.urllib.request, 'urlopen',

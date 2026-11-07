@@ -16,13 +16,18 @@ PORTS = {'jangnyang-waste-sim': 8090, 'bukgu-district-waste-sim': 8091, 'pohang-
 RUN_TIMEOUT = 1800  # 반복 30회 실행은 몇 분 걸릴 수 있다
 tool = demo_requirement_flow.tool  # 테스트가 바꿔 끼운다
 
-REQUIREMENTS_DOC = """find_simulators 의 requirements (공통 요구 스키마, 모든 필드 선택):
-- regionId: 문자열
-- simulationDuration / timeResolution: {value: 0 초과 숫자, unit: second|minute|hour|day|week}
-- requiredOutputs: 사용자가 보고 싶다고 말한 결과를 사용자 말 그대로 적은 문자열 목록
-- constraints / preferences: [{name, value, unit?}] 사용자가 말한 수치 조건 (constraints 는 반드시, preferences 는 가능하면)
+REQUIREMENTS_DOC = """find_simulators 의 requirements (공통 요구 스키마, 모든 필드 선택. 사용자가 말하지 않은 값은 넣지 않는다):
+- regionId: 문자열. 지역명은 사용자 말 그대로('아무 동네' 처럼 지역을 정하지 않았으면 넣지 않는다)
+- simulationDuration: 전체 실행 기간 / timeResolution: 결과를 보는 시간 간격. 서로 바꾸지 않는다.
+  둘 다 {value: 0 초과 숫자, unit: second|minute|hour|day|week}, 사용자가 말한 단위를 그대로 쓴다
+- requiredOutputs: 사용자가 보고 싶다고 말한 결과를 사용자 말 그대로 적은 문자열 목록(예: "평균 민원 수")
+- constraints / preferences: [{name, value, unit}] 사용자가 말한 수치 조건. name 은 항목을 가리키는 사용자 말(숫자 · 단위 제외),
+  value 는 수, unit 은 숫자 뒤에 쓴 단위말(없으면 null). "가능하면" · "좋겠어" 로 말한 것은 preferences, 그 밖은 constraints
 - evidence: {필드명: 그 값을 말한 사용자 원문}
-find_simulators 최상위: domain, spatialScale, environmentConditions, objective, comparisonAxes, population"""
+find_simulators 최상위: domain, spatialScale, environmentConditions, objective, comparisonAxes, population
+- domain 코드: 쓰레기 · 폐기물 수거 = waste-collection, 공영주차 = public-parking, 민원 창구 = civil-service-counter, 시내버스 = public-bus
+- spatialScale 어휘: 블록 · 원룸촌 = '한 블록', 동 전체 · 행정동 전체 = '행정동', 도심 = '도심', 민원실 한 곳 = '민원실'
+  (사용자가 규모를 말했을 때만. 지역 · 도메인 이름만으로 짐작하지 않는다)"""
 BUILD_DOC = """build_scenario (장량동이 아닌 시뮬레이터: bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)
 - 인수: serverId, requirements(find_simulators 와 같은 공통 요구), values{답변키: 값}
 - 아래 결정 목록의 답변키로 승인 전 시나리오를 만든다. 기간은 values.days(없으면 requirements.simulationDuration, 그것도 없으면 기본값)로 한 번 돈다.
@@ -54,12 +59,13 @@ def _call(port, name, args, **kw):
         return tool(port, name, args, **kw)
     except urllib.error.HTTPError as e:
         if e.code >= 500:
-            if not _alive(port):
-                raise ServerDown(f'포트 {port} 서버 오류 HTTP {e.code}, 응답 없음') from e
             try:
                 body = e.read().decode('utf-8', 'replace')[:200]
             except Exception:
                 body = ''
+            e.close()
+            if not _alive(port):
+                raise ServerDown(f'포트 {port} 서버 오류 HTTP {e.code}, 응답 없음') from e
             return {'_http5xx': f'HTTP {e.code}: {body}'}
         raise
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
