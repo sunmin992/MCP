@@ -170,6 +170,18 @@ class MtToolsTest(unittest.TestCase):
             for word in ('confirm', 'run_scenario', 'mt_tools.run', 'scenario_status'):
                 self.assertNotIn(word, src, m.__name__)
 
+    def test_timeout_with_live_server_is_error_observation(self):
+        # 실연습: 장량동이 잘못된 인수에 20초 넘게 답하지 않아 평가 전체가 '서버 중단' 으로 멈췄다
+        for exc in (TimeoutError('timed out'), urllib.error.URLError(TimeoutError('timed out'))):
+            mt_tools.tool = fake(exc=exc)
+            mt_tools._alive = lambda port: True
+            r = mt_tools.neighborhood({})
+            self.assertEqual(r['kind'], 'ERROR')
+            self.assertIn('시간 초과', r['message'])
+            mt_tools._alive = lambda port: False
+            with self.assertRaises(mt_tools.ServerDown):
+                mt_tools.neighborhood({})
+
     def test_connection_refused_raises(self):
         mt_tools.tool = fake(exc=urllib.error.URLError('refused'))
         with self.assertRaises(mt_tools.ServerDown) as c:

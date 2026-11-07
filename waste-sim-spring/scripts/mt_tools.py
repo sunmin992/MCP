@@ -63,6 +63,9 @@ def _call(port, name, args, **kw):
             return {'_http5xx': f'HTTP {e.code}: {body}'}
         raise
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+        timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, 'reason', None), TimeoutError)
+        if timed_out and _alive(port):  # 살아 있는 서버가 이 호출에만 늦었다: 5xx 처럼 ERROR 관찰
+            return {'_http5xx': f'응답 시간 초과: {e}'}
         raise ServerDown(f'포트 {port} 연결 실패: {e}') from e
 
 
