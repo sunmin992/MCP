@@ -73,6 +73,18 @@ class OursTest(unittest.TestCase):
         a = agent(seq(dict(kind='ERROR', message='HTTP 500: x'))).step(dialog())
         self.assertEqual((a['kind'], a['message']), ('ERROR', 'HTTP 500: x'))
 
+    def test_ours_extraction_sees_questions_and_declines(self):
+        llm = FakeLlm()
+        ag = agent(seq(MATCH), seq(dict(kind='UNCONFIRMED', decisions={})), llm=llm)
+        d = dict(case=CASE, turns=[dict(role='user', text='앞 발화'),
+                                   dict(role='agent', action={'kind': 'ASK', 'question': '어떤 결과를 볼까요?'}),
+                                   dict(role='user', text='상관없어, 기본값으로')])
+        ag.step(d)
+        ext = next(c['user'] for c in llm.calls if 'domain' in c['schema'].get('properties', {}))
+        self.assertIn('사용자: 앞 발화', ext)
+        self.assertIn('질문: 어떤 결과를 볼까요?', ext)
+        self.assertIn('사용자: 상관없어, 기본값으로', ext)
+
     def test_ours_choose_asks_choice(self):
         a = agent(seq(dict(kind='CHOOSE', serverIds=[JANG, 'bukgu-district-waste-sim'], adjustments=[]))).step(dialog())
         self.assertEqual((a['kind'], a['serverAspects']), ('ASK', ['choose']))

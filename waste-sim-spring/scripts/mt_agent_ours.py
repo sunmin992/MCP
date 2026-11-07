@@ -61,6 +61,10 @@ class OursAgent:
     def step(self, dialog):
         self.case, self.calls = dialog['case'], []
         self.users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
+        # 거절("상관없어")이 보이도록 추출기에는 질문까지 담은 대화 전체를 준다. 서버에는 사용자 발화만 보낸다
+        self.transcript = '\n'.join(
+            f"사용자: {t['text']}" if t['role'] == 'user' else f"질문: {t.get('text') or t['action']['question']}"
+            for t in dialog['turns'] if t['role'] == 'user' or t.get('text') or (t.get('action') or {}).get('question'))
         pending, self.pending = self.pending, None
         if pending and dialog['turns'][-1]['role'] == 'user':
             kind, data = pending
@@ -88,7 +92,7 @@ class OursAgent:
     # ── 브로커 ──
     def _query(self):
         text = '\n'.join(self.users)
-        self.profile = profile(self.llm(self.model, SYSTEM, text, schema(), TEMP))
+        self.profile = profile(self.llm(self.model, SYSTEM, self.transcript, schema(), TEMP))
         r = self._tool('find_simulators', self.broker, self.profile, self.users)
         if r['kind'] == 'BLOCKED':  # 서버 메시지만으로 한 번 고친다
             ask = RETRY.format(utterance=text, message=r['message'],
