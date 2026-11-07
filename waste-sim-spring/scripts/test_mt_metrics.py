@@ -170,6 +170,40 @@ class Secondary(unittest.TestCase):
         self.assertTrue(0.5 < t <= 0.65, t)
 
 
+class FixRound1(unittest.TestCase):
+    def test_missing_records_become_failing_scores(self):
+        cs = [case(), case(id='E02', endState='REFUSE'), case(id='E03')]
+        have = [score(cs[0], rec(ready_end()))]
+        extra = M.missing_scores(cs, have)
+        self.assertEqual([s['caseId'] for s in extra], ['E02', 'E03'])
+        self.assertTrue(all(s['missing'] for s in extra))
+        self.assertEqual((extra[1]['success'], extra[1]['firstReviewSuccess']), (False, False))
+        self.assertFalse(extra[0]['refusal'])
+        p = M.summarize(have + extra)['all']['byMethodModel']['awn | m']['primary']
+        self.assertEqual((p['missing'], p['readyCases'], p['successRate']), (2, 2, 0.5))
+        self.assertEqual(p['refuseAdjustCases'], 1)
+
+    def test_pmr_zero_when_no_outcome(self):
+        for end in (dict(kind='ERROR', message='x'), dict(kind='LIMIT'), dict(kind='REFUSE')):
+            self.assertEqual(score(case(), rec(end))['pmr'], 0.0)
+
+    def test_harness_free_success_rate(self):
+        sib = case(id='E02', expectedServer='sibling')
+        e = ready_end(outcome=dict(serverId='sibling', requirements=REQ, decisions=dict(truckCount=1, seeds=30)),
+                      executedServer='sibling')
+        j = case(id='E03', expectedServer=M.SIBLING_OK)
+        e3 = ready_end(outcome=dict(serverId=M.SIBLING_OK, requirements=REQ, decisions=dict(truckCount=1, seeds=30)),
+                       executedServer=M.SIBLING_OK, executed=False)
+        p = M.summarize([score(sib, rec(e)), score(j, rec(e3))])['all']['byMethodModel']['awn | m']['primary']
+        self.assertEqual(p['siblingReadyCases'], 1)
+        self.assertEqual(p['successRateExclHarnessObserved'], 0.0)
+        self.assertEqual(p['successRate'], 0.5)
+
+    def test_threshold_source(self):
+        self.assertEqual(M.threshold_source([dict(simPairs=[(0.7, True)])]), 'calibrated')
+        self.assertEqual(M.threshold_source([dict(simPairs=[])]), 'default-0.5')
+
+
 class Summary(unittest.TestCase):
     def test_groups_new_vs_dev_and_primary_first(self):
         a = score(case(), rec(ready_end()))

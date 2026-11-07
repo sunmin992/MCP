@@ -12,7 +12,7 @@ from pathlib import Path
 
 import mt_cases
 import mt_execute
-from score_requirement_model_evaluation import compare
+from score_requirement_model_evaluation import compare, items
 
 SEED = 20261106
 SIBLING_OK = 'jangnyang-waste-sim'  # 장량동. 그 밖의 시뮬레이터는 하네스가 카드의 모든 지표를 관측으로 넘긴다
@@ -53,7 +53,7 @@ def score_run(case, record, judge, threshold=None) -> dict:
     exp_dec = case.get('expectedDecisions', {})
     infra_text = f"{end.get('message') or ''} {end.get('runError') or ''}"
     s = dict(caseId=case['id'], agent=record.get('agent'), model=record.get('model'), awnType=case.get('awnType'),
-             sageType=case.get('sageType'), endState=state, endKind=end['kind'], new=case['id'].startswith('M'),
+             sageType=case.get('sageType'), endState=state, expectedServer=exp_server, missing=False, endKind=end['kind'], new=case['id'].startswith('M'),
              infraSuspect=any(m in infra_text for m in INFRA_MARKS))
     # ---- 주 지표
     cfg = end.get('executedConfig') or {}
@@ -89,7 +89,7 @@ def score_run(case, record, judge, threshold=None) -> dict:
     if state == 'READY':
         s['a2'] = bool(server_ok and cmp['exact'] and _approved(case, exp_server, reqs, decs))
         s['tmr'] = bool(server_ok)
-        total = cmp and cmp['expectedFields'] + len(exp_dec)
+        total = len(items(dict(requirements=case['expected']['requirements']))) + len(exp_dec)  # 결과가 없어도 0.0 으로 센다
         hit = (cmp['correctFields'] + sum(k in decs and _dec_ok(w, decs[k]) for k, w in exp_dec.items())
                if server_ok else 0)
         s['pmr'] = hit / total if total else None
@@ -119,6 +119,34 @@ def _aspect_ok(aspect, case, server_ok, cmp, decs) -> bool:
     return aspect.split('.')[0] not in cmp['wrongFields'] + cmp['missingFields']
 
 
+class _NoJudge:
+    def aspects(self, case, q):
+        return ['none']
+
+    def similar(self, q, e):
+        return 0.0
+
+    def final_matches_intent(self, case, outcome):
+        return False
+
+
+def missing_scores(cases, scores) -> list:
+    """기록이 있는 (방식, 모델) 마다 기록 없는 사례를 실패 점수로 채운다(조용히 빠지면 분모가 줄어 성공률이 부풀려진다)."""
+    have = {(s['agent'], s['model'], s['caseId']) for s in scores}
+    out = []
+    for agent, model in sorted({(s['agent'], s['model']) for s in scores}, key=str):
+        for c in cases:
+            if (agent, model, c['id']) not in have:
+                r = dict(caseId=c['id'], agent=agent, model=model, turns=[], actions=[], errors=[],
+                         end=dict(kind='MISSING', message='기록 없음'))
+                out.append(dict(score_run(c, r, _NoJudge()), missing=True))
+    return out
+
+
+def threshold_source(dev_scores) -> str:
+    return 'calibrated' if any(s.get('simPairs') for s in dev_scores) else 'default-0.5'
+
+
 def calibrate_threshold(dev_scores) -> float:
     """개발 사례의 (유사도, 같은 항목인가) 쌍을 가장 잘 가르는 값. 인접한 서로 다른 값의 가운데 중 정확도가 최대인 것."""
     pairs = [p for s in dev_scores for p in s.get('simPairs', [])]
@@ -143,6 +171,7 @@ def _rate(xs):
 def _agg(scores, t):
     ready = [s for s in scores if s['success'] is not None]
     refuse = [s for s in scores if s['refusal'] is not None]
+    sibling = [s for s in ready if s['expectedServer'] != SIBLING_OK]
     ok_ready = [s for s in ready if not s['infraSuspect']]
     ok_refuse = [s for s in refuse if not s['infraSuspect']]
     primary = dict(
@@ -156,7 +185,10 @@ def _agg(scores, t):
         successRateExclInfra=_rate(s['success'] for s in ok_ready),
         refusalRateExclInfra=_rate(s['refusal'] for s in ok_refuse),
         # 형제 시뮬레이터 사례의 outputsPresent 는 하네스가 관측한 것이다(방식이 이룬 것이 아니다)
-        successHarnessObserved=sum(s['harnessOutputs'] for s in scores))
+        successHarnessObserved=sum(s['harnessOutputs'] for s in scores),
+        siblingReadyCases=len(sibling),
+        successRateExclHarnessObserved=_rate(s['success'] for s in ready if s['expectedServer'] == SIBLING_OK),
+        missing=sum(s['missing'] for s in scores))
     withsims = [s for s in scores if s['needSims']]
     return dict(
         primary=primary,
@@ -203,10 +235,13 @@ def main(argv=None):
         rec = json.loads(f.read_text(encoding='utf-8'))
         if rec['caseId'] in cases:
             scores.append(score_run(cases[rec['caseId']], rec, mt_judge))
+        else:
+            print(f"경고: 사례 목록에 없는 기록 {f}")
+    scores += missing_scores(list(cases.values()), scores)
     dev = [s for s in scores if not s['new']]
-    t = calibrate_threshold(dev) if any(s['simPairs'] for s in dev) else 0.5
+    t = calibrate_threshold(dev)
     result = dict(
-        threshold=t, thresholdSource='개발 사례(E01~E28) 기록에서 보정' if dev else '기본값(개발 기록 없음)',
+        threshold=t, thresholdSource=threshold_source(dev),
         notes=['형제 시뮬레이터 사례의 outputsPresent 는 하네스가 카드의 모든 지표를 관측으로 넘긴 것이다(primary.successHarnessObserved)',
                '근거 검사는 C 에만 걸린다(A · B 는 origins 를 USER 로 적는다)',
                'infraSuspect: 끝 메시지 · runError 에 "응답 시간 초과" 또는 "HTTP 5" 가 있는 사례'],
