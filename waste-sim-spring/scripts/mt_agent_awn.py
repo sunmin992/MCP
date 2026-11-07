@@ -69,11 +69,13 @@ class AwnAgent:
         if act == 'CALL_SCENARIO':
             args = dict(request=dialog['case']['utterance'], requirements=profile.get('requirements', {}),
                         values=out.get('values') or {})
+            args['origins'] = dict.fromkeys(args['values'], 'USER')  # 컨트롤러 결정: 넘기는 값은 모두 USER(발화 · 근거 없음 → NOT_CHECKED)
             return self._call('create_neighborhood_scenario', self.neighborhood, args)
         if act == 'CALL_BUILD':  # 포트를 모르는 serverId 는 래퍼가 ERROR 관찰로 돌려준다
             sid = out.get('serverId')
             args = dict(request=dialog['case']['utterance'], requirements=profile.get('requirements', {}),
                         values=out.get('values') or {})
+            args['origins'] = dict.fromkeys(args['values'], 'USER')
             self.sid = sid
             return self._call('build_scenario', self.build, mt_tools.PORTS.get(sid), args)
         return dict(kind='READY', outcome=self._outcome(out.get('serverId'), profile), calls=[])

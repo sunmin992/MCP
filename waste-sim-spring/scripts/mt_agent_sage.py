@@ -434,16 +434,17 @@ class SageAgent:
         args = dict(nested if isinstance(nested, dict) else {}, **args)
         reqs = {k: v for k, v in args.items() if k not in keys and v != UNK}
         values = {k: v for k, v in args.items() if k in keys and v != UNK}
+        origins = dict.fromkeys(values, 'USER')  # 컨트롤러 결정: 넘기는 값은 모두 USER(발화 · 근거 없음 → NOT_CHECKED)
         if sid == JANG:
             tool, args = 'create_neighborhood_scenario', [dict(request=dialog['case']['utterance'], requirements=reqs,
-                                                                values=values)]
+                                                                values=values, origins=origins)]
             obs = self.neighborhood(*args)
             if obs['kind'] == 'UNCONFIRMED':
                 self.ready = dict(serverId=JANG, requirements=reqs, decisions=obs.get('decisions', {}),
                                   scenarioId=obs.get('scenarioId'))
         elif sid in mt_tools.PORTS:  # 형제 시뮬레이터: 후보의 인수를 그대로 build_scenario 로
             tool, args = 'build_scenario', [mt_tools.PORTS[sid], dict(request=dialog['case']['utterance'], requirements=reqs,
-                                                                      values=values)]
+                                                                      values=values, origins=origins)]
             obs = self.build(*args)
             if obs['kind'] == 'UNCONFIRMED':
                 self.ready = dict(serverId=sid, requirements=reqs, decisions=obs.get('decisions', {}),

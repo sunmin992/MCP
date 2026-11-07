@@ -273,7 +273,7 @@ class AwnTest(unittest.TestCase):
         ag = awn(llm, neighborhood=nb)
         ag.step(dialog())
         self.assertEqual(nb.calls[0][0], dict(request=CASE['utterance'], requirements=PROFILE['requirements'],
-                                              values={'truckCount': 2}))
+                                              values={'truckCount': 2}, origins={'truckCount': 'USER'}))
         ag.step(dialog())
         self.assertIn('NEEDS_CHOICE', llm.calls[1][2])
 
@@ -309,8 +309,9 @@ class AwnTest(unittest.TestCase):
         ag = awn(llm, build=build)
         a = ag.step(dialog())
         self.assertEqual(a['kind'], 'CALL')
+        # 값마다 출처 USER(컨트롤러 결정): 발화 · 근거는 없어 서버는 NOT_CHECKED 로 둔다
         self.assertEqual(build.calls[0], (8093, dict(request=CASE['utterance'], requirements=PROFILE['requirements'],
-                                                     values={'counterCount': 2})))
+                                                     values={'counterCount': 2}, origins={'counterCount': 'USER'})))
         self.assertEqual(a['call']['tool'], 'build_scenario')
         a = ag.step(dialog())
         self.assertIn('UNCONFIRMED', llm.calls[1][2])
@@ -591,7 +592,7 @@ class SageAgentTest(unittest.TestCase):
         a = ag.step(sdialog('작은 트럭'))
         self.assertEqual(a['kind'], 'CALL')
         self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
-                                              values={'truckType': 'SMALL_1TON'}))
+                                              values={'truckType': 'SMALL_1TON'}, origins={'truckType': 'USER'}))
         self.assertEqual(a['calls'][0]['observation']['kind'], 'UNCONFIRMED')
         a = ag.step(sdialog('작은 트럭'))
         self.assertEqual(a['outcome'], dict(serverId=JANG, requirements={'regionId': '덕명동'},
@@ -620,7 +621,8 @@ class SageAgentTest(unittest.TestCase):
         nb = seq(dict(kind='UNCONFIRMED', decisions={}))
         sage_agent(SageLlm([cands(bad)]), neighborhood=nb).step(sdialog())
         self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
-                                              values={'truckType': 'SMALL_1TON', 'truckCount': 2}))
+                                              values={'truckType': 'SMALL_1TON', 'truckCount': 2},
+                                              origins={'truckType': 'USER', 'truckCount': 'USER'}))
 
     def test_nested_requirements_and_request_are_lifted(self):
         # 실연습(E13 · E14 · E16): 모델이 args 안에 requirements · request 를 중첩해 requirements.requirements 로 보냈다
@@ -628,7 +630,7 @@ class SageAgentTest(unittest.TestCase):
             request='x', requirements=dict(regionId=UNK, simulationDuration={'value': 10, 'unit': 'day'}), lotCount=4))
         build = seq(dict(kind='UNCONFIRMED', decisions={}, scenarioId='s'))
         sage_agent(SageLlm([cands(nested)]), build=build).step(sdialog())
-        self.assertEqual(build.calls[0][1], dict(request=SAGE_CASE['utterance'], values={'lotCount': 4},
+        self.assertEqual(build.calls[0][1], dict(request=SAGE_CASE['utterance'], values={'lotCount': 4}, origins={'lotCount': 'USER'},
                                                  requirements={'simulationDuration': {'value': 10, 'unit': 'day'}}))
 
     def test_hidden_intent_never_reaches_llm(self):
@@ -643,7 +645,8 @@ class SageAgentTest(unittest.TestCase):
         ag = sage_agent(SageLlm([cands(park)]), build=build)
         a = ag.step(sdialog())
         self.assertEqual(a['call'], dict(tool='build_scenario', args=[8092, dict(
-            request=SAGE_CASE['utterance'], requirements={'regionId': '장량동'}, values={'lotCount': 4})]))
+            request=SAGE_CASE['utterance'], requirements={'regionId': '장량동'}, values={'lotCount': 4},
+            origins={'lotCount': 'USER'})]))
         self.assertEqual(ag.step(sdialog())['outcome'], dict(serverId=PARK, requirements={'regionId': '장량동'},
                                                              decisions={'lotCount': 4, 'days': 14}, scenarioId='scn-p'))
 
