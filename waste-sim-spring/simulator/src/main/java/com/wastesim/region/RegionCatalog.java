@@ -237,6 +237,26 @@ public final class RegionCatalog {
             } catch (java.io.IOException | RuntimeException e) { return null; }
         }
     }
+    /** 이 지역에 지역 교통 자료가 있는가와 그 사유. 확인 화면과 교통 검사가 같은 판정을 쓴다. */
+    public record TrafficAvailability(boolean available, String reason) {}
+    public static TrafficAvailability trafficAvailability(JsonNode region) {
+        var status = jangnyangStatus(region);
+        if (status.inside()) return new TrafficAvailability(true, "장량동 교통 자료를 쓸 수 있습니다 — " + status.reason());
+        if (region.path("allowProviderTraffic").asBoolean()) return new TrafficAvailability(true, "등록 지역 자료에 교통이 있습니다");
+        return new TrafficAvailability(false, "교통 자료가 없습니다 — " + (region.path("basis").asText().equals("PUBLIC_MAP_DATA")
+                ? "장량동 판정: " + status.reason() : kind(region) + "이라 지역 교통을 재현하지 않습니다"));
+    }
+    /** 확인 화면에 보이는 지역 요약: 요청 지역 · 적용 지역 · 종류 · 지도 기반 여부 · 교통 가능 여부와 사유. */
+    public static com.fasterxml.jackson.databind.node.ObjectNode withSummary(JsonNode region, String requested) {
+        var out = (com.fasterxml.jackson.databind.node.ObjectNode) region.deepCopy();
+        var traffic = trafficAvailability(region);
+        out.put("requestedRegion", requested == null || requested.isBlank() ? "(지정하지 않음)" : requested)
+                .put("appliedRegion", region.path("id").asText()).put("regionKind", kind(region))
+                .put("mapBased", region.path("basis").asText().equals("PUBLIC_MAP_DATA"))
+                .put("trafficAvailable", traffic.available()).put("trafficReason", traffic.reason());
+        if (out.path("mapBased").asBoolean()) out.set("extent", extent(region));
+        return out;
+    }
     /** 사람이 읽는 지역 종류: 공개 지도 블록 · 가정 기반 블록 · 등록 지역. */
     public static String kind(JsonNode region) {
         return region.path("basis").asText().equals("PUBLIC_MAP_DATA") ? "공개 지도 블록"
@@ -253,6 +273,7 @@ public final class RegionCatalog {
             // 공개 지도에서 찾은 장량동 블록은 장량동 자신의 자료(교통 · 구역 이동)를 함께 쓸 수 있다.
             var status = jangnyangStatus(r);
             boolean jangnyang = status.inside();
+            var traffic = trafficAvailability(r);
             String why = r.path("basis").asText().equals("PUBLIC_MAP_DATA") ? " (장량동 판정: " + status.reason() + ")" : "";
             Set<String> modes = new LinkedHashSet<>();
             r.get("supportedTravelModes").forEach(m -> modes.add(m.asText()));
@@ -265,7 +286,7 @@ public final class RegionCatalog {
             var o = r.path("modelOverrides");
             if (o.has("routeTravelMinutes") && cfg.getRouteTravelMinutes() != o.get("routeTravelMinutes").asInt())
                 errors.add("지역 자료의 구간 이동시간과 실행 설정이 다릅니다");
-            boolean regionData = jangnyang || r.get("allowProviderTraffic").asBoolean();
+            boolean regionData = traffic.available();
             if (!regionData && cfg.isTrafficEnabled())
                 errors.add(where + "에는 교통 자료가 없어 교통을 적용할 수 없습니다. 교통 없이 실행하거나 사용자에게 물으십시오. "
                         + "장량동 교통 자료는 사용자가 장량동을 요청했을 때만 씁니다" + why);

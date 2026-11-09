@@ -235,7 +235,10 @@ public class BuildScenarioTool implements McpToolProvider {
             proof.set("requirements", requirements);
             proof.set("requirementChecks", mapper.valueToTree(requirementChecks));
             proof.put("requirementReady", requirementReady);
-            proof.set("region", region);
+            // 확인 화면에 요청 지역 · 적용 지역 · 지도 기반 여부 · 교통 가능 여부를 함께 보인다.
+            String requested = args.path("requestedRegion").asText(args.has("regionId") ? regionId
+                    : args.path("requirements").path("regionId").asText(args.path("selection").path("requirements").path("regionId").asText(null)));
+            proof.set("region", com.wastesim.region.RegionCatalog.withSummary(region, requested));
             boolean assumed = region.path("synthetic").asBoolean() || args.path("scenarioMode").asText().equals("ASSUMED_BLOCK");
             boolean mapped = !assumed && region.path("basis").asText().equals("PUBLIC_MAP_DATA");
             proof.put("scenarioMode", assumed ? "ASSUMED_BLOCK" : mapped ? "PUBLIC_DATA_BLOCK" : "CONFIGURED_MODEL");
@@ -310,7 +313,7 @@ public class BuildScenarioTool implements McpToolProvider {
             root.put("requirementReady", requirementReady);
             root.set("requirementErrors", mapper.valueToTree(requirementReport.errors()));
             root.set("requirementChecks", mapper.valueToTree(requirementChecks));
-            root.set("region", region);
+            root.set("region", proof.get("region"));
             root.set("scenarioMode", proof.path("scenarioMode"));
             root.set("dataNotice", proof.path("dataNotice"));
             root.set("structureSelection", proof.path("structureSelection"));
