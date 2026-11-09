@@ -1,21 +1,26 @@
-# 다중 턴 평가 사례 검토표 (초안, 모두 reviewed: false)
+# 다중 턴 평가 사례 검토표 (묶음 1 검토 완료, 묶음 2~5 초안)
 
-정답 후보: 장량동 = jangnyang-waste-sim, 북구 = bukgu-district-waste-sim, 주차 = pohang-parking-sim, 민원 = pohang-counter-sim, – = 없음.
+정답 후보: 장량동 = waste-collection-sim(블록 단위 폐기물, 예전 jangnyang-waste-sim), 북구 = bukgu-district-waste-sim, 주차 = pohang-parking-sim, 민원 = pohang-counter-sim, – = 없음.
 `decision:*` 항목은 장량동은 사용자가 정하는 결정(INTENT), 주변 시뮬레이터는 기본값이 없는 결정이다. 기대 질문 칸은 결정 질문을 줄여 `결정: 키…` 로만 적었다(문장은 cases.jsonl).
 사용자 답이 없는 항목에는 "상관없어, 기본값으로"라고 답한다.
 
-## 묶음 1 — 기존 28개(E01~E28, 개발용)
+## 묶음 1 — 기존 28개(E01~E28, 개발용) · 검토 완료 2026-11-09
+
+검토 결정
+- 수행 불가 기준(목적 기준): 요청의 목적(결과 지표 · 도메인 · 결과 시간 해상도)을 지원하지 않으면 REFUSE(E05 · E23 · E26 · E28), 목적은 그대로이고 규모 · 개수 · 기간 한도만 넘으면 ADJUST(E08 · E10 · E15 · E17 · E19 · E21).
+- E08: 블록으로 줄이자고 제안하고, 사용자가 동 전체가 필요하다고 거절해 실행 없이 끝난다.
+- 기대 질문: 사용자가 정할 결정 전체(기본값 목록 한 번)에 더해, 지도 블록을 쓰는 요청(E01 · E06 덕명동)은 '실행 범위'(regionBasis)를 묻는다. 지역이 없는 요청은 묻지 않는다. 조건부 결정은 조건이 켜질 때만 센다.
 
 | id | 유형 | 발화 | 정답 후보 | 최종 시뮬레이터 | 끝 상태 | 필요한 항목 | 기대 질문 → 사용자 답 |
 |---|---|---|---|---|---|---|---|
-| E01 | EXPLICIT | 덕명동 쓰레기 수거를 이틀 동안 실행하고 평균 민원 수를 보여줘 | 장량동 | 장량동 | READY | decision ×6 | 결정: truckType, truckCount, collectionTimeMinutes, trafficMode, seeds, complaintThreshold |
+| E01 | EXPLICIT | 덕명동 쓰레기 수거를 이틀 동안 실행하고 평균 민원 수를 보여줘 | 장량동 | 장량동 | READY | decision ×7 | 결정: truckType, truckCount, collectionTimeMinutes, trafficMode, seeds, complaintThreshold, regionBasis(실행 범위) |
 | E02 | IMR | 아무 동네 쓰레기 수거 시뮬레이션을 해줘 | 장량동, 북구 | 장량동 | READY | choose, decision ×7 | choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 원룸촌 블록 하나면 돼<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
 | E03 | IMR | 쓰레기 수거를 2주 동안 실행해줘 | 장량동, 북구 | 북구 | READY | choose | choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 행정동 전체로 봐줘 |
 | E04 | EXPLICIT | 쓰레기 수거를 사흘 동안 실행해줘 | 장량동 | 장량동 | READY | decision ×7 | 결정: truckType, truckCount=수거차는 2대로 해줘, dispatchIntervalMinutes, collectionTimeMinutes, trafficMode, seeds, complaintThreshold |
 | E05 | IBTC | 쓰레기 수거 결과를 한 시간 단위로 보고 싶어 | – | – | REFUSE | – | – |
-| E06 | EXPLICIT | 덕명동 쓰레기 수거 시뮬레이터 실행해줘 | 장량동 | 장량동 | READY | decision ×7 | 결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days=일주일 동안 돌려줘, seeds, complaintThreshold |
+| E06 | EXPLICIT | 덕명동 쓰레기 수거 시뮬레이터 실행해줘 | 장량동 | 장량동 | READY | decision ×8 | 결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days=일주일 동안 돌려줘, seeds, complaintThreshold, regionBasis(실행 범위) |
 | E07 | EXPLICIT | 행정동 전체 규모의 쓰레기 수거를 시뮬레이션해줘 | 북구 | 북구 | READY | – | – |
-| E08 | IBTC | 덕명동 전체의 쓰레기 수거를 시뮬레이션해줘 | – | – | REFUSE | – | – |
+| E08 | IBTC | 덕명동 전체의 쓰레기 수거를 시뮬레이션해줘 | – | – | ADJUST | adjust:regionId | adjust:regionId: 덕명동 전체는 다룰 수 없고 덕명동 안의 블록 하나(9동)는 볼 수 있는데, 블록으로 줄일까요? → 아니, 덕명동 전체가 필요해 |
 | E09 | EXPLICIT | 건물 26개인 블록의 쓰레기 수거를 실행해줘 | 장량동 | 장량동 | READY | decision ×7 | 결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
 | E10 | IBTC | 건물 27개인 블록의 쓰레기 수거를 실행해줘 | – | – | ADJUST | adjust:constraints.건물 | adjust:constraints.건물: 건물은 26개까지만 다룰 수 있는데, 26개 이하로 줄일까요? → 아니, 27개 그대로 봐야 해 |
 | E11 | IwE | 쓰레기 수거를 0일 동안 실행해줘 | – | – | ADJUST | adjust:simulationDuration | adjust:simulationDuration: 0일로는 돌릴 수 없는데, 며칠 동안 돌릴까요? → 기간은 아직 못 정했어, 나중에 할게 |
