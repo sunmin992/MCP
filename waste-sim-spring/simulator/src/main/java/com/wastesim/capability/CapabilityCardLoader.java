@@ -21,7 +21,7 @@ import java.util.Optional;
 @Component
 public class CapabilityCardLoader {
 
-    private static final String RESOURCE = "/mcp/jangnyang-capability-card.json";
+    private static final String RESOURCE = "/mcp/waste-collection-capability-card.json";
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final JsonNode raw;

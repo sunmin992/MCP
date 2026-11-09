@@ -39,7 +39,7 @@ class SesMcpToolsTest {
         assertEquals("get_capability", tool.toolName());
         assertNotNull(mapper.readTree(tool.inputSchemaJson()));
         var result = tool.call(mapper.createObjectNode());
-        assertTrue(result.toString().contains("jangnyang-waste-sim"));
+        assertTrue(result.toString().contains("waste-collection-sim"));
     }
 
     @Test

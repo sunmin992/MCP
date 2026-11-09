@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SesDerivationTest {
 
     private static final ObjectMapper M = new ObjectMapper();
-    private static final Path TEMPLATES = Path.of("src/main/resources/ses/jangnyang-templates.json");
-    private static final Path CARD = Path.of("src/main/resources/mcp/jangnyang-capability-card.json");
+    private static final Path TEMPLATES = Path.of("src/main/resources/ses/waste-collection-templates.json");
+    private static final Path CARD = Path.of("src/main/resources/mcp/waste-collection-capability-card.json");
 
     @Test
     void 템플릿은_원본에서_만든_것과_같다() throws Exception {
@@ -39,8 +39,8 @@ class SesDerivationTest {
             Files.writeString(TEMPLATES, M.writer(pp).writeValueAsString(derived) + "\n");
             return;
         }
-        assertEquals(read("/ses/jangnyang-templates.json"), derived,
-                "jangnyang-ses.json 과 템플릿이 어긋납니다 — ./mvnw -pl simulator test -Dtest=SesDerivationTest -Dses.regenerate=true 로 다시 만드십시오");
+        assertEquals(read("/ses/waste-collection-templates.json"), derived,
+                "waste-collection-ses.json 과 템플릿이 어긋납니다 — ./mvnw -pl simulator test -Dtest=SesDerivationTest -Dses.regenerate=true 로 다시 만드십시오");
     }
 
     /** 원본화가 동작을 바꾸지 않았다는 증거: sesVersion 말고는 1.0.0 템플릿과 칸 하나하나가 같다. */
@@ -56,7 +56,7 @@ class SesDerivationTest {
     @Test
     void 카드_digest_는_원본에서_만든_것과_같다() throws Exception {
         ObjectNode derived = SesDerivation.derivedCard(
-                (ObjectNode) read("/mcp/jangnyang-capability-card.json"), SesTree.load(SesTree.DEFAULT_RESOURCE));
+                (ObjectNode) read("/mcp/waste-collection-capability-card.json"), SesTree.load(SesTree.DEFAULT_RESOURCE));
         if (Boolean.getBoolean("ses.regenerate")) {
             DefaultIndenter lf = new DefaultIndenter("  ", "\n");
             DefaultPrettyPrinter pp = new DefaultPrettyPrinter().withObjectIndenter(lf);
@@ -64,15 +64,15 @@ class SesDerivationTest {
             Files.writeString(CARD, M.writer(pp).writeValueAsString(derived) + "\n");
             return;
         }
-        assertEquals(read("/mcp/jangnyang-capability-card.json"), derived,
-                "jangnyang-ses.json 과 카드 sesDigest 가 어긋납니다 — ./mvnw -pl simulator test -Dtest=SesDerivationTest -Dses.regenerate=true 로 다시 만드십시오");
+        assertEquals(read("/mcp/waste-collection-capability-card.json"), derived,
+                "waste-collection-ses.json 과 카드 sesDigest 가 어긋납니다 — ./mvnw -pl simulator test -Dtest=SesDerivationTest -Dses.regenerate=true 로 다시 만드십시오");
     }
 
     /** 브로커가 판정에 쓰는 조건 범위도 SES 에서 온다 — 규칙만 고치면 브로커 판정까지 바뀐다(R3 C4). */
     @Test
     void SES_범위를_고치면_브로커_판정이_따라_바뀐다() throws Exception {
-        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
-        ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+        ObjectNode card = (ObjectNode) read("/mcp/waste-collection-capability-card.json");
+        ObjectNode ses = (ObjectNode) read("/ses/waste-collection-ses.json");
         JsonNode request = M.readTree("""
             {"constraints":[{"name":"배차 간격","value":3,"unit":"시간"}]}""");
         java.util.function.Function<ObjectNode, String> status = c ->
@@ -89,8 +89,8 @@ class SesDerivationTest {
     /** 브로커가 목적 · 관측을 분류하는 어휘도 SES 실험틀에서 온다. */
     @Test
     void 실험틀을_고치면_카드의_목적과_지표_어휘가_따라_바뀐다() throws Exception {
-        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
-        ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+        ObjectNode card = (ObjectNode) read("/mcp/waste-collection-capability-card.json");
+        ObjectNode ses = (ObjectNode) read("/ses/waste-collection-ses.json");
         ObjectNode frame = (ObjectNode) ses.get("experimentalFrame");
         ((com.fasterxml.jackson.databind.node.ArrayNode) frame.get("observations").get(0).get("terms")).add("민원 발생 수");
         ((com.fasterxml.jackson.databind.node.ArrayNode) frame.get("questions")).addObject()
@@ -104,12 +104,12 @@ class SesDerivationTest {
 
     @Test
     void 실험틀이_없는_결정이나_관측을_가리키면_거절한다() throws Exception {
-        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
+        ObjectNode card = (ObjectNode) read("/mcp/waste-collection-capability-card.json");
         for (String bad : new String[]{"""
                 {"key":"x","varies":"noSuchDecision"}""", """
                 {"key":"x","observes":["noSuchMetric"]}""", """
                 {"key":"x","label":"아무것도 가리키지 않음"}"""}) {
-            ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+            ObjectNode ses = (ObjectNode) read("/ses/waste-collection-ses.json");
             ((com.fasterxml.jackson.databind.node.ArrayNode) ses.at("/experimentalFrame/questions")).add(M.readTree(bad));
             org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                     () -> SesDerivation.derivedCard(card, SesTree.parse(ses)), bad);
@@ -120,7 +120,7 @@ class SesDerivationTest {
     @Test
     void 실험틀의_관측은_실행이_내는_관측과_같다() throws Exception {
         java.util.List<String> frame = new java.util.ArrayList<>();
-        read("/ses/jangnyang-ses.json").at("/experimentalFrame/observations").forEach(o -> frame.add(o.path("key").asText()));
+        read("/ses/waste-collection-ses.json").at("/experimentalFrame/observations").forEach(o -> frame.add(o.path("key").asText()));
         java.util.List<String> manifest = new java.util.ArrayList<>();
         read("/ses/task-manifest.json").path("observations").forEach(o -> manifest.add(o.asText()));
         assertEquals(manifest, frame);
@@ -128,10 +128,10 @@ class SesDerivationTest {
 
     @Test
     void 조건_표현이_비면_거절한다() throws Exception {
-        ObjectNode ses = (ObjectNode) read("/ses/jangnyang-ses.json");
+        ObjectNode ses = (ObjectNode) read("/ses/waste-collection-ses.json");
         for (JsonNode d : ses.get("decisions"))
             if (d.path("answerKey").asText().equals("days")) ((ObjectNode) d).putObject("constraint").putArray("terms");
-        ObjectNode card = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
+        ObjectNode card = (ObjectNode) read("/mcp/waste-collection-capability-card.json");
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> SesDerivation.derivedCard(card, SesTree.parse(ses)));
     }
@@ -139,7 +139,7 @@ class SesDerivationTest {
     @Test
     void 카드의_다른_칸은_그대로다() throws Exception {
         ObjectNode before = (ObjectNode) read("/mcp/card-before-ses.json");
-        ObjectNode now = (ObjectNode) read("/mcp/jangnyang-capability-card.json");
+        ObjectNode now = (ObjectNode) read("/mcp/waste-collection-capability-card.json");
         before.remove("sesDigest");
         now.remove("sesDigest");
         assertEquals(before, now);

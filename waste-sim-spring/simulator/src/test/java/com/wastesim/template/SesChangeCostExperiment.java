@@ -65,7 +65,7 @@ class SesChangeCostExperiment {
         final JsonNode digest; final JsonNode manifest; final JsonNode brokerRanges;
         SesView(ObjectNode ses, JsonNode manifest, String tag) throws Exception {
             var tree = SesTree.parse(ses);
-            Path dir = Path.of(TemplateCatalog.class.getResource("/ses/jangnyang-templates.json").toURI()).getParent();
+            Path dir = Path.of(TemplateCatalog.class.getResource("/ses/waste-collection-templates.json").toURI()).getParent();
             Files.writeString(dir.resolve("r3-" + tag + ".json"), json.writeValueAsString(SesDerivation.templates(tree)));
             catalog = new TemplateCatalog("/ses/r3-" + tag + ".json");
             planner = new SubtaskPlanner(catalog, new AnswerNormalizer());
@@ -73,7 +73,7 @@ class SesChangeCostExperiment {
             digest = SesDerivation.digest(tree);
             // 브로커가 판정에 쓰는 조건 범위(capabilities.constraints)도 카드 선언의 일부로 본다.
             brokerRanges = SesDerivation.derivedCard((ObjectNode) json.readTree(
-                    SesChangeCostExperiment.class.getResourceAsStream("/mcp/jangnyang-capability-card.json")), tree)
+                    SesChangeCostExperiment.class.getResourceAsStream("/mcp/waste-collection-capability-card.json")), tree)
                     .at("/capabilities/constraints");
             this.manifest = manifest;
         }
@@ -266,7 +266,7 @@ class SesChangeCostExperiment {
     @Test void measureChangeCostAndConsistency() throws Exception {
         // 개선 전 사례 · 결과는 cases-before.json · results-before.json 에 보존했다(카드 칸 손작성, active 없음).
         var cases = json.readTree(getClass().getResourceAsStream("/evaluation/ses-change/cases.json"));
-        ObjectNode baseSes = resource("/ses/jangnyang-ses.json"), baseManifest = resource("/ses/task-manifest.json");
+        ObjectNode baseSes = resource("/ses/waste-collection-ses.json"), baseManifest = resource("/ses/task-manifest.json");
         var rows = json.createArrayNode();
         for (JsonNode c : cases) {
             String id = c.get("id").asText();
@@ -278,7 +278,7 @@ class SesChangeCostExperiment {
                 Set<String> files = new TreeSet<>();
                 for (JsonNode op : ops) {
                     apply(op.get("file").asText().equals("ses") ? ses : manifest, op);
-                    files.add(op.get("file").asText().equals("ses") ? "jangnyang-ses.json" : "task-manifest.json");
+                    files.add(op.get("file").asText().equals("ses") ? "waste-collection-ses.json" : "task-manifest.json");
                 }
                 int sesLines = lineDiff(pretty(baseSes), pretty(ses)) + lineDiff(pretty(baseManifest), pretty(manifest));
                 var row = rows.addObject().put("case", id).put("title", c.get("title").asText()).put("mode", mode);

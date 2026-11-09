@@ -20,7 +20,7 @@ import java.util.Optional;
 @Component
 public class TemplateCatalog {
 
-    private static final String RESOURCE = "/ses/jangnyang-templates.json";
+    private static final String RESOURCE = "/ses/waste-collection-templates.json";
 
     private final String sesId;
     private final String sesVersion;

@@ -64,7 +64,7 @@ class SesDraftTest {
 
     @Test
     void 원본과_종류가_다른_결정을_보고한다() throws Exception {
-        JsonNode tpl = M.readTree(Path.of("../simulator/src/main/resources/ses/jangnyang-templates.json").toFile());
+        JsonNode tpl = M.readTree(Path.of("../simulator/src/main/resources/ses/waste-collection-templates.json").toFile());
         List<String> diff = SesDraft.kindDiff(SesDraft.draft(result), tpl);
         assertTrue(diff.stream().anyMatch(s -> s.startsWith("residentsPerBuilding")), diff.toString());
     }

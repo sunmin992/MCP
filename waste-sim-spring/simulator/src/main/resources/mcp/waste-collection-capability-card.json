@@ -1,7 +1,7 @@
 {
   "_comment" : "0단계 broker.register_simulator 페이로드. 근거: docs/reports/2026-09-23-장량동-실행가능-기능과-범위.md, docs/superpowers/specs/2026-09-23-지원범위-계약.md. 값은 SimulationConfigValidator와 리소스 파일에서 확인한 것이다.",
-  "serverId" : "jangnyang-waste-sim",
-  "name" : "생활폐기물 수거 블록 시뮬레이터 (임의 지역 공개 지도 블록 구성 지원)",
+  "serverId" : "waste-collection-sim",
+  "name" : "생활폐기물 수거 시뮬레이터 (요청한 지역의 공개 지도 블록 구성 지원)",
   "endpoint" : "http://localhost:8090/mcp",
   "domain" : [
     "waste-collection"
@@ -13,13 +13,13 @@
     "폐기물 수거",
     "쓰레기"
   ],
-  "region" : "대한민국 경상북도 포항시 북구 장량동",
+  "region" : "요청한 지역(공개 지도 블록, 없으면 가정 기반 가상 블록)",
   "sourceSha" : "13530df",
   "analysisUnit" : {
     "scope" : "block",
     "label" : "원룸촌 한 블록",
     "notDistrict" : true,
-    "rationale" : "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 장량동 전체(70,576명)는 지점 약 2,700개가 필요해 표현할 수 없다.",
+    "rationale" : "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
     "coherence" : "기본 4동 × 25명 × 0.9kg = 90kg/일, 지점당 22.5kg. 용량 30kg × 임계 0.8 = 24kg이라 임계 직전 구간이며 수거 시각·주기에 민감하다.",
     "matchKeys" : [
       "한 동네",
@@ -78,7 +78,7 @@
     }
   ],
   "sesDigest" : {
-    "sesId" : "jangnyang-ses",
+    "sesId" : "waste-collection-ses",
     "sesVersion" : "1.1.0",
     "entities" : [
       "건물 집합",
@@ -918,16 +918,16 @@
       "matchKeys" : [
         "scale:district",
         "동 전체",
-        "장량동 전체",
+        "행정동 전체",
         "만 명",
         "전 지역"
       ],
       "reasonType" : "OUT_OF_SCOPE",
-      "reason" : "수거 지점 26개 상한. 장량동 전체(70,576명)는 약 2,700개가 필요하다",
+      "reason" : "수거 지점 26개 상한. 행정동 전체는 수거 지점이 수천 개 필요하다",
       "alternatives" : [
         "scale:block"
       ],
-      "message" : "이 시뮬레이터는 원룸촌 한 블록을 다룹니다. 장량동 전체는 수거 지점이 약 2,700개 필요한데 26개가 상한입니다. 블록 하나로 실행한 뒤 해석하십시오."
+      "message" : "이 시뮬레이터는 원룸촌 한 블록을 다룹니다. 행정동 전체는 수거 지점이 수천 개 필요한데 26개가 상한입니다. 블록 하나로 실행한 뒤 해석하십시오."
     },
     {
       "code" : "OUT_OF_RANGE",
@@ -1022,17 +1022,6 @@
       "reason" : "기존 시뮬레이터가 지원하는 구성·실험만 다룬다",
       "alternatives" : [ ],
       "message" : "기존 시뮬레이터가 지원하는 구성·실험만 다룹니다."
-    },
-    {
-      "code" : "OUT_OF_SCOPE",
-      "capability" : "다른 지역",
-      "matchKeys" : [
-        "region:other"
-      ],
-      "reasonType" : "OUT_OF_SCOPE",
-      "reason" : "장량동만 다룬다",
-      "alternatives" : [ ],
-      "message" : "장량동만 다룹니다."
     }
   ],
   "neverDo" : [
@@ -1049,7 +1038,7 @@
     "assumptionNotes — 사용자 미승인 기본값",
     "massBalanceErrorKg — 배출 − 수거 − 잔여 = 0 인지",
     "seed, allTotals — 재현 정보",
-    "전제: 거주민 구성·배출 시각·1인 배출량은 논문값이며 장량동 실측이 아니다",
+    "전제: 거주민 구성·배출 시각·1인 배출량은 논문값(가정값)이며 요청 지역의 실측이 아니다",
     "전제: 지점 정차시간이 0분이면 가동률·완료 시각은 참고치다",
     "한계: 교통구역 근사면 같은 구역 안 방문 순서가 반영되지 않는다",
     "한계: 이 결과는 설정 간 비교이며 운영 예측이 아니다"

@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * 코드에서 뽑은 템플릿 초안 하나.
  *
- * <p>칸은 손으로 쓴 템플릿({@code jangnyang-templates.json})과 같다 — 그래야 제공자가 초안을
+ * <p>칸은 손으로 쓴 템플릿({@code waste-collection-templates.json})과 같다 — 그래야 제공자가 초안을
  * 그대로 고쳐 쓰고, 대조기가 칸별로 맞춰 볼 수 있다. 코드만으로 정할 수 없는 칸
  * (SES 경로 · 노드 종류)은 비워 두고 {@link #needsReview}에 적는다.
  *

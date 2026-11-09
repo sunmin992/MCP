@@ -21,7 +21,7 @@ import java.util.Set;
  */
 public record SesTree(String sesId, String sesVersion, JsonNode raw, List<Decision> decisions) {
 
-    public static final String DEFAULT_RESOURCE = "/ses/jangnyang-ses.json";
+    public static final String DEFAULT_RESOURCE = "/ses/waste-collection-ses.json";
 
     /**
      * @param sesPath  결정의 {@code at}

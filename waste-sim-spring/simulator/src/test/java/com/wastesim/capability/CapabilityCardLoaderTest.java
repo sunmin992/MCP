@@ -20,7 +20,7 @@ class CapabilityCardLoaderTest {
     @Test
     void 능력카드를_읽는다() {
         CapabilityCard card = loader.card();
-        assertEquals("jangnyang-waste-sim", card.serverId());
+        assertEquals("waste-collection-sim", card.serverId());
         assertTrue(card.domain().contains("waste-collection"));
     }
 
@@ -37,8 +37,9 @@ class CapabilityCardLoaderTest {
     }
 
     @Test
-    void 미지원_항목이_열두개다() {
-        assertEquals(12, loader.card().unsupported().size());
+    void 미지원_항목이_열한개다_다른_지역은_미지원이_아니다() {
+        assertEquals(11, loader.card().unsupported().size());
+        assertTrue(loader.card().unsupported().stream().noneMatch(u -> u.toString().contains("region:other")));
     }
 
     @Test
@@ -93,9 +94,9 @@ class CapabilityCardLoaderTest {
     void 리소스와_문서의_능력카드가_같다() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         var fromResource = mapper.readTree(
-                CapabilityCardLoaderTest.class.getResourceAsStream("/mcp/jangnyang-capability-card.json"));
+                CapabilityCardLoaderTest.class.getResourceAsStream("/mcp/waste-collection-capability-card.json"));
         var fromDocs = mapper.readTree(
-                new java.io.File("../docs/superpowers/specs/jangnyang-capability-card.json"));
+                new java.io.File("../docs/superpowers/specs/waste-collection-capability-card.json"));
         assertEquals(fromDocs, fromResource,
                 "문서의 정본과 서빙 리소스가 갈라졌다. 문서를 고쳤으면 리소스에도 복사하라");
     }
@@ -104,7 +105,7 @@ class CapabilityCardLoaderTest {
     void 카드의_거주민_유형이_템플릿의_직업_선택지와_같다() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         var templates = mapper.readTree(
-                CapabilityCardLoaderTest.class.getResourceAsStream("/ses/jangnyang-templates.json"));
+                CapabilityCardLoaderTest.class.getResourceAsStream("/ses/waste-collection-templates.json"));
         java.util.Set<String> allowed = new java.util.TreeSet<>();
         for (var t : templates.path("templates")) {
             if (t.path("answerKey").asText().equals("occupationMix")) {

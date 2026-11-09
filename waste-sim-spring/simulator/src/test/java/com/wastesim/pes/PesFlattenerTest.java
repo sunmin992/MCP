@@ -24,7 +24,7 @@ class PesFlattenerTest {
     private Pes pes(Map<String, Object> values) {
         Map<String, String> origins = new LinkedHashMap<>();
         values.keySet().forEach(k -> origins.put(k, "USER"));
-        return new Pes("jangnyang-ses", "1.0.0", values, origins);
+        return new Pes("waste-collection-ses", "1.0.0", values, origins);
     }
 
     @Test
@@ -150,14 +150,14 @@ class PesFlattenerTest {
         Map<String, String> origins = Map.of("days", "USER");
         Map<String, Object> values = Map.of("days", 30);
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Pes("jangnyang-ses", "  ", values, origins));
+                () -> new Pes("waste-collection-ses", "  ", values, origins));
         assertTrue(e.getMessage().contains("sesVersion"), "어느 식별자가 비었는지 말해야 한다: " + e.getMessage());
     }
 
     @Test
     void 출처가_없는_값은_PES_가_거절한다() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Pes("jangnyang-ses", "1.0.0", Map.of("days", 30), Map.of()));
+                () -> new Pes("waste-collection-ses", "1.0.0", Map.of("days", 30), Map.of()));
         assertTrue(e.getMessage().contains("days"),
                 "출처 없는 값은 사용자 승인 여부를 판정할 수 없다: " + e.getMessage());
     }
@@ -170,7 +170,7 @@ class PesFlattenerTest {
         Map<String, String> origins = new LinkedHashMap<>();
         origins.put("days", "USER");
         origins.put("seeds", "MODEL_DEFAULT");
-        Pes p = new Pes("jangnyang-ses", "1.0.0", values, origins);
+        Pes p = new Pes("waste-collection-ses", "1.0.0", values, origins);
         assertEquals(Map.of("seeds", 30), p.unapprovedDefaults());
     }
 

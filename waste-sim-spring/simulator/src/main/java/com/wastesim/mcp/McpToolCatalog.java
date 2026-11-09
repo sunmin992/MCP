@@ -130,7 +130,7 @@ public class McpToolCatalog {
     /**
      * tools/list 결과 노드 {@code { "tools": [ ... ] }}.
      *
-     * <p>도메인 필터가 없다 — 이 서버는 장량동 하나만 다루므로 걸러 낼 상대가 없다.
+     * <p>도메인 필터가 없다 — 이 서버는 생활폐기물 수거 모델 하나만 다루므로 걸러 낼 상대가 없다.
      * 엣지 도메인이 함께 있던 시절에는 {@code toolsList(m, domain)} 오버로드가
      * {@code /mcp/{slug}}별로 목록을 갈랐다.
      */

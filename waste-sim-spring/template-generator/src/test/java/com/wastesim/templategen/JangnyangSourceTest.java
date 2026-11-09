@@ -31,7 +31,7 @@ class JangnyangSourceTest {
                 List.of("com.wastesim.service.SimulationService", "com.wastesim.simulation.SimulationEngine",
                         "com.wastesim.simulation.RoutePlanner", "com.wastesim.simulation.TravelTimeCalculator"));
         JsonNode hand = new ObjectMapper().readTree(
-                Path.of("../simulator/src/main/resources/ses/jangnyang-templates.json").toFile());
+                Path.of("../simulator/src/main/resources/ses/waste-collection-templates.json").toFile());
         Map<String, String> dictionary = new LinkedHashMap<>();
         new ObjectMapper().readTree(Path.of("conditions/jangnyang-generate-conditions.json").toFile())
                 .path("conditions").fields().forEachRemaining(e -> dictionary.put(e.getKey(), e.getValue().asText()));

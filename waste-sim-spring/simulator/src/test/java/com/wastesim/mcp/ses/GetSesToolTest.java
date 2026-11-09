@@ -20,7 +20,7 @@ class GetSesToolTest {
         assertEquals("get_ses", tool.toolName());
         ToolResult r = tool.call(m.createObjectNode());
         JsonNode expected;
-        try (InputStream in = getClass().getResourceAsStream("/ses/jangnyang-ses.json")) {
+        try (InputStream in = getClass().getResourceAsStream("/ses/waste-collection-ses.json")) {
             expected = m.readTree(in);
         }
         assertEquals(expected, m.readTree((String) r.result()));

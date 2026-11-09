@@ -21,7 +21,7 @@ final class TestCards {
     static JsonNode jangnyang() {
         try {
             return new ObjectMapper().readTree(
-                    new File("../docs/superpowers/specs/jangnyang-capability-card.json"));
+                    new File("../docs/superpowers/specs/waste-collection-capability-card.json"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
