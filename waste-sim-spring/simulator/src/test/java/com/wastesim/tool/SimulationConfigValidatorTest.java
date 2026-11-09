@@ -10,6 +10,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SimulationConfigValidatorTest {
+    /** 장량동 자료(교통 · 구역 · 포항 배출 시간대 · 골목)를 쓰는 설정은 지역을 명시한다 — 생략하면 가상 동네다. */
+    private static SimulationConfig jangnyang() { SimulationConfig c = new SimulationConfig(); c.setRegionId("jangnyang"); return c; }
 
     private final SimulationConfigValidator v = new SimulationConfigValidator(new TrafficDataService());
 
@@ -20,7 +22,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void outOfRangeFails() {                 // UT-21
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setDays(0);
         c.setSeeds(999);
         c.setThreshold(2.0);
@@ -32,7 +34,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void nonPositiveWasteMeanKgFails() {     // 실측 캘리브레이션 필드 검증
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setWasteMeanKg(0);
         ValidationResult r = v.validate(c);
         assertFalse(r.ready());
@@ -41,7 +43,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void unknownOccupationFails() {          // UT-22
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setOccupationMix(List.of("Ghost"));
         ValidationResult r = v.validate(c);
         assertFalse(r.ready());
@@ -52,14 +54,14 @@ class SimulationConfigValidatorTest {
 
     @Test
     void predictOverflowRatioIsHighWhenNoTrucks() {   // UT-T2
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTruckCount(0);
         assertTrue(v.predictOverflowRatio(c) >= 1.5);
     }
 
     @Test
     void truckCountZeroFails() {             // UT-T3 (V-T1, 시나리오 4)
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTruckCount(0);
         ValidationResult r = v.validate(c);
         assertFalse(r.ready());
@@ -68,7 +70,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void criticalWasteAccumulationFails() {  // UT-T4 (V-T2) — 트럭은 있지만 수거 주기가 사실상 중단 수준
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setCollectionIntervalDays(999);    // 30일 시뮬 안에 사실상 재수거가 없음
         ValidationResult r = v.validate(c);
         assertFalse(r.ready());
@@ -77,7 +79,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void overflowPredictionExcludesTrucksWithEmptyRoutes() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setNumBuildings(2);
         c.setTruckCount(4);                   // T3·T4는 방문 건물이 없어 엔진에서 운행하지 않음
         c.setResidentsPerBuilding(2000);      // 일 배출량 2 × 2000 × 0.9 = 3600kg
@@ -95,7 +97,7 @@ class SimulationConfigValidatorTest {
     /** 요일 스케줄은 주 7회가 아니라 지정한 요일 수만큼만 공급을 만든다. */
     @Test
     void overflowPredictionUsesDayOfWeekFrequency() {
-        SimulationConfig daily = new SimulationConfig();
+        SimulationConfig daily = jangnyang();
         daily.setNumBuildings(4);
         daily.setResidentsPerBuilding(1000);
         daily.setRouteAvailableCapacityKg(5000.0);
@@ -117,7 +119,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void trafficInfeasibleForLargeTruckInAlley() {   // UT-T5 (V-T3)
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("jangryang-weekday");
         c.setTruckType("LARGE_5TON");        // alleyAccess=false, 가상 지점의 Node_C/D는 골목
@@ -128,7 +130,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void smallTruckPassesAlleyCheck() {      // V-T3 대조군 — 소형 차량은 골목 통과
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("jangryang-weekday");
         c.setTruckType("SMALL_1TON");
@@ -138,7 +140,7 @@ class SimulationConfigValidatorTest {
     /** 접근성은 지점의 물리적 성질이다 — 교통 레이어를 꺼도 골목은 골목이다. */
     @Test
     void alleyCheckAppliesEvenWithTrafficDisabled() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(false);
         c.setTruckType("LARGE_5TON");
         ValidationResult r = withAlleys.validate(c);
@@ -148,7 +150,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void assumedNeighborhoodDoesNotBorrowJangnyangSiteAccessRestrictions() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setRegionId("덕명동");
         c.setRegionDataDigest(com.wastesim.region.RegionCatalog.digest(new com.wastesim.region.RegionCatalog().region("덕명동")));
         c.setTrafficEnabled(false);
@@ -160,7 +162,7 @@ class SimulationConfigValidatorTest {
     /** 운영 데이터에는 골목이 없다 — 사실에 맞는 결과이므로 5톤이 막히지 않아야 한다. */
     @Test
     void operationalDataHasNoAlleysSoLargeTruckIsNotBlocked() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("jangryang-weekday");
         c.setTruckType("LARGE_5TON");
@@ -171,7 +173,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void invalidRouteSequenceFails() {       // V-T4
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setRouteSequence(List.of("Node_A", "Node_Z"));   // 건물 4개(A~D) 집합과 불일치
         ValidationResult r = v.validate(c);
         assertFalse(r.ready());
@@ -180,7 +182,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void redPeakTimeWarnsButDoesNotBlock() {  // V-T5 — 18:00은 TMAP 실측상 RED(퇴근 피크), 비차단 경고만
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("jangryang-weekday");
         c.setTruckType("MEDIUM_2P5T");        // alleyAccess=true — V-T3와 섞이지 않게 격리
@@ -192,7 +194,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void trafficEnabledRequiresProfileId() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTruckType("MEDIUM_2P5T");
 
@@ -205,7 +207,7 @@ class SimulationConfigValidatorTest {
 
     @Test
     void unknownTrafficProfileFailsClosed() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("does-not-exist");
         c.setTruckType("MEDIUM_2P5T");
@@ -233,7 +235,7 @@ class SimulationConfigValidatorTest {
     }
 
     private SimulationConfig base() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTrafficEnabled(true);
         c.setTrafficProfileId("jangryang-weekday");
         c.setTruckType("MEDIUM_2P5T");   // alleyAccess=true (V-T3와 격리)

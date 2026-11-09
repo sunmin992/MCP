@@ -141,7 +141,7 @@ public class ScenarioBuilder {
     public com.wastesim.template.SubtaskPlan selection(Map<String, Object> values) { return planner.plan(values); }
 
     public Scenario build(Pes pes, ExperimentFrame frame) {
-        return build(pes, frame, new com.wastesim.region.RegionCatalog().region("jangnyang"));
+        return build(pes, frame, new com.wastesim.region.RegionCatalog().region(com.wastesim.region.RegionCatalog.ASSUMED_NEIGHBORHOOD));
     }
 
     public Scenario build(Pes pes, ExperimentFrame frame, com.fasterxml.jackson.databind.JsonNode region) {

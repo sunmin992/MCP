@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * 근사값이 실측처럼 인용되는 것을 막는 것이 이 표시의 유일한 목적이다.
  */
 class ZoneProxyHybridTest {
+    /** 장량동 자료(교통 · 구역 · 포항 배출 시간대 · 골목)를 쓰는 설정은 지역을 명시한다 — 생략하면 가상 동네다. */
+    private static SimulationConfig jangnyang() { SimulationConfig c = new SimulationConfig(); c.setRegionId("jangnyang"); return c; }
 
     private static SimulationEngine engine() {
         return new SimulationEngine(new TrafficDataService(),
@@ -41,7 +43,7 @@ class ZoneProxyHybridTest {
     }
 
     private static SimulationConfig zoneProxy() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setDays(28);
         c.setNumBuildings(4);
         c.setTravelTimeMode("ZONE_PROXY_HYBRID");
@@ -69,7 +71,7 @@ class ZoneProxyHybridTest {
      */
     @Test
     void intraZoneMinutesHaveNoDefault() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         assertFalse(c.hasIntraZoneTravelMinutes(),
                 "기본값 0을 되돌려 놓으면 미지정 실행이 하한 가정을 조용히 쓴다");
         assertNull(c.getIntraZoneTravelMinutes());
@@ -217,10 +219,10 @@ class ZoneProxyHybridTest {
     /** 상수 모드는 정차시간을 쓰지 않는다 — 논문 기준선의 결과가 달라지면 안 된다. */
     @Test
     void constantModeIgnoresServiceMinutes() {
-        SimulationConfig zero = new SimulationConfig();
+        SimulationConfig zero = jangnyang();
         zero.setDays(28);
         zero.setNumBuildings(4);
-        SimulationConfig ten = new SimulationConfig();
+        SimulationConfig ten = jangnyang();
         ten.setDays(28);
         ten.setNumBuildings(4);
         ten.setServiceMinutesPerSite(10);
@@ -237,7 +239,7 @@ class ZoneProxyHybridTest {
      */
     @Test
     void zoneProxyDiffersFromTheConstantModel() {
-        SimulationConfig constant = new SimulationConfig();
+        SimulationConfig constant = jangnyang();
         constant.setDays(28);
         constant.setNumBuildings(4);
 
@@ -401,7 +403,7 @@ class ZoneProxyHybridTest {
 
     @Test
     void rejectsUnknownModeAndListsZoneProxy() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("ZONE_PROXY");
         ValidationResult r = validator().validate(c);
         assertFalse(r.ready());

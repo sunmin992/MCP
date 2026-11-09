@@ -22,7 +22,7 @@ public enum ScenarioPreset {
             repeat("BlueCollar", 7, "Student", 1, "Housewife", 2)),
     FAMILY("가족주거형", "전업주부 비중 높음",
             repeat("Housewife", 5, "Student", 3, "BlueCollar", 2)),
-    BALANCED("균형형", "직업 균등 (기본 장량동)",
+    BALANCED("균형형", "직업 균등 (논문 기본 구성)",
             Arrays.asList("BlueCollar", "Student", "Housewife"));
 
     public final String labelKo;

@@ -57,6 +57,8 @@ public class McpToolCatalog {
                   "default": 360, "description": "POHANG_ACTUAL 배출 창 종료(자정부터 분, 06:00=360)"},
                 "occupationMix": {"type": "array", "items": {"type": "string"},
                   "description": "직업 구성: BlueCollar/Student/Housewife/NightShift/OfficeWorker"},
+                "regionId": {"type": "string", "default": "가상 동네",
+                  "description": "실행 지역. 생략하면 공통 기본값의 가상 동네(가정 기반)다. 장량동 교통 · 이동 방식 · 포항 배출 시간대는 jangnyang(장량동)을 명시할 때만 쓸 수 있다"},
                 "trafficEnabled": {"type": "boolean", "description": "교통 레이어 사용 여부", "default": false},
                 "trafficProfileId": {"type": "string", "description": "예: jangryang-weekday"},
                 "routeTravelMinutes": {"type": "integer",

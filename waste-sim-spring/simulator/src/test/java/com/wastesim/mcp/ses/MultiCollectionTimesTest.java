@@ -71,6 +71,7 @@ class MultiCollectionTimesTest {
     private ObjectNode 횟수별_시나리오() {
         var args = mapper.createObjectNode();
         args.set("values", 기본값());
+        args.put("regionId", "jangnyang"); // 장량동 교통을 쓰는 시나리오는 지역을 명시한다
         args.put("variableAnswerKey", "collectionTimesMinutes");
         var vv = args.putArray("variableValues");
         vv.addArray().add(660);

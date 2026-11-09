@@ -79,6 +79,12 @@ class PublicMapRegionTest {
         assertEquals("ASSUMED", r.path("provenance").path("dischargeWindow").path("grade").asText());
         assertEquals("OBSERVED", r.path("provenance").path("routeTravelMinutes").path("grade").asText());
         assertTrue(r.path("modelOverrides").path("routeTravelMinutes").asInt() >= OsmRegionResolver.ASSUMED_STOP_MINUTES);
+        // 장량동 수치를 빌린 값은 가정값임을 앞세우고 출처로만 장량동 검증 데이터를 적는다.
+        for (String key : List.of("capacity", "routeTravelMinutes")) {
+            String basis = r.path("provenance").path(key).path("basis").asText();
+            assertTrue(basis.contains("가정값(출처: 장량동 검증 데이터의 기준선"), key + ": " + basis);
+            assertFalse(basis.contains("(장량동 기준선"), key + ": " + basis);
+        }
         try (var files = Files.list(cache)) {
             assertTrue(files.anyMatch(p -> p.toString().endsWith(".raw.json")), "조회 원문을 보관한다");
         }

@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * 볼 만한 것이므로 논문 모델을 지우지 않고 모드로 나눴다.
  */
 class DischargeTimeModeTest {
+    /** 장량동 자료(교통 · 구역 · 포항 배출 시간대 · 골목)를 쓰는 설정은 지역을 명시한다 — 생략하면 가상 동네다. */
+    private static SimulationConfig jangnyang() { SimulationConfig c = new SimulationConfig(); c.setRegionId("jangnyang"); return c; }
 
     private static SimulationEngine engine() {
         return new SimulationEngine(new TrafficDataService(),
@@ -34,7 +36,7 @@ class DischargeTimeModeTest {
     }
 
     private static SimulationConfig base() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setDays(28);
         c.setNumBuildings(4);
         return c;

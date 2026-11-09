@@ -65,6 +65,9 @@ public final class ConfigArgs {
             if (!mix.isEmpty()) c.setOccupationMix(mix);
         }
 
+        // 실행 지역. 말하지 않으면 가상 동네(가정 기반)이고, 장량동 교통 · 이동 방식은 장량동을 명시할 때만 통과한다.
+        if (p.hasNonNull("regionId"))      c.setRegionId(p.get("regionId").asText());
+
         // ── 교통 레이어 (TRAFFIC_EXTENSION_DESIGN.md §3, §6.1) ──────────────
         if (p.has("trafficEnabled"))       c.setTrafficEnabled(p.get("trafficEnabled").asBoolean(false));
         if (p.hasNonNull("trafficProfileId")) c.setTrafficProfileId(p.get("trafficProfileId").asText());

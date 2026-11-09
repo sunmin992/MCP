@@ -24,9 +24,9 @@ public final class OsmRegionResolver {
 
     static final int MAX_BUILDINGS = 26, MIN_BUILDINGS = 2, NODE_RADIUS_M = 700, NEIGHBOR_M = 150, BLOCK_M = 300;
     static final double MIN_FOOTPRINT_M2 = 20;
-    /** 장량동 기준선의 구간 상수 15분 − 장량동 OSRM 구간 약 3분. 정차·상차 몫으로 본다. */
+    /** 가정값. 출처는 장량동 검증 데이터의 기준선 — 구간 상수 15분 − 장량동 OSRM 구간 약 3분. 정차·상차 몫으로 본다. */
     public static final int ASSUMED_STOP_MINUTES = 12;
-    /** 세대당 수거장 용량(kg). 장량동 기준선 30kg / 25세대의 비율을 지켜 블록 규모에 맞춘다. */
+    /** 세대당 수거장 용량(kg). 가정값 — 출처는 장량동 검증 데이터의 기준선 30kg / 25세대의 비율을 지켜 블록 규모에 맞춘다. */
     public static final double BIN_KG_PER_HOUSEHOLD = 30.0 / 25;
     /** 묶음 산정 규칙의 버전. 1.1.0: 수거장 용량 추가. */
     static final String BUNDLE_VERSION = "1.1.0";
@@ -235,9 +235,9 @@ public final class OsmRegionResolver {
                 .put("basis", "건물 바닥면적 × 층수 ÷ 유형별 세대당 면적의 평균. 층수 태그 " + observedLevels + "/" + block.size() + "동 실측");
         prov.putObject("routeTravelMinutes").put("grade", roadSource)
                 .put("basis", "블록 순회 구간 평균 도로 이동 " + round(hopSeconds / 60, 2) + "분(" + ("OBSERVED".equals(roadSource) ? "OSRM" : "직선거리×1.4, 20km/h")
-                        + ") + 정차·상차 가정 " + ASSUMED_STOP_MINUTES + "분(ASSUMED)");
+                        + ") + 정차·상차 " + ASSUMED_STOP_MINUTES + "분 — 가정값(출처: 장량동 검증 데이터의 기준선 구간 상수 15분 − OSRM 구간 약 3분)");
         prov.putObject("capacity").put("grade", "ESTIMATED")
-                .put("basis", "동당 세대 수 " + perBuilding + " × 세대당 1.2kg(장량동 기준선 30kg/25세대 비율)");
+                .put("basis", "동당 세대 수 " + perBuilding + " × 세대당 1.2kg — 가정값(출처: 장량동 검증 데이터의 기준선 30kg/25세대 비율)");
         prov.putObject("dischargeWindow").put("grade", "ASSUMED").put("basis", "지역 배출 시간대는 자동 수집하지 않아 공통 기본값");
         prov.putObject("buildingUse").put("grade", assumedUse == 0 ? "OBSERVED" : "ASSUMED")
                 .put("basis", assumedUse == 0 ? "OSM building 태그" : assumedUse + "동은 용도 미상(building=yes)을 주거로 가정");

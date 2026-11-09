@@ -8,13 +8,17 @@ import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SimulationConfig {
-    private static final String DEFAULT_REGION_DIGEST = com.wastesim.region.RegionCatalog.digest(
-            new com.wastesim.region.RegionCatalog().region("jangnyang"));
-    private String regionId = "jangnyang";
-    private String regionDataDigest = DEFAULT_REGION_DIGEST;
+    /** 지역을 말하지 않은 실행은 가정 기반 가상 동네다. 장량동 자료는 regionId 를 jangnyang 으로 명시할 때만 쓴다. */
+    private String regionId = com.wastesim.region.RegionCatalog.ASSUMED_NEIGHBORHOOD;
+    private String regionDataDigest = null;
     public String getRegionId() { return regionId; }
     public void setRegionId(String value) { regionId = value; }
-    public String getRegionDataDigest() { return regionDataDigest; }
+    /** 실을 식별값이 없으면 지금 그 지역 자료의 식별값이다(직접 실행 설정). 시나리오는 구성 당시 값을 싣는다. */
+    public String getRegionDataDigest() {
+        if (regionDataDigest != null) return regionDataDigest;
+        try { return com.wastesim.region.RegionCatalog.digest(new com.wastesim.region.RegionCatalog().region(regionId)); }
+        catch (IllegalArgumentException e) { return null; }
+    }
     public void setRegionDataDigest(String value) { regionDataDigest = value; }
 
 

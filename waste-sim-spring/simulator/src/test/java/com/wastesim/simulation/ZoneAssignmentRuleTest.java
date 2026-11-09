@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * 예측처럼 인용된다.
  */
 class ZoneAssignmentRuleTest {
+    /** 장량동 자료(교통 · 구역 · 포항 배출 시간대 · 골목)를 쓰는 설정은 지역을 명시한다 — 생략하면 가상 동네다. */
+    private static SimulationConfig jangnyang() { SimulationConfig c = new SimulationConfig(); c.setRegionId("jangnyang"); return c; }
 
     private static SimulationEngine engine() {
         return new SimulationEngine(new TrafficDataService(),
@@ -43,6 +45,7 @@ class ZoneAssignmentRuleTest {
     /** 26동 규모 + 구역 근사 이동시간 — 두 축을 함께 쓰는 설정. */
     private static SimulationConfig both(String rule) {
         SimulationConfig c = ScenarioScale.JANGRYANG_CAPACITY.newConfig();
+        c.setRegionId("jangnyang"); // 구역 근사 이동은 장량동 자료다 — 지역을 명시한다
         c.setDays(28);
         c.setTravelTimeMode("ZONE_PROXY_HYBRID");
         c.setZoneAssignmentRule(rule);
@@ -128,7 +131,7 @@ class ZoneAssignmentRuleTest {
     /** 배정하지 않은 실행에는 그 표시가 없다 — 쓰지 않은 가정을 경고하면 안 된다. */
     @Test
     void noAssignmentFlagWhenNoRuleIsUsed() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setDays(28);
         SimulationResult r = engine().run(c, 42);
         assertFalse(r.getDataQualityFlags().contains("ZONE_ASSIGNMENT_ASSUMED"));
@@ -142,7 +145,7 @@ class ZoneAssignmentRuleTest {
      */
     @Test
     void evenTheConstantBaselineIsNotAnOperationalPrediction() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setDays(28);
         SimulationResult r = engine().run(c, 42);
         assertTrue(r.isNotForOperationalUse(),

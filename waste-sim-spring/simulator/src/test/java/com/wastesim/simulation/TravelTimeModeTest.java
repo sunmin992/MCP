@@ -24,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * 더하면서 기존 결과가 조금이라도 움직이면 앞으로 나오는 모든 비교의 기준선이 사라진다.
  */
 class TravelTimeModeTest {
+    /** 장량동 자료(교통 · 구역 · 포항 배출 시간대 · 골목)를 쓰는 설정은 지역을 명시한다 — 생략하면 가상 동네다. */
+    private static SimulationConfig jangnyang() { SimulationConfig c = new SimulationConfig(); c.setRegionId("jangnyang"); return c; }
 
     private static TravelTimeMatrix measured() {
         TravelTimeMatrix m = new TravelTimeMatrix("/traffic/test-travel-times.json");
@@ -153,7 +155,7 @@ class TravelTimeModeTest {
      */
     @Test
     void hybridWithoutMeasuredTimesIsRejected() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM_HYBRID");
 
         ValidationResult r = validator(TravelTimeMatrix.empty()).validate(c);
@@ -164,7 +166,7 @@ class TravelTimeModeTest {
 
     @Test
     void hybridWithMeasuredTimesPasses() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM_HYBRID");
         c.setRouteSequence(List.of("Node_A", "Node_B", "Node_C", "Node_D"));
 
@@ -177,7 +179,7 @@ class TravelTimeModeTest {
      */
     @Test
     void multiTruckValidationChecksAssignedRoutes() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM_HYBRID");
         c.setNumBuildings(4);
         c.setTruckCount(2);
@@ -229,7 +231,7 @@ class TravelTimeModeTest {
 
         for (List<String> order : orders) {
             for (int trucks : List.of(1, 2, 3, 4, 6)) {
-                SimulationConfig c = new SimulationConfig();
+                SimulationConfig c = jangnyang();
                 c.setDays(1);
                 c.setTravelTimeMode("OSRM_HYBRID");
                 c.setTruckCount(trucks);
@@ -247,7 +249,7 @@ class TravelTimeModeTest {
     /** OSRM 지점 행렬은 출처가 없거나 구역 대표점이면 검증 단계에서 차단한다. */
     @Test
     void osrmRequiresSiteLevelCoordinateProvenance() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM_HYBRID");
         c.setNumBuildings(2);
 
@@ -265,7 +267,7 @@ class TravelTimeModeTest {
     /** 경로의 일부만 있으면 통과시키지 않는다 — 구간마다 다른 축의 값이 섞인 합계는 뜻이 없다. */
     @Test
     void hybridWithPartialCoverageIsRejected() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM_HYBRID");
         c.setNumBuildings(5);
         c.setRouteSequence(List.of("Node_A", "Node_B", "Node_C", "Node_D", "Node_E"));
@@ -278,7 +280,7 @@ class TravelTimeModeTest {
 
     @Test
     void unknownModeIsRejected() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setTravelTimeMode("OSRM");
         assertTrue(validator(measured()).validate(c).errors().stream()
                 .anyMatch(e -> "travelTimeMode".equals(e.field())));
@@ -286,7 +288,7 @@ class TravelTimeModeTest {
 
     @Test
     void negativeServiceTimeIsRejected() {
-        SimulationConfig c = new SimulationConfig();
+        SimulationConfig c = jangnyang();
         c.setServiceMinutesPerSite(-1);
         assertTrue(validator(measured()).validate(c).errors().stream()
                 .anyMatch(e -> "serviceMinutesPerSite".equals(e.field())));

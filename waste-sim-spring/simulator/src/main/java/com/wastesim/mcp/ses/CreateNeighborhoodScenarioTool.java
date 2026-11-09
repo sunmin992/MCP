@@ -62,11 +62,11 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             var requirements = SelectionContract.requirements(args, card);
             // 사용자 표현(결과 · 수치 조건)을 이 시뮬레이터의 이름으로 대응시킨다. 원래 요구는 build_scenario 에 그대로 넘긴다.
             var spoken = RequirementTerms.resolve(requirements, card).requirements();
-            String regionName = args.path("regionName").asText(requirements.path("regionId").asText("가상 동네"));
+            String regionName = args.path("regionName").asText(requirements.path("regionId").asText(com.wastesim.region.RegionCatalog.ASSUMED_NEIGHBORHOOD));
             var catalogRegions = new com.wastesim.region.RegionCatalog();
             String fallbackReason = null;
-            boolean registered = catalogRegions.all().stream().anyMatch(r -> r.path("id").asText().equals(regionName));
-            if (resolver != null && !registered && !regionName.equals("가상 동네")) {
+            boolean registered = catalogRegions.registered(regionName);
+            if (resolver != null && !registered && !regionName.equals(com.wastesim.region.RegionCatalog.ASSUMED_NEIGHBORHOOD)) {
                 var resolved = resolver.resolve(regionName);
                 switch (resolved.status()) {
                     case RESOLVED -> { }

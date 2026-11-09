@@ -78,7 +78,7 @@ public class BuildScenarioTool implements McpToolProvider {
         return com.wastesim.contract.RequirementContract.toolSchema("""
             {"type":"object",
              "properties":{
-               "regionId":{"type":"string","description":"지역 데이터 ID 또는 사용자 지역명. 미등록 지역은 공통 기본값의 가상 블록으로 구성"},
+               "regionId":{"type":"string","description":"지역 데이터 ID 또는 사용자 지역명(장량동 검증 데이터는 장량동 또는 jangnyang). 미등록 지역은 공통 기본값의 가상 블록, 생략하면 가상 동네(가정 기반)로 구성"},
                "scenarioMode":{"enum":["ASSUMED_BLOCK","PUBLIC_DATA_BLOCK"],"description":"가상 블록 또는 공개 지도 블록 구성 시 지정"},
                "selection":{"type":"object","description":"Forward broker selection unchanged; client assertion, not approval"},
                "requirements":{"type":"object","description":"Original broker requirements, schemaVersion 1.0.0"},
@@ -153,8 +153,10 @@ public class BuildScenarioTool implements McpToolProvider {
             }
 
             String regionId = args.path("regionId").asText(args.path("requirements").path("regionId").asText(
-                    args.path("selection").path("requirements").path("regionId").asText("jangnyang")));
+                    args.path("selection").path("requirements").path("regionId").asText(com.wastesim.region.RegionCatalog.ASSUMED_NEIGHBORHOOD)));
             var region = new com.wastesim.region.RegionCatalog().region(regionId);
+            // 공통 가정 프로파일(가상 동네 · 미등록 이름)의 기본값은 지역 자료가 아니다 — 지역 출처로 조용히 채우지 않는다.
+            if (!region.path("basis").asText().equals("COMMON_MODEL_ASSUMPTIONS"))
             region.path("defaults").fields().forEachRemaining(e -> {
                 String key = catalog.all().stream().filter(t -> t.configField().equals(e.getKey()))
                         .findFirst().orElseThrow(() -> new IllegalArgumentException("지역 필드에 템플릿이 없습니다: " + e.getKey())).answerKey();

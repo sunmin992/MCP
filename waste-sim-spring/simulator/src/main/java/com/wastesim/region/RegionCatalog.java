@@ -9,8 +9,12 @@ import java.util.*;
 /** Provider-owned region bundles. Synthetic inputs never borrow Jangnyang traffic. */
 public final class RegionCatalog {
     public static final String RESOURCE = "/regions/catalog.json";
+    /** 지역을 말하지 않았을 때 쓰는 이름. 공통 기본값의 가상 블록이며 장량동이 아니다. */
+    public static final String ASSUMED_NEIGHBORHOOD = "가상 동네";
     private static final ObjectMapper JSON = new ObjectMapper();
     private final Map<String, JsonNode> regions = new LinkedHashMap<>();
+    /** 등록 지역의 다른 이름(예: "장량동" → jangnyang). 이름으로 명시해 고를 때만 그 지역이 된다. */
+    private final Map<String, String> aliases = new HashMap<>();
     private JsonNode genericProfile;
     public RegionCatalog() {
         try (var in = RegionCatalog.class.getResourceAsStream(RESOURCE)) {
@@ -48,6 +52,10 @@ public final class RegionCatalog {
                 throw new IllegalArgumentException("공개 지도 블록은 상수 이동 모델만 쓰고 장량동 교통을 빌리지 않습니다");
             if (regions.putIfAbsent(r.get("id").asText(), r.deepCopy()) != null)
                 throw new IllegalArgumentException("중복 지역 ID");
+            if (r.has("aliases") && !r.get("aliases").isArray()) throw new IllegalArgumentException("지역 별칭은 목록이어야 합니다");
+            for (JsonNode a : r.path("aliases"))
+                if (!a.isTextual() || a.asText().isBlank() || aliases.putIfAbsent(a.asText(), r.get("id").asText()) != null)
+                    throw new IllegalArgumentException("잘못되거나 중복된 지역 별칭");
         }
         if (data.has("genericProfile")) {
             var profile = data.get("genericProfile");
@@ -65,7 +73,7 @@ public final class RegionCatalog {
     public JsonNode region(String id) {
         if (id == null || id.isBlank() || id.length() > 120 || id.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("지역 이름은 제어 문자가 없는 1~120자여야 합니다");
-        JsonNode r = regions.get(id);
+        JsonNode r = regions.get(aliases.getOrDefault(id, id));
         if (r == null) r = cached(cacheDir(), id);
         if (r == null && genericProfile != null) {
             var assumed = (com.fasterxml.jackson.databind.node.ObjectNode) genericProfile.deepCopy();
@@ -112,6 +120,7 @@ public final class RegionCatalog {
         var o = region.path("modelOverrides");
         if (o.has("routeTravelMinutes")) cfg.setRouteTravelMinutes(o.get("routeTravelMinutes").asInt());
     }
+    public boolean registered(String name) { return regions.containsKey(name) || aliases.containsKey(name); }
     public List<JsonNode> all() { return regions.values().stream().<JsonNode>map(JsonNode::deepCopy).toList(); }
     public JsonNode genericProfile() { return genericProfile == null ? JSON.nullNode() : genericProfile.deepCopy(); }
     public static String digest(JsonNode region) { return ValidationReceipt.fingerprint(region); }
@@ -126,7 +135,8 @@ public final class RegionCatalog {
             var o = r.path("modelOverrides");
             if (o.has("routeTravelMinutes") && cfg.getRouteTravelMinutes() != o.get("routeTravelMinutes").asInt())
                 errors.add("지역 자료의 구간 이동시간과 실행 설정이 다릅니다");
-            if (!r.get("allowProviderTraffic").asBoolean() && cfg.isTrafficEnabled()) errors.add("합성 지역에 장량동 교통을 적용할 수 없습니다");
+            if (!r.get("allowProviderTraffic").asBoolean() && cfg.isTrafficEnabled()) errors.add("지역 '" + cfg.getRegionId()
+                    + "'은 가정 기반 블록이라 장량동 교통을 적용할 수 없습니다. 장량동 자료를 쓰려면 regionId 를 jangnyang(장량동)으로 지정하십시오");
             if (!r.get("allowProviderTraffic").asBoolean()
                     && cfg.resolveDischargeTimeMode() == com.wastesim.model.DischargeTimeMode.POHANG_ACTUAL)
                 errors.add("가상 지역에 포항 배출 시간대를 적용할 수 없습니다");
