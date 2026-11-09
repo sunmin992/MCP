@@ -144,10 +144,16 @@ public final class RegionCatalog {
         String id = region.path("id").asText();
         return "지도 블록 위치: " + extentText(region) + ". " + id + " 전체가 아니라 " + id + " 안의 블록 하나입니다. ";
     }
-    /** 이 이름의 가정 기반 가상 블록. 같은 이름의 지도 블록(캐시 · 기본 제공)이 있으면 이름 뒤에 "(가정 기반)"을 붙여 구별한다. */
+    /** 같은 이름의 지도 블록과 구별하는 가정 기반 블록 이름의 꼬리. */
+    public static final String ASSUMED_SUFFIX = " (가정 기반)";
+    /** 이 이름의 가정 기반 가상 블록. 같은 이름의 지도 블록(캐시 · 기본 제공)이 있으면 이름 뒤에 ASSUMED_SUFFIX 를 붙여 구별한다. */
     public JsonNode assumedBlock(String name) {
         JsonNode r = region(name);
-        return r.path("synthetic").asBoolean() ? r : region(name + " (가정 기반)");
+        return r.path("synthetic").asBoolean() ? r : region(name + ASSUMED_SUFFIX);
+    }
+    /** applied 가 requested 장소 자신의 가정 기반 블록(이름 + ASSUMED_SUFFIX)인가. 다른 장소의 블록은 아니다. */
+    public static boolean isAssumedBlockOf(String applied, String requested) {
+        return applied != null && requested != null && applied.equals(requested + ASSUMED_SUFFIX);
     }
     /** 사람이 읽는 위치 · 범위 한 줄. */
     public static String extentText(JsonNode region) {

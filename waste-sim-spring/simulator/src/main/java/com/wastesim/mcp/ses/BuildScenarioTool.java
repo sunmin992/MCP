@@ -223,7 +223,13 @@ public class BuildScenarioTool implements McpToolProvider {
                     frame.values(), builder.comparisonValues(frame, scenario), frame.observations(), builder.availableObservations(scenario));
             var providerCard = new com.wastesim.capability.CapabilityCardLoader().rawJson();
             var requirements = com.wastesim.contract.SelectionContract.requirements(args, providerCard);
-            var requirementReport = com.wastesim.contract.SelectionContract.verify(requirements, providerCard,
+            // 사용자가 요청 지역의 지도 블록 대신 그 장소의 가정 기반 블록을 고르면 실행 설정의 지역 이름은 "이름 (가정 기반)" 이다.
+            // 그 경우에만 요청 지역을 그 블록으로 대조한다 — 다른 장소의 블록은 여전히 불일치다.
+            var verified = requirements;
+            if (requirements.path("regionId").isTextual()
+                    && com.wastesim.region.RegionCatalog.isAssumedBlockOf(regionId, requirements.get("regionId").asText()))
+                verified = ((com.fasterxml.jackson.databind.node.ObjectNode) requirements.deepCopy()).put("regionId", regionId);
+            var requirementReport = com.wastesim.contract.SelectionContract.verify(verified, providerCard,
                     mapper.valueToTree(scenario.runs()), observations, builder.availableObservations(scenario));
             var requirementChecks = requirementReport.checks();
             boolean requirementReady = requirementReport.ready();

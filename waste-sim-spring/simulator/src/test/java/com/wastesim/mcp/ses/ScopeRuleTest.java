@@ -109,10 +109,15 @@ class ScopeRuleTest {
         assertEquals(buildings, shown.path("extent").path("buildingCount").asInt(), shown.toString());
         assertTrue(block.path("dataNotice").asText().contains(place + " 전체가 아니"), block.path("dataNotice").asText());
 
+        // 실연동처럼 브로커 선택(요구 regionId)을 함께 넘긴다 — 사용자가 고른 가정 기반도 요청 지역의 유효한 시나리오여야 한다.
         var a = args(request, region);
         ((ObjectNode) a.get("values")).put("regionBasis", "ASSUMED_BLOCK");
+        var req = json.createObjectNode().put("regionId", region);
+        a.set("selection", com.wastesim.contract.SelectionContract.handoff("match-scope", new com.wastesim.capability.CapabilityCardLoader().rawJson(), req));
         var assumed = NeighborhoodScenarioTest.consentingToDefaults(a, x -> call(tool, x));
         assertTrue(assumed.path("valid").asBoolean(), assumed.toPrettyString());
+        assertEquals("UNCONFIRMED", assumed.path("state").asText(), assumed.toPrettyString());
+        assertTrue(assumed.path("requirementErrors").isEmpty(), assumed.path("requirementErrors").toString());
         assertEquals("ASSUMED_BLOCK", assumed.path("scenarioMode").asText());
         assertTrue(assumed.path("region").path("synthetic").asBoolean());
         assertEquals(region, assumed.path("region").path("requestedRegion").asText());
@@ -136,6 +141,25 @@ class ScopeRuleTest {
 
     @Test void 덕명동도_그_블록으로_같다() throws Exception {
         consentGoverns(recorded("덕명동"), "덕명동 쓰레기 수거 시뮬레이션 해줘", "덕명동", "덕명동", 9);
+    }
+
+    @Test void 다른_곳의_가정_기반_블록은_요청_지역으로_받아들이지_않는다() throws Exception {
+        RegionPreservationTest.cacheBundle("장량동");
+        RegionPreservationTest.cacheBundle("덕명동");
+        var card = new com.wastesim.capability.CapabilityCardLoader().rawJson();
+        for (String[] c : new String[][]{{"덕명동", "덕명동 (가정 기반)", "true"}, {"덕명동", "장량동 (가정 기반)", "false"},
+                {"덕명동", "장량동", "false"}, {"덕명동", "가상 동네", "false"}}) {
+            var a = (ObjectNode) json.readTree("""
+              {"request":"수거 시각 비교","values":{"truckType":"SMALL_1TON","truckCount":1,"numBuildings":4,"residentsPerBuilding":25,
+                 "days":2,"seeds":1,"trafficMode":"IGNORE","travelTimeMode":"LEGACY_CONSTANT","occupationMix":["Student"],
+                 "routeAvailableCapacityKg":150,"binCapacityKg":30,"complaintThreshold":0.8,"dischargeTimeMode":"PAPER_BASELINE"},
+               "variableAnswerKey":"collectionTimeMinutes","variableValues":[720],"observations":["meanComplaints"]}""");
+            a.put("regionId", c[1]);
+            a.set("selection", com.wastesim.contract.SelectionContract.handoff("m", card, json.createObjectNode().put("regionId", c[0])));
+            var r = new BuildScenarioTool(builder, store, catalog, json).call(a);
+            var out = json.readTree(r.result().toString());
+            assertEquals(Boolean.parseBoolean(c[2]), out.path("requirementErrors").isEmpty(), String.join(" → ", c) + " " + out.path("requirementErrors"));
+        }
     }
 
     @Test void 지도_블록이_없는_가정_기반_지역은_실행_범위를_묻지_않는다() {
