@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 from pathlib import Path
 
 import mt_agent_awn
@@ -18,6 +17,10 @@ import mt_user
 from mt_user import reply
 
 ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = Path(__file__).resolve().parent
+# 대화 · 채점에 닿는 하네스 파일(mt_*.py 와 이 파일 말고). 테스트 파일은 넣지 않는다
+HARNESS = ('run_requirement_model_evaluation.py', 'run_feedback_retry.py', 'run_self_check_baseline.py',
+           'run_error_injection.py', 'score_requirement_model_evaluation.py', 'demo_requirement_flow.py')
 EVAL = ROOT / 'docs/reports/multiturn-eval'
 MAX_USER, MAX_ACTIONS = 8, 20
 FACTORIES = dict(
@@ -108,29 +111,30 @@ def run_case(case, agent, user=reply) -> dict:
     return rec
 
 
-def _commit():
-    try:
-        return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True,
-                              timeout=10).stdout.strip() or 'unknown'
-    except (OSError, subprocess.SubprocessError):
-        return 'unknown'
+def _harness_hash():
+    """하네스 파일 내용의 sha256(커밋하지 않은 수정도 잡고, 하네스 밖 커밋에는 바뀌지 않는다)."""
+    h = hashlib.sha256()
+    for f in sorted({*SCRIPTS.glob('mt_*.py'), *(SCRIPTS / n for n in ('run_multiturn_eval.py', *HARNESS))}):
+        if f.exists():
+            h.update(f.name.encode('utf-8') + b'\0' + f.read_bytes() + b'\0')
+    return h.hexdigest()
 
 
 def provenance(case, model, name):
     """기록의 출처. 사례 해시는 칸 순서와 무관한 정규 JSON 의 sha256."""
     line = json.dumps(case, ensure_ascii=False, sort_keys=True)
-    return dict(caseHash=hashlib.sha256(line.encode('utf-8')).hexdigest(), harnessCommit=_commit(),
+    return dict(caseHash=hashlib.sha256(line.encode('utf-8')).hexdigest(), harnessHash=_harness_hash(),
                 agentModel=model, userModel=mt_user.MODEL, judgeModel=mt_judge.MODEL,
                 agentTemperature=TEMPS.get(name), userTemperature=mt_user.TEMP)
 
 
 def _fresh(f, prov):
-    """이어 돌리기: 같은 사례 · 같은 하네스 커밋으로 만든 기록만 건너뛴다."""
+    """이어 돌리기: 같은 사례 · 같은 하네스 파일로 만든 기록만 건너뛴다(harnessHash 없는 옛 기록은 다시 돌린다)."""
     try:
         old = json.loads(f.read_text(encoding='utf-8')).get('provenance') or {}
     except (OSError, ValueError, AttributeError):
         return False
-    return all(old.get(k) == prov[k] for k in ('caseHash', 'harnessCommit'))
+    return all(old.get(k) == prov[k] for k in ('caseHash', 'harnessHash'))
 
 
 def main(argv=None):
@@ -160,7 +164,7 @@ def main(argv=None):
             if f.exists():
                 if _fresh(f, prov):
                     continue
-                print(f"{name} {c['id']} 사례 또는 하네스 커밋이 바뀐 기록: 다시 돌림", flush=True)
+                print(f"{name} {c['id']} 사례 또는 하네스 파일이 바뀐 기록: 다시 돌림", flush=True)
             try:
                 rec = run_case(c, FACTORIES[name](a.model), reply)
             except mt_tools.ServerDown as e:

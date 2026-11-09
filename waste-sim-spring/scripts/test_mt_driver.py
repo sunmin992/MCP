@@ -197,7 +197,7 @@ class MainTest(unittest.TestCase):
         self.main('--allow-draft', '--cases', 'E02')
         rec = json.loads((Path(self.tmp.name) / 'draft' / 'ours-qwen2.5-7b' / 'E02.json').read_text(encoding='utf-8'))
         p = rec['provenance']
-        self.assertEqual(set(p), {'caseHash', 'harnessCommit', 'agentModel', 'userModel', 'judgeModel',
+        self.assertEqual(set(p), {'caseHash', 'harnessHash', 'agentModel', 'userModel', 'judgeModel',
                                   'agentTemperature', 'userTemperature'})
         self.assertEqual((p['agentModel'], p['userModel'], p['agentTemperature']), ('qwen2.5:7b', 'gemma2:9b', 0.5))
         self.assertEqual(len(p['caseHash']), 64)
@@ -209,12 +209,40 @@ class MainTest(unittest.TestCase):
         (out / 'E01.json').write_text(json.dumps(dict(keep=1, provenance=drv.provenance(old, 'qwen2.5:7b', 'ours'))),
                                       encoding='utf-8')
         stale = drv.provenance(self.CASES[1], 'qwen2.5:7b', 'ours')
-        (out / 'E02.json').write_text(json.dumps(dict(keep=1, provenance=dict(stale, harnessCommit='0' * 40))),
+        (out / 'E02.json').write_text(json.dumps(dict(keep=1, provenance=dict(stale, harnessHash='0' * 64))),
                                       encoding='utf-8')
         log = self.main()
         self.assertEqual(len(self.made), 2)
         self.assertNotIn('keep', json.loads((out / 'E01.json').read_text(encoding='utf-8')))
         self.assertIn('다시 돌림', log)
+
+    def test_harness_hash_follows_harness_files_only(self):
+        d = Path(self.tmp.name) / 'scripts'
+        d.mkdir()
+        for n in ('mt_x.py', 'run_multiturn_eval.py', 'test_mt_x.py', 'other.py'):
+            (d / n).write_text(n, encoding='utf-8')
+        out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
+        out.mkdir(parents=True)
+        with mock.patch.object(drv, 'SCRIPTS', d):
+            for c in self.CASES:
+                (out / f"{c['id']}.json").write_text(
+                    json.dumps(dict(keep=1, provenance=drv.provenance(c, 'qwen2.5:7b', 'ours'))), encoding='utf-8')
+            (d / 'other.py').write_text('바뀜', encoding='utf-8')  # 하네스 밖 파일 · 테스트 파일
+            (d / 'test_mt_x.py').write_text('바뀜', encoding='utf-8')
+            self.main()
+            self.assertEqual(self.made, [])  # 건너뜀
+            (d / 'mt_x.py').write_text('바뀜', encoding='utf-8')  # 커밋하지 않은 하네스 수정도
+            self.main()
+        self.assertEqual(len(self.made), 2)
+
+    def test_old_format_record_is_rerun(self):
+        out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
+        out.mkdir(parents=True)
+        prov = drv.provenance(self.CASES[0], 'qwen2.5:7b', 'ours')
+        prov['harnessCommit'] = prov.pop('harnessHash')  # 이 변경 전 기록
+        (out / 'E01.json').write_text(json.dumps(dict(keep=1, provenance=prov)), encoding='utf-8')
+        self.main('--cases', 'E01')
+        self.assertEqual(len(self.made), 1)
 
     def test_unknown_case_id_fails(self):
         with self.assertRaises(SystemExit):
