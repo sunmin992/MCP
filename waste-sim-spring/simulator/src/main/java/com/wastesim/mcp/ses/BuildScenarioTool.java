@@ -73,12 +73,15 @@ public class BuildScenarioTool implements McpToolProvider {
             + "DERIVED = 사용자가 말한 다른 내용에서 정해졌다(예: '평일 교통량' → trafficMode=APPLY). "
             + "출처를 적지 않은 값은 MODEL_DEFAULT 로 본다.";
 
+    /** 공개 지도에서 찾은 장량동 블록에 붙이는 문구 — 장량동 자신의 자료를 쓸 수 있음을 알린다. */
+    static final String JANGNYANG_DATA_NOTICE = " 이 블록은 장량동이라 장량동 교통 자료(교통 프로파일 · 구역 이동시간)와 포항 배출 시간대를 쓸 수 있습니다.";
+
     @Override
     public String inputSchemaJson() {
         return com.wastesim.contract.RequirementContract.toolSchema("""
             {"type":"object",
              "properties":{
-               "regionId":{"type":"string","description":"지역 데이터 ID 또는 사용자 지역명(장량동 검증 데이터는 장량동 또는 jangnyang). 미등록 지역은 공통 기본값의 가상 블록, 생략하면 가상 동네(가정 기반)로 구성"},
+               "regionId":{"type":"string","description":"사용자가 요청한 지역명 또는 지역 데이터 ID. 미등록 지역명이나 생략(가상 동네)은 가정 기반 가상 블록이며 건물 수를 지역 자료로 채우지 않는다 — numBuildings · residentsPerBuilding 을 values 로 넘기지 않으면 state=INVALID 이고 blocks 에 빠진 결정으로 나온다. 지역에서 블록을 구성하려면 create_neighborhood_scenario 를 쓴다"},
                "scenarioMode":{"enum":["ASSUMED_BLOCK","PUBLIC_DATA_BLOCK"],"description":"가상 블록 또는 공개 지도 블록 구성 시 지정"},
                "selection":{"type":"object","description":"Forward broker selection unchanged; client assertion, not approval"},
                "requirements":{"type":"object","description":"Original broker requirements, schemaVersion 1.0.0"},
@@ -239,6 +242,7 @@ public class BuildScenarioTool implements McpToolProvider {
             proof.put("dataNotice", assumed ? "요청 지역명의 가상 블록입니다. 공통 기본값과 지정한 입력을 사용하며 실제 지역의 지리·인구·도로·교통을 재현하지 않습니다."
                     : mapped ? "공개 지도(OpenStreetMap)에서 찾은 실제 주거 블록 " + region.path("defaults").path("numBuildings").asInt()
                         + "동으로 구성했습니다. 건물 수와 도로 이동은 지도 자료, 세대 수는 건물 면적·층수로 추정, 정차시간과 배출 시간대는 가정값입니다. 동 전체나 실측 민원을 재현하지 않습니다."
+                        + (com.wastesim.region.RegionCatalog.isJangnyang(region) ? JANGNYANG_DATA_NOTICE : "")
                     : "제공자 모델과 지정한 입력을 사용합니다.");
             var structural = proof.putArray("structureSelection");
             for (Object comparison : frame.values()) {

@@ -124,8 +124,8 @@ class RegionPreservationTest {
         // 지역을 말하지 않았으면 장량동 교통도 쓸 수 없다.
         ((ObjectNode) a.get("values")).put("trafficMode", "APPLY").put("trafficProfileId", "jangryang-weekday");
         assertFalse(read(new BuildScenarioTool(builder, store, catalog, json).call(a)).path("valid").asBoolean());
-        // 장량동을 이름으로 고르면 장량동 교통을 쓸 수 있다.
-        a.put("regionId", "장량동");
+        // 검증용 등록 지역 jangnyang 을 명시하면 장량동 교통을 쓸 수 있다.
+        a.put("regionId", "jangnyang");
         var jangnyang = read(new BuildScenarioTool(builder, store, catalog, json).call(a));
         assertTrue(jangnyang.path("valid").asBoolean(), jangnyang.toPrettyString());
         assertEquals("jangnyang", jangnyang.path("region").path("id").asText());
@@ -165,26 +165,71 @@ class RegionPreservationTest {
         var none = com.wastesim.tool.ConfigArgs.fromJson(args);
         assertEquals(RegionCatalog.ASSUMED_NEIGHBORHOOD, none.getRegionId());
         assertFalse(validator.validate(none).ready(), "지역을 말하지 않은 직접 실행은 장량동 교통을 쓰지 않는다");
-        var named = com.wastesim.tool.ConfigArgs.fromJson(((ObjectNode) args).put("regionId", "장량동"));
-        assertEquals("장량동", named.getRegionId());
+        var named = com.wastesim.tool.ConfigArgs.fromJson(((ObjectNode) args).put("regionId", "jangnyang"));
+        assertEquals("jangnyang", named.getRegionId());
         assertTrue(validator.validate(named).errors().stream().noneMatch(e -> e.field().equals("regionId")),
                 validator.validate(named).errors().toString());
     }
 
-    @Test void 장량동은_이름으로_고르는_등록_지역이다() throws Exception {
-        var regions = new RegionCatalog();
-        assertEquals("jangnyang", regions.region("장량동").path("id").asText());
-        assertEquals("jangnyang", regions.region("jangnyang").path("id").asText());
-        assertTrue(regions.registered("장량동"));
-        // 등록 지역이면 공개 지도를 찾지 않는다 — 해석기가 불리면 '연결 실패'로 가상 블록이 된다.
-        var a = json.createObjectNode().put("request", "장량동 시뮬레이터 실행해줘").put("regionName", "장량동");
-        a.putObject("values").put("days", 2).put("seeds", 1);
+    /** 테스트 자원의 공개 지도 묶음(simulator/data/regions 에서 복사)을 격리된 캐시에 넣는다 — 네트워크 없이 해석기가 찾는다. */
+    static void cacheBundle(String name) throws Exception {
+        try (var in = RegionPreservationTest.class.getResourceAsStream("/regions/cache/" + name + ".json")) {
+            RegionCatalog.store(RegionCatalog.cacheDir(), new ObjectMapper().readTree(in), new ObjectMapper().createObjectNode());
+        }
+    }
+    private JsonNode createWithTraffic(String region) {
+        var a = json.createObjectNode().put("request", region + " 원룸촌 시뮬레이터 실행해줘").put("regionName", region);
+        a.putObject("values").put("days", 2).put("seeds", 1).put("trafficMode", "APPLY").put("trafficProfileId", "jangryang-weekday");
         var tool = create(offline());
-        var out = NeighborhoodScenarioTest.consentingToDefaults(a, args -> {
+        return NeighborhoodScenarioTest.consentingToDefaults(a, args -> {
             try { return read(tool.call(args)); } catch (Exception e) { throw new RuntimeException(e); }
         });
+    }
+
+    @Test void 장량동_요청은_다른_지역처럼_공개_지도_블록이고_장량동_교통을_쓸_수_있다() throws Exception {
+        cacheBundle("장량동");
+        assertFalse(new RegionCatalog().registered("장량동"), "장량동은 이름 별칭으로 검증용 자료로 바뀌지 않는다");
+        var out = createWithTraffic("장량동");
         assertTrue(out.path("valid").asBoolean(), out.toPrettyString());
-        assertEquals("jangnyang", out.path("region").path("id").asText());
-        assertFalse(out.has("fallbackReason"), out.toPrettyString());
+        assertEquals("PUBLIC_DATA_BLOCK", out.path("scenarioMode").asText());
+        assertEquals("장량동", out.path("region").path("id").asText());
+        assertTrue(out.path("region").path("label").asText().startsWith("장량동 — 공개 지도"), out.path("region").toString());
+        assertFalse(out.path("dataNotice").asText().contains("가상"), out.path("dataNotice").asText());
+        assertTrue(out.path("dataNotice").asText().contains("장량동 교통 자료"), out.path("dataNotice").asText());
+        var run = store.entry(out.path("scenarioId").asText()).orElseThrow().scenario().runs().get(0);
+        assertEquals("장량동", run.getRegionId());
+        assertTrue(run.isTrafficEnabled());
+        assertTrue(new RegionCatalog().region("jangnyang").path("allowProviderTraffic").asBoolean(), "jangnyang 은 검증용 등록 지역으로 남는다");
+    }
+
+    @Test void 다른_지역의_교통_거절은_장량동으로_바꾸라고_하지_않는다() throws Exception {
+        cacheBundle("덕명동");
+        assertFalse(createWithTraffic("덕명동").path("valid").asBoolean());
+        for (String region : List.of("덕명동", RegionCatalog.ASSUMED_NEIGHBORHOOD)) {
+            var cfg = new SimulationConfig();
+            cfg.setRegionId(region);
+            RegionCatalog.applyOverrides(new RegionCatalog().region(region), cfg);
+            cfg.setTrafficEnabled(true);
+            cfg.setTravelTimeMode("ZONE_PROXY_HYBRID");
+            cfg.setDischargeTimeMode("POHANG_ACTUAL");
+            var errors = new RegionCatalog().check(cfg);
+            assertEquals(3, errors.size(), errors.toString());
+            for (String e : errors) {
+                assertFalse(e.contains("jangnyang") || e.contains("regionId") || e.contains("지정하십시오"), e);
+                assertTrue(e.contains("사용자에게 물으십시오"), e);
+                assertTrue(e.contains(region.equals("덕명동") ? "공개 지도 블록" : "가정 기반 블록"), e);
+            }
+            assertTrue(errors.stream().anyMatch(e -> e.contains("교통 자료가 없어")
+                    && e.contains("장량동 교통 자료는 사용자가 장량동을 요청했을 때만")), errors.toString());
+        }
+    }
+
+    @Test void build_scenario_의_지역_설명은_빠진_건물_입력을_알린다() {
+        String schema = new BuildScenarioTool(builder, store, catalog, json).inputSchemaJson();
+        int at = schema.indexOf("\"regionId\"");
+        String regionDoc = schema.substring(at, schema.indexOf('}', at));
+        for (String word : List.of("numBuildings", "residentsPerBuilding", "create_neighborhood_scenario"))
+            assertTrue(regionDoc.contains(word), regionDoc);
+        assertFalse(regionDoc.contains("jangnyang"), regionDoc);
     }
 }

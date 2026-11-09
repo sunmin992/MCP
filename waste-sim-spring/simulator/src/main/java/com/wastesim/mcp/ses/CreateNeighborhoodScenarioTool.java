@@ -182,7 +182,8 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                         block.remove("buildings");
                     }
                 out.put("dataGrade", region.path("dataGrade").asText());
-                out.put("dataNotice", "공개 지도에서 찾은 실제 주거 블록으로 구성했습니다. 건물 수·도로 이동은 지도 자료, 세대 수는 추정, 정차시간·배출 시간대는 가정값입니다.");
+                out.put("dataNotice", "공개 지도에서 찾은 실제 주거 블록으로 구성했습니다. 건물 수·도로 이동은 지도 자료, 세대 수는 추정, 정차시간·배출 시간대는 가정값입니다."
+                        + (com.wastesim.region.RegionCatalog.isJangnyang(region) ? BuildScenarioTool.JANGNYANG_DATA_NOTICE : ""));
                 out.set("provenance", region.path("provenance"));
                 out.set("osm", region.path("osm"));
             } else {

@@ -622,7 +622,8 @@ public class SimulationConfigValidator {
         // 등록되지 않은 지점은 막지 않는다 — 접근성을 모르는 것과 못 들어간다는 것은 다르다.
         var regionCatalog = new com.wastesim.region.RegionCatalog();
         if (!truckType.alleyAccess && regionCatalog.check(c).isEmpty()
-                && !regionCatalog.region(c.getRegionId()).path("synthetic").asBoolean()) {
+                // 수거 지점 자료는 장량동의 지점이다 — 장량동이 아닌 지역(실제 지도 블록 포함)에는 적용하지 않는다.
+                && com.wastesim.region.RegionCatalog.isJangnyang(regionCatalog.region(c.getRegionId()))) {
             Set<String> targetNodes = (routeValid && seq != null && !seq.isEmpty())
                     ? new HashSet<>(seq) : allNodeIds(c.getNumBuildings());
             List<String> blocked = sites.largeTruckBlockedAmong(targetNodes);

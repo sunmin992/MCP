@@ -137,6 +137,27 @@ class SimulationConfigValidatorTest {
         assertTrue(withAlleys.validate(c).ready());
     }
 
+    /** 골목 지점 자료는 장량동의 수거 지점이다 — 실제 지도 블록이어도 다른 지역에는 적용하지 않는다. */
+    @Test
+    void alleyCheckUsesJangnyangSitesOnlyForJangnyang() throws Exception {
+        String previous = System.getProperty("wastesim.region-cache");
+        System.setProperty("wastesim.region-cache", java.nio.file.Files.createTempDirectory("region-cache").toString());
+        try (var in = getClass().getResourceAsStream("/regions/cache/덕명동.json")) {
+            var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            com.wastesim.region.RegionCatalog.store(com.wastesim.region.RegionCatalog.cacheDir(), mapper.readTree(in), mapper.createObjectNode());
+            SimulationConfig c = new SimulationConfig();
+            c.setRegionId("덕명동");
+            c.setRouteTravelMinutes(new com.wastesim.region.RegionCatalog().region("덕명동").path("modelOverrides").path("routeTravelMinutes").asInt());
+            c.setTruckType("LARGE_5TON");
+            ValidationResult r = withAlleys.validate(c);
+            assertTrue(r.errors().stream().noneMatch(e -> e.code() == ErrorCode.TRAFFIC_INFEASIBLE), r.errors().toString());
+            assertTrue(r.ready(), r.errors().toString());
+        } finally {
+            if (previous == null) System.clearProperty("wastesim.region-cache");
+            else System.setProperty("wastesim.region-cache", previous);
+        }
+    }
+
     /** 접근성은 지점의 물리적 성질이다 — 교통 레이어를 꺼도 골목은 골목이다. */
     @Test
     void alleyCheckAppliesEvenWithTrafficDisabled() {
