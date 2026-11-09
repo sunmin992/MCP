@@ -13,7 +13,7 @@ public class CheckMcpServers {
 
     private static final String[][] SERVERS = {
             {"waste-broker", "8089"},
-            {"jangnyang-simulator", "8090"},
+            {"waste-collection-sim", "8090"},
     };
 
     public static void main(String[] args) {

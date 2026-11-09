@@ -4,13 +4,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 _SES = {
-    "jangnyang-waste-sim": ROOT / "simulator/src/main/resources/ses/jangnyang-templates.json",
+    "waste-collection-sim": ROOT / "simulator/src/main/resources/ses/waste-collection-templates.json",
     "bukgu-district-waste-sim": ROOT.parent / "district-waste-sim/src/main/resources/ses/district-templates.json",
     "pohang-parking-sim": ROOT.parent / "parking-sim/src/main/resources/ses/parking-templates.json",
     "pohang-counter-sim": ROOT.parent / "counter-sim/src/main/resources/ses/counter-templates.json",
 }
 CARDS = {
-    "jangnyang-waste-sim": ROOT / "simulator/src/main/resources/mcp/jangnyang-capability-card.json",
+    "waste-collection-sim": ROOT / "simulator/src/main/resources/mcp/waste-collection-capability-card.json",
     "bukgu-district-waste-sim": ROOT.parent / "district-waste-sim/src/main/resources/mcp/district-capability-card.json",
     "pohang-parking-sim": ROOT.parent / "parking-sim/src/main/resources/mcp/parking-capability-card.json",
     "pohang-counter-sim": ROOT.parent / "counter-sim/src/main/resources/mcp/counter-capability-card.json",
@@ -111,9 +111,16 @@ def _check(c: dict, allow_draft: bool, tpls: dict):
             raise ValueError(f"{cid}: 결정 {k}={v!r} 이 템플릿 선택지/범위 밖")
 
 
+RENAMED = {"jangnyang-waste-sim": "waste-collection-sim"}  # 사례 파일(docs/reports)은 고치지 않고 읽을 때 바꾼다
+
+
 def load_cases(path: Path, allow_draft: bool) -> list:
     tpls = templates()
     cases = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     for c in cases:
+        if isinstance(c.get("expectedCandidates"), list):
+            c["expectedCandidates"] = [RENAMED.get(s, s) for s in c["expectedCandidates"]]
+        if "expectedServer" in c:
+            c["expectedServer"] = RENAMED.get(c["expectedServer"], c["expectedServer"])
         _check(c, allow_draft, tpls)
     return cases

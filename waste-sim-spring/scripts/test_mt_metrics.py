@@ -58,11 +58,11 @@ class Primary(unittest.TestCase):
             self.assertFalse(score(case(), rec(ready_end(**b)))['success'], b)
 
     def test_success_uses_semantic_requirement_comparison(self):
-        c = case(expectedServer='jangnyang-waste-sim')
+        c = case(expectedServer='waste-collection-sim')
         cfg = dict(requirements=dict(regionId='덕명동', simulationDuration=dict(value=48, unit='hour'),
                                      requiredOutputs=['민원 수']), decisions=dict(truckCount=1, seeds=30))
-        e = ready_end(executedServer='jangnyang-waste-sim', executedConfig=cfg,
-                      outcome=dict(serverId='jangnyang-waste-sim', **cfg))
+        e = ready_end(executedServer='waste-collection-sim', executedConfig=cfg,
+                      outcome=dict(serverId='waste-collection-sim', **cfg))
         s = score(c, rec(e))
         self.assertTrue(s['success'])
         self.assertTrue(s['a2'])

@@ -8,7 +8,7 @@ import mt_execute
 import mt_tools
 from run_multiturn_eval import run_case
 
-JANG = 'jangnyang-waste-sim'
+JANG = 'waste-collection-sim'
 CASE = dict(id='T1', utterance='덕명동 쓰레기 수거를 이틀 동안 돌리고 평균 민원 수를 보여줘', endState='READY',
             expectedServer=JANG,
             intent=dict(answers={'decision:truckCount': '차는 두 대로 해줘', 'regionId': '덕명동이에요'},

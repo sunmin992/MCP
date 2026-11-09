@@ -11,11 +11,11 @@ BASE = {
     "utterance": "쓰레기 수거 시각을 바꾸면 민원이 줄어?",
     "intent": {"answers": {"decision:collectionTimeMinutes": "14시"}, "otherwise": "상관없어, 기본값으로"},
     "expected": {"requirements": {"constraints": [{"name": "complaintCount", "value": 3, "unit": "개"}]}},
-    "expectedCandidates": ["jangnyang-waste-sim"],
+    "expectedCandidates": ["waste-collection-sim"],
     "expectedDecisions": {"collectionTimeMinutes": 14},
     "neededAspects": ["decision:collectionTimeMinutes"],
     "expectedQuestions": {"decision:collectionTimeMinutes": "수거 시각을 몇 시로 할까요?"},
-    "endState": "READY", "expectedServer": "jangnyang-waste-sim", "reviewed": True,
+    "endState": "READY", "expectedServer": "waste-collection-sim", "reviewed": True,
 }
 
 
@@ -79,8 +79,14 @@ class MtCasesTest(unittest.TestCase):
         for a in ("regionId", "constraints.complaintCount", "choose", "adjust:regionId",
                   "decision:truckType", "none"):
             self.assertIn(a, v)
-        self.assertIn("jangnyang-waste-sim", templates())
+        self.assertIn("waste-collection-sim", templates())
         self.assertNotIn("preferences.complaintCount", v)
+
+    def test_old_server_id_is_read_as_renamed(self):
+        # 사례 파일(docs/reports)은 기록이라 고치지 않는다 — 옛 serverId 는 새 이름으로 읽는다.
+        got = load(expectedCandidates=["jangnyang-waste-sim"], expectedServer="jangnyang-waste-sim")
+        self.assertEqual(got[0]["expectedCandidates"], ["waste-collection-sim"])
+        self.assertEqual(got[0]["expectedServer"], "waste-collection-sim")
 
     def test_unknown_candidate_rejected(self):
         with self.assertRaisesRegex(ValueError, "알 수 없는 시뮬레이터"):

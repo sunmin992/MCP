@@ -4,7 +4,7 @@ import mt_judge
 import mt_user
 
 CASE = dict(
-    id='T1', utterance='쓰레기 수거를 돌려줘', expected={'requirements': {}}, expectedCandidates=['jangnyang-waste-sim'],
+    id='T1', utterance='쓰레기 수거를 돌려줘', expected={'requirements': {}}, expectedCandidates=['waste-collection-sim'],
     intent=dict(answers={'simulationDuration': '이틀 동안', 'decision:collectionTimeMinutes': '오전 6시에'},
                 otherwise='상관없어, 기본값으로'))
 
@@ -59,7 +59,7 @@ class StatedTest(unittest.TestCase):
 
 M24 = dict(id='M24', utterance='아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘',
            priorTurns=[dict(role='user', text='장량동 수거를 2대로 2주 돌려줘'), dict(role='assistant', text='준비했습니다')],
-           expected={'requirements': {}}, expectedCandidates=['jangnyang-waste-sim'], expectedServer='jangnyang-waste-sim',
+           expected={'requirements': {}}, expectedCandidates=['waste-collection-sim'], expectedServer='waste-collection-sim',
            expectedDecisions={'truckCount': 2, 'collectionTimeMinutes': 1320},
            intent=dict(answers={}, otherwise='상관없어, 기본값으로'))
 SAID = '아까 말한 대로예요: 장량동 수거를 2대로 2주 돌려줘 앞서 정한 내용: 준비했습니다 아까 그 설정에서 수거 시각만 밤 10시로 바꿔줘'
@@ -87,7 +87,7 @@ class IntendedDecisionTest(unittest.TestCase):
 
     def test_choose_without_answer_names_expected_server(self):
         r = mt_user.reply(M24, '어느 시뮬레이터로 할까요?', None, llm=fake(['choose']))
-        self.assertEqual(r['text'], '생활폐기물 수거 블록 시뮬레이터 (임의 지역 공개 지도 블록 구성 지원) 쪽으로 해 줘')
+        self.assertEqual(r['text'], '생활폐기물 수거 시뮬레이터 (요청한 지역의 공개 지도 블록 구성 지원) 쪽으로 해 줘')
 
 
 class JudgeTest(unittest.TestCase):

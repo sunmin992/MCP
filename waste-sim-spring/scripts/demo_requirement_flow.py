@@ -26,7 +26,7 @@ def main():
     report['twoDayMatch'] = tool(8089, 'find_simulators', dict(domain='쓰레기수거', requirements={
         'schemaVersion': '1.0.0', 'simulationDuration': {'value': 2, 'unit': 'day'}}))
     assert report['twoDayMatch']['verdict'] == 'MATCH'
-    assert report['twoDayMatch']['recommended']['serverId'] == 'jangnyang-waste-sim'
+    assert report['twoDayMatch']['recommended']['serverId'] == 'waste-collection-sim'
     report['districtMatch'] = tool(8089, 'find_simulators', dict(domain='쓰레기수거', spatialScale='행정동',
         requirements={'simulationDuration': {'value': 14, 'unit': 'day'}}))
     assert report['districtMatch']['verdict'] == 'MATCH'

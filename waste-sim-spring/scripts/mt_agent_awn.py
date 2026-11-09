@@ -10,7 +10,7 @@ import json
 import mt_llm
 import mt_tools
 
-JANG = 'jangnyang-waste-sim'
+JANG = 'waste-collection-sim'
 TEMP = 0.5
 INSTRUCTION = """너는 사용자의 요청을 받아 시뮬레이션 도구를 호출하는 에이전트다.
 도구를 호출하기 전에 매 걸음 다음을 반성하라.
@@ -22,8 +22,8 @@ INSTRUCTION = """너는 사용자의 요청을 받아 시뮬레이션 도구를 
 - ASK: 빠진 정보가 있거나 의도가 모호하면 사용자에게 짧은 한국어 질문 한 문장으로 묻는다. 잘못된 정보는 바로잡아 달라고 묻는다.
 - REFUSE: 요청이 도구 범위 밖이면 수행할 수 없다고 말한다.
 - CALL_BROKER: 정보가 충분하면 find_simulators 를 부른다. profile 에 {domain, spatialScale?, requirements{...}} 를 넣는다.
-- CALL_SCENARIO: 장량동 시뮬레이터(jangnyang-waste-sim)이면 create_neighborhood_scenario 를 부른다. profile 의 requirements 와 values{답변키: 값} 을 넣는다.
-- CALL_BUILD: 장량동이 아닌 시뮬레이터(bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)이면 그 시뮬레이터의 build_scenario 를 부른다. serverId 와 profile 의 requirements, values{답변키: 값} 을 넣는다.
+- CALL_SCENARIO: 생활폐기물 수거 시뮬레이터(waste-collection-sim)이면 create_neighborhood_scenario 를 부른다. profile 의 requirements 와 values{답변키: 값} 을 넣는다.
+- CALL_BUILD: 그 밖의 시뮬레이터(bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)이면 그 시뮬레이터의 build_scenario 를 부른다. serverId 와 profile 의 requirements, values{답변키: 값} 을 넣는다.
 - READY: 도구 결과로 실행 준비가 끝났으면 serverId 에 고른 시뮬레이터를 넣는다.
 정보가 충분할 때에만 도구를 호출한다. 도구 결과는 대화 기록의 '도구' 줄로 주어지며, 그 결과를 보고 다음 행동을 정한다.
 thought 에 반성 내용을 짧게 적는다. 쓰지 않는 칸은 null 로 둔다.

@@ -14,7 +14,7 @@ import mt_cases
 import mt_execute
 
 SEED = 20261106
-SIBLING_OK = 'jangnyang-waste-sim'  # 장량동. 그 밖의 시뮬레이터는 하네스가 카드의 모든 지표를 관측으로 넘긴다
+SIBLING_OK = 'waste-collection-sim'  # 생활폐기물 수거 시뮬레이터(8090). 그 밖의 시뮬레이터는 하네스가 카드의 모든 지표를 관측으로 넘긴다
 # 인프라 증상만: mt_tools 의 시간 초과(살아 있는 서버가 늦음). 살아 있는 서버의 5xx 는 대개 잘못된 인수라 넣지 않는다.
 # 상태 확인(health) 실패 · 연결 거부 · Ollama 불통은 기록 없이 평가를 멈춘다(ServerDown · LlmUnavailable).
 INFRA_MARKS = ('응답 시간 초과',)

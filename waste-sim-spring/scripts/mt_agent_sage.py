@@ -23,7 +23,7 @@ import mt_cases
 import mt_llm
 import mt_tools
 
-JANG = 'jangnyang-waste-sim'
+JANG = 'waste-collection-sim'
 UNK = '<UNK>'
 CONT = 'CONT'  # 연속 · 상한 없는 도메인
 NA = ('NA',)  # 질문 항목의 도구가 아닌 후보의 응답

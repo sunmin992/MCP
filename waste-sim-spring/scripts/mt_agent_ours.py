@@ -18,7 +18,7 @@ from run_feedback_retry import ASK as RETRY
 from run_requirement_model_evaluation import SYSTEM, profile, schema
 from run_self_check_baseline import to_raw
 
-JANG = 'jangnyang-waste-sim'
+JANG = 'waste-collection-sim'
 TEMP = 0.5
 FIELDS = r'regionId|simulationDuration|timeResolution|requiredOutputs|(?:constraints|preferences)\.[^:]+'
 ASK_SYSTEM = ('시뮬레이션 시스템이 사용자에게 물어야 할 내용을 받는다. 사용자가 바로 답할 수 있는 짧은 한국어 질문 한 문장으로 옮겨라. '
@@ -166,7 +166,7 @@ class OursAgent:
         return self._server(r['serverIds'][0])  # MATCH
 
     def _server(self, sid):
-        if sid in mt_tools.PORTS:  # 장량동 = create_neighborhood_scenario, 형제 = build_scenario
+        if sid in mt_tools.PORTS:  # waste-collection-sim = create_neighborhood_scenario, 형제 = build_scenario
             self.sid = sid
             return self._scenario()
         return self._act(kind='READY', outcome=dict(serverId=sid, requirements=self.profile['requirements'], decisions={}))
@@ -177,7 +177,7 @@ class OursAgent:
                        TEMP)
         return self._server(got['serverId'])
 
-    # ── 시나리오 구성: 장량동 · 형제 시뮬레이터 ──
+    # ── 시나리오 구성: 생활폐기물 수거 · 형제 시뮬레이터 ──
     def _scenario(self):
         args = dict(request=self.case['utterance'], requirements=self.profile['requirements'], userUtterances=self.users)
         # 선택 증명은 그 서버를 고른 MATCH 의 것만 넘긴다(형제 서버는 다른 서버의 selection 을 거절한다)

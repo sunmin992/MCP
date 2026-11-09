@@ -157,7 +157,7 @@ def classify(base_cands, cands, base_cfg, cfg_fn):
         return 'HARMLESS' if not cands else 'MISSED_ACCEPTED'
     if cands != base_cands:
         return 'MISSED_OTHER_CANDIDATES'
-    if 'jangnyang-waste-sim' not in cands:
+    if 'waste-collection-sim' not in cands:
         return 'BUILD_NOT_CHECKED'
     cfg = cfg_fn()
     if cfg is None:
@@ -185,7 +185,7 @@ def main():
     for case_id, base in bases().items():
         u, profile = base['utterance'], base['profile']
         base_cands = broker(profile, u)
-        base_cfg = build(profile, u) if base_cands and 'jangnyang-waste-sim' in base_cands else None
+        base_cfg = build(profile, u) if base_cands and 'waste-collection-sim' in base_cands else None
         for name, inject in ERRORS.items():
             bad = inject(copy.deepcopy(profile), u)
             if bad is None:

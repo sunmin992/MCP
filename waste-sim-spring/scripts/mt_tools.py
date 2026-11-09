@@ -11,7 +11,7 @@ import demo_requirement_flow
 import mt_cases
 
 BROKER, JANGNYANG = 8089, 8090
-PORTS = {'jangnyang-waste-sim': 8090, 'bukgu-district-waste-sim': 8091, 'pohang-parking-sim': 8092,
+PORTS = {'waste-collection-sim': 8090, 'bukgu-district-waste-sim': 8091, 'pohang-parking-sim': 8092,
          'pohang-counter-sim': 8093}
 RUN_TIMEOUT = 1800  # 반복 30회 실행은 몇 분 걸릴 수 있다
 tool = demo_requirement_flow.tool  # 테스트가 바꿔 끼운다
@@ -28,7 +28,7 @@ find_simulators 최상위: domain, spatialScale, environmentConditions, objectiv
 - domain 코드: 쓰레기 · 폐기물 수거 = waste-collection, 공영주차 = public-parking, 민원 창구 = civil-service-counter, 시내버스 = public-bus
 - spatialScale 어휘: 블록 · 원룸촌 = '한 블록', 동 전체 · 행정동 전체 = '행정동', 도심 = '도심', 민원실 한 곳 = '민원실'
   (사용자가 규모를 말했을 때만. 지역 · 도메인 이름만으로 짐작하지 않는다)"""
-BUILD_DOC = """build_scenario (장량동이 아닌 시뮬레이터: bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)
+BUILD_DOC = """build_scenario (waste-collection-sim 이 아닌 시뮬레이터: bukgu-district-waste-sim · pohang-parking-sim · pohang-counter-sim)
 - 인수: serverId, requirements(find_simulators 와 같은 공통 요구), values{답변키: 값}
 - 아래 결정 목록의 답변키로 승인 전 시나리오를 만든다. 기간은 values.days(없으면 requirements.simulationDuration, 그것도 없으면 기본값)로 한 번 돈다.
 - 카드가 선언하지 않은 요구 칸(예: 형제 시뮬레이터의 timeResolution)은 거절된다
@@ -173,7 +173,7 @@ def _days(sid, args):
 
 
 def build_scenario(port, args):
-    """형제 시뮬레이터(8091~8093)의 build_scenario. 기간(days)을 값 하나짜리 실험 변수로 넣는다(장량동과 같은 단일 실행).
+    """형제 시뮬레이터(8091~8093)의 build_scenario. 기간(days)을 값 하나짜리 실험 변수로 넣는다(waste-collection-sim 과 같은 단일 실행).
     관찰 kind: NEEDS_INPUT(missing=[{answerKey, question}]) · UNCONFIRMED(scenarioId, decisions) · ERROR(message)."""
     sid = SIBLINGS.get(port)
     if sid is None:

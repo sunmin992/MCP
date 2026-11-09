@@ -7,7 +7,7 @@ import mt_agent_sage as sage
 import mt_cases
 import mt_tools
 
-JANG = 'jangnyang-waste-sim'
+JANG = 'waste-collection-sim'
 RAW = dict(domain='waste-collection', spatialScale=None, regionId='덕명동', simulationDuration=None,
            timeResolution=None, requiredOutputs=None, constraints=None, preferences=None,
            evidence=[dict(field='regionId', quote='덕명동')])
