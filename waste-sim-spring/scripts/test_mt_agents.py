@@ -239,14 +239,19 @@ class OursTest(unittest.TestCase):
         # 템플릿이 없는 '실행 범위' 선택지는 서버가 준 options 밖의 값(기본값 · MODEL_DEFAULT)을 기본값 동의로 본다
         scope = dict(answerKey='regionBasis', label='실행 범위', question='이 블록으로?', defaultValue='PUBLIC_MAP_BLOCK',
                      options=['PUBLIC_MAP_BLOCK', 'ASSUMED_BLOCK'])
-        for said, sent in (('기본값', None), ('MODEL_DEFAULT', None), ('ASSUMED_BLOCK', 'ASSUMED_BLOCK')):
+        # 뚜렷한 동의어는 선택지로 옮기고("가정" → ASSUMED_BLOCK, "지도" · "블록" · "그대로" · "기본" → PUBLIC_MAP_BLOCK),
+        # 말하지 않았으면(null) 기본값 동의, 알아볼 수 없는 값은 비워 두어 다시 묻게 한다(조용히 지도 블록으로 두지 않는다).
+        for said, sent, consent in (('가정 기반', 'ASSUMED_BLOCK', True), ('가정 기반 블록으로', 'ASSUMED_BLOCK', True),
+                                    ('ASSUMED_BLOCK', 'ASSUMED_BLOCK', True), ('지도 블록', 'PUBLIC_MAP_BLOCK', True),
+                                    ('그대로', 'PUBLIC_MAP_BLOCK', True), ('기본값', 'PUBLIC_MAP_BLOCK', True),
+                                    (None, None, True), ('글쎄요', None, False)):
             nb = seq(dict(kind='NEEDS_CHOICE', choices=[scope] + CHOICES), dict(kind='UNCONFIRMED', decisions={}))
             ag = agent(seq(MATCH), nb, FakeLlm(values={'regionBasis': said, 'truckType': None, 'truckCount': None, 'seeds': None}))
             ag.step(dialog())
-            ag.step(dialog('그대로 해줘'))
+            ag.step(dialog('가정 기반으로 해줘'))
             args = nb.calls[1][0]
             self.assertEqual(args.get('values', {}).get('regionBasis'), sent, said)
-            self.assertIn('regionBasis', args['evidence'])
+            self.assertEqual('regionBasis' in args['evidence'], consent, said)
 
     def test_ours_sibling_model_default_string_becomes_template_default(self):
         missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='scheduleMode', question='일정? MODEL_DEFAULT 출처로 넣으십시오')])

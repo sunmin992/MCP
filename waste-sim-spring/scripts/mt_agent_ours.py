@@ -62,6 +62,19 @@ def _num(x):
     return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
+def scope_option(v, options):
+    """'실행 범위' 답을 선택지로 옮긴다. "가정" → ASSUMED_BLOCK, "지도" · "블록" · "그대로" · "기본" · DEFAULT → PUBLIC_MAP_BLOCK.
+    알아볼 수 없으면 None."""
+    text = str(v)
+    if '가정' in text or 'ASSUMED' in text.upper():
+        pick = 'ASSUMED_BLOCK'
+    elif any(w in text for w in ('지도', '블록', '그대로', '기본')) or 'DEFAULT' in text.upper() or 'MAP' in text.upper():
+        pick = 'PUBLIC_MAP_BLOCK'
+    else:
+        return None
+    return pick if pick in options else None
+
+
 def fit(t, v):
     """추출한 값을 서버 템플릿에 맞춘다(숫자 문자열은 수로). 맞지 않으면 None — 기본값 동의로 본다
     ('MODEL_DEFAULT' · '기본값' · 범위 밖 · 선택지 밖). 템플릿에 없는 키는 그대로 둔다(서버가 판정한다)."""
@@ -229,8 +242,10 @@ class OursAgent:
         options = {i['answerKey']: i['options'] for i in items if i.get('options')}  # 템플릿 없는 선택지(실행 범위)
         for k in keys:
             v = fit(self.tpl.get((self.sid, k)), got.get(k))
-            if k in options and v not in options[k]:
-                v = None  # 선택지 밖 값은 기본값 동의로 본다
+            if k in options and v is not None and v not in options[k]:
+                v = scope_option(v, options[k])
+                if v is None:
+                    continue  # 알아볼 수 없는 답은 값도 동의도 두지 않는다 — 서버가 다시 묻는다(조용히 기본값으로 두지 않는다)
             if v is not None:
                 self.values[k], self.origins[k] = v, 'USER'
             elif self.sid != JANG and self.defaults.get((self.sid, k)) is not None:
