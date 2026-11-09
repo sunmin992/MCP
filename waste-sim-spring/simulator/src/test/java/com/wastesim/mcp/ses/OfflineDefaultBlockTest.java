@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 네트워크와 캐시가 모두 없을 때 "장량동" 요청은 기본 제공 블록(실제 지도 기반)이 되고 그 사실과 위치 · 범위를 밝힌다.
- * 요청 범위가 그 블록을 넘으면("장량동 전체", "장량동 원룸촌") 대체하지 않고 가정 기반으로 실행할지 묻는다.
+ * 그 블록을 쓸지는 기본값 목록의 '실행 범위' 동의로 정한다(ScopeRuleTest).
  */
 class OfflineDefaultBlockTest {
     private final ObjectMapper json = new ObjectMapper();
@@ -66,30 +66,5 @@ class OfflineDefaultBlockTest {
         assertFalse(notice.contains("가상"), notice);
         assertTrue(out.path("fallbackReason").asText().contains("조회 실패"), out.toPrettyString());
         assertTrue(store.entry(out.path("scenarioId").asText()).orElseThrow().scenario().runs().get(0).isTrafficEnabled());
-    }
-
-    @Test void 장량동_전체는_기본_블록으로_대체하지_않고_가정_기반_실행을_묻는다() {
-        assertAsksInsteadOfSubstituting(args("장량동 전체 쓰레기 수거 시뮬레이션 해줘", "장량동"), "전체");
-    }
-
-    @Test void 장량동_원룸촌은_기본_블록으로_대체하지_않고_가정_기반_실행을_묻는다() {
-        assertAsksInsteadOfSubstituting(args("장량동 원룸촌 쓰레기 수거 시뮬레이션 해줘", "장량동"), "원룸");
-        assertAsksInsteadOfSubstituting(args("쓰레기 수거 시뮬레이션 해줘", "장량동 원룸촌"), "원룸촌");
-    }
-
-    private void assertAsksInsteadOfSubstituting(ObjectNode a, String why) {
-        var tool = offlineTool();
-        var first = call(tool, a.deepCopy());
-        assertEquals("NEEDS_CHOICE", first.path("state").asText(), first.toPrettyString());
-        assertFalse(first.has("scenarioId"), "묻기 전에 시나리오를 만들지 않는다");
-        assertTrue(first.path("message").asText().contains("자료가 없"), first.path("message").asText());
-        assertTrue(first.path("message").asText().contains(why), first.path("message").asText());
-        assertTrue(first.path("choices").toString().contains("regionBasis"), first.path("choices").toString());
-        // 사용자가 가정 기반으로 하라고 답하면 요청 이름 그대로의 가정 기반 블록이다(기본 블록이 아니다).
-        var out = NeighborhoodScenarioTest.consentingToDefaults(a, x -> call(tool, x));
-        assertTrue(out.path("valid").asBoolean(), out.toPrettyString());
-        assertEquals("ASSUMED_BLOCK", out.path("scenarioMode").asText());
-        assertEquals(a.path("regionName").asText(), out.path("region").path("id").asText());
-        assertFalse(out.path("region").has("defaultBlock"));
     }
 }

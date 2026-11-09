@@ -238,7 +238,10 @@ public class BuildScenarioTool implements McpToolProvider {
             // 확인 화면에 요청 지역 · 적용 지역 · 지도 기반 여부 · 교통 가능 여부를 함께 보인다.
             String requested = args.path("requestedRegion").asText(args.has("regionId") ? regionId
                     : args.path("requirements").path("regionId").asText(args.path("selection").path("requirements").path("regionId").asText(null)));
-            proof.set("region", com.wastesim.region.RegionCatalog.withSummary(region, requested));
+            var shownRegion = com.wastesim.region.RegionCatalog.withSummary(region, requested);
+            // 사용자가 동의한 실행 범위(지도 블록 · 가정 기반)를 확인 화면에 함께 보인다.
+            if (args.hasNonNull("regionBasis")) shownRegion.put("regionBasis", args.get("regionBasis").asText());
+            proof.set("region", shownRegion);
             boolean assumed = region.path("synthetic").asBoolean() || args.path("scenarioMode").asText().equals("ASSUMED_BLOCK");
             boolean mapped = !assumed && region.path("basis").asText().equals("PUBLIC_MAP_DATA");
             proof.put("scenarioMode", assumed ? "ASSUMED_BLOCK" : mapped ? "PUBLIC_DATA_BLOCK" : "CONFIGURED_MODEL");

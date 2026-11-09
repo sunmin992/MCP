@@ -16,8 +16,8 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 요청이 지도 블록 하나보다 넓은 범위("장량동 전체")나 다른 장소("장량동 원룸촌")를 가리키면, 온라인 · 캐시 · 오프라인
- * 어느 경우에도 그 블록으로 조용히 대체하지 않고 묻는다. 범위 표현은 장소 이름에 붙은 것만 본다.
+ * 공개 지도 블록을 쓸 때는(온라인 · 캐시 · 오프라인 기본 블록) 기본값 목록에 늘 '실행 범위'(regionBasis)가 들어간다.
+ * 요청 문구로 거르지 않는다 — 어떤 표현이든 사용자가 그 블록(동 안의 블록 하나)에 동의해야 블록으로 구성한다.
  */
 class ScopeRuleTest {
     private final ObjectMapper json = new ObjectMapper();
@@ -49,6 +49,13 @@ class ScopeRuleTest {
             catch (Exception e) { throw new IllegalStateException(e); }
         };
     }
+    private Function<URI, String> recorded(String name) throws Exception {
+        Map<String, String> bodies = new HashMap<>();
+        try (var in = getClass().getResourceAsStream("/regions/osm/" + name + ".json")) {
+            json.readTree(in).fields().forEachRemaining(e -> bodies.put(e.getKey(), e.getValue().asText()));
+        }
+        return uri -> Optional.ofNullable(bodies.get(uri.toString())).orElseThrow(() -> new IllegalStateException("녹화 없음: " + uri));
+    }
     private CreateNeighborhoodScenarioTool tool(Function<URI, String> http) {
         var resolver = new OsmRegionResolver(http, RegionCatalog.cacheDir(), "https://nominatim.openstreetmap.org",
                 "https://overpass-api.de/api", "https://router.project-osrm.org");
@@ -64,78 +71,80 @@ class ScopeRuleTest {
         try { var r = tool.call(a); assertTrue(r.ready(), r.toString()); return json.readTree(r.result().toString()); }
         catch (Exception e) { throw new RuntimeException(e); }
     }
-    private static boolean asksRegion(JsonNode out) {
-        return out.path("state").asText().equals("NEEDS_CHOICE") && out.path("choices").toString().contains("regionBasis");
+    private static JsonNode scopeChoice(JsonNode out) {
+        for (JsonNode c : out.path("choices")) if (c.path("answerKey").asText().equals("regionBasis")) return c;
+        return null;
     }
-    /** 묻고(시나리오 없음), 질문에 지도 블록의 위치가 있고, 동의하면 가정 기반이며, 지도 블록을 고르면 지도 블록이다. */
-    private void asks(Function<URI, String> http, String request, String region, String why) {
+
+    /**
+     * 목록에 실행 범위가 있고, 나머지 결정에 모두 답해도 실행 범위에 답하지 않으면 만들지 않으며, 기본값에 동의하면 그 블록으로,
+     * ASSUMED_BLOCK 을 고르면 가정 기반 블록으로 구성한다.
+     */
+    private void consentGoverns(Function<URI, String> http, String request, String region, String place, int buildings) {
         var tool = tool(http);
         var first = call(tool, args(request, region));
-        assertTrue(asksRegion(first), first.toPrettyString());
-        assertFalse(first.has("scenarioId"));
-        assertTrue(first.path("message").asText().contains(why), first.path("message").asText());
-        var choice = first.path("choices").get(0);
-        assertEquals("[\"PUBLIC_MAP_BLOCK\",\"ASSUMED_BLOCK\"]", choice.path("options").toString(), choice.toString());
-        assertTrue(choice.path("question").asText().contains("중심 ("), choice.path("question").asText());
+        assertEquals("NEEDS_CHOICE", first.path("state").asText(), first.toPrettyString());
+        var c = scopeChoice(first);
+        assertNotNull(c, request + " — " + first.path("choices"));
+        assertEquals("실행 범위", c.path("label").asText());
+        assertEquals("PUBLIC_MAP_BLOCK", c.path("defaultValue").asText());
+        assertEquals("[\"PUBLIC_MAP_BLOCK\",\"ASSUMED_BLOCK\"]", c.path("options").toString());
+        for (String word : new String[]{place, buildings + "동", "중심 (", "범위 위도", place + " 전체가 아니"})
+            assertTrue(c.path("question").asText().contains(word), word + " — " + c.path("question").asText());
 
-        var assumed = NeighborhoodScenarioTest.consentingToDefaults(args(request, region), x -> call(tool, x));
-        assertTrue(assumed.path("valid").asBoolean(), assumed.toPrettyString());
-        assertEquals("ASSUMED_BLOCK", assumed.path("scenarioMode").asText());
-        assertEquals(region, assumed.path("region").path("requestedRegion").asText());
-        assertTrue(assumed.path("region").path("synthetic").asBoolean());
+        // 다른 결정에는 모두 답하고 실행 범위에만 답하지 않으면 여전히 묻는다.
+        var others = args(request, region);
+        var evidence = others.putObject("evidence");
+        first.path("choices").forEach(x -> { if (x != c) evidence.put(x.path("answerKey").asText(), "그대로 해줘"); });
+        var still = call(tool, others);
+        assertEquals("NEEDS_CHOICE", still.path("state").asText(), still.toPrettyString());
+        assertEquals(1, still.path("choices").size(), still.path("choices").toString());
+        assertFalse(still.has("scenarioId"));
 
-        var a = args(request, region);
-        ((ObjectNode) a.get("values")).put("regionBasis", "PUBLIC_MAP_BLOCK");
-        var block = NeighborhoodScenarioTest.consentingToDefaults(a, x -> call(tool, x));
+        var block = NeighborhoodScenarioTest.consentingToDefaults(args(request, region), x -> call(tool, x));
         assertTrue(block.path("valid").asBoolean(), block.toPrettyString());
         assertEquals("PUBLIC_DATA_BLOCK", block.path("scenarioMode").asText());
-        assertTrue(block.path("dataNotice").asText().contains("전체가 아니"), block.path("dataNotice").asText());
+        var shown = block.path("validation").path("region");
+        assertEquals("PUBLIC_MAP_BLOCK", shown.path("regionBasis").asText(), shown.toString());
+        assertEquals(buildings, shown.path("extent").path("buildingCount").asInt(), shown.toString());
+        assertTrue(block.path("dataNotice").asText().contains(place + " 전체가 아니"), block.path("dataNotice").asText());
+
+        var a = args(request, region);
+        ((ObjectNode) a.get("values")).put("regionBasis", "ASSUMED_BLOCK");
+        var assumed = NeighborhoodScenarioTest.consentingToDefaults(a, x -> call(tool, x));
+        assertTrue(assumed.path("valid").asBoolean(), assumed.toPrettyString());
+        assertEquals("ASSUMED_BLOCK", assumed.path("scenarioMode").asText());
+        assertTrue(assumed.path("region").path("synthetic").asBoolean());
+        assertEquals(region, assumed.path("region").path("requestedRegion").asText());
+        assertEquals("ASSUMED_BLOCK", assumed.path("validation").path("region").path("regionBasis").asText());
     }
 
-    @Test void 온라인에서도_장량동_전체와_원룸촌은_묻는다() throws Exception {
-        asks(online(), "장량동 전체 쓰레기 수거 시뮬레이션 해줘", "장량동", "전체");
-        asks(online(), "장량동 원룸촌 쓰레기 수거 시뮬레이션 해줘", "장량동", "원룸촌");
-        asks(online(), "쓰레기 수거 시뮬레이션 해줘", "장량동 원룸촌", "원룸촌");
+    @Test void 표현과_상관없이_장량동_블록은_실행_범위_동의를_받는다_오프라인() {
+        for (String request : List.of("장량동에서 쓰레기 수거 돌려줘", "전체 장량동 쓰레기 수거 시뮬레이션 해줘",
+                "장량동의 여러 원룸 건물 쓰레기 수거를 해줘", "장량동 모든 수거장 7일"))
+            consentGoverns(OFFLINE, request, "장량동", "장량동", 26);
     }
 
-    @Test void 캐시에서도_장량동_전체와_원룸촌은_묻는다() throws Exception {
+    @Test void 온라인_장량동도_같다() throws Exception {
+        consentGoverns(online(), "전체 장량동 쓰레기 수거 시뮬레이션 해줘", "장량동", "장량동", 26);
+    }
+
+    @Test void 캐시_장량동도_같다() throws Exception {
         RegionPreservationTest.cacheBundle("장량동");
-        asks(OFFLINE, "장량동 전체 쓰레기 수거 시뮬레이션 해줘", "장량동", "전체");
-        asks(OFFLINE, "장량동 원룸촌 쓰레기 수거 시뮬레이션 해줘", "장량동", "원룸촌");
+        consentGoverns(OFFLINE, "장량동의 여러 원룸 건물 쓰레기 수거를 해줘", "장량동", "장량동", 26);
     }
 
-    @Test void 오프라인_기본_블록도_고를_수_있다() {
-        asks(OFFLINE, "장량동 전체 쓰레기 수거 시뮬레이션 해줘", "장량동", "전체");
+    @Test void 덕명동도_그_블록으로_같다() throws Exception {
+        consentGoverns(recorded("덕명동"), "덕명동 쓰레기 수거 시뮬레이션 해줘", "덕명동", "덕명동", 9);
     }
 
-    @Test void 장소에_붙지_않은_범위_낱말은_묻지_않는다() {
-        for (String request : List.of("모든 수거장 7일로 장량동 시뮬레이션 해줘", "장량동에서 트럭 전부 1톤으로 해줘",
-                "장량동 쓰레기 수거에서 전체 수거량 보여줘", "학교 과제로 장량동 쓰레기 수거를 돌려줘")) {
-            var out = call(tool(OFFLINE), args(request, "장량동"));
-            assertFalse(asksRegion(out), request + " — " + out.toPrettyString());
-        }
+    @Test void 지도_블록이_없는_가정_기반_지역은_실행_범위를_묻지_않는다() {
+        var out = call(tool(OFFLINE), args("쓰레기 수거 시뮬레이션 해줘", "없는가나다동"));
+        assertNull(scopeChoice(out), out.toPrettyString());
     }
 
-    @Test void 띄어쓰기_없는_이름과_특수_공백도_장소로_본다() {
-        for (String region : List.of("장량동원룸촌", "장량동 원룸촌", "장량동　원룸촌", "장량동\t원룸촌"))
-            assertTrue(asksRegion(call(tool(OFFLINE), args("쓰레기 수거 시뮬레이션 해줘", region))), region);
-        // 특수 공백으로 시 · 구를 붙여도 범위가 넓어진 것은 아니다.
-        var out = call(tool(OFFLINE), args("쓰레기 수거 시뮬레이션 해줘", "포항시　북구 장량동"));
-        assertFalse(asksRegion(out), out.toPrettyString());
-    }
-
-    @Test void 기본_블록_이름을_직접_말해도_같은_검사를_거친다() {
-        var out = call(tool(OFFLINE), args("장량동 전체 쓰레기 수거 시뮬레이션 해줘", "장량동 기본 블록"));
-        assertTrue(asksRegion(out), out.toPrettyString());
-    }
-
-    @Test void 온라인_장량동_안내도_위치_범위와_블록_하나임을_밝힌다() throws Exception {
-        var tool = tool(online());
-        var out = NeighborhoodScenarioTest.consentingToDefaults(args("장량동 쓰레기 수거 시뮬레이션 해줘", "장량동"), x -> call(tool, x));
-        assertTrue(out.path("valid").asBoolean(), out.toPrettyString());
-        assertFalse(out.path("region").has("defaultBlock"));
-        String notice = out.path("dataNotice").asText();
-        for (String word : new String[]{"중심 (", "범위 위도", "26동", "장량동 전체가 아니"})
-            assertTrue(notice.contains(word), word + " — " + notice);
+    @Test void 특수_공백이_든_이름도_장량동_기본_블록을_찾는다() {
+        for (String region : List.of("포항시　북구 장량동", "장량동\t"))
+            assertNotNull(scopeChoice(call(tool(OFFLINE), args("쓰레기 수거 시뮬레이션 해줘", region))), region);
     }
 }
