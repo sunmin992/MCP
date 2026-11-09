@@ -62,20 +62,17 @@ def _num(x):
     return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
-def scope_option(v, options):
-    """'실행 범위' 답을 선택지로 옮긴다. "가정" → ASSUMED_BLOCK, "지도" · "블록" · "그대로" · "기본" · DEFAULT → PUBLIC_MAP_BLOCK.
-    두 쪽 말이 함께 있거나("가정 말고 지도 블록으로") 알아볼 수 없으면 None — 다시 묻게 한다."""
+def scope_option(v, options, default=None):
+    """'실행 범위' 답을 선택지로 옮긴다. "가정" · "가상" → ASSUMED_BLOCK, "지도" · "블록" → PUBLIC_MAP_BLOCK,
+    "그대로" · "기본" · DEFAULT → 그 선택지의 기본값(지역 미확정이면 ASSUMED_BLOCK, 지도 블록이면 PUBLIC_MAP_BLOCK).
+    두 쪽 말이 함께 있거나("가정 말고 지도 블록으로") 알아볼 수 없거나 선택지 밖이면 None — 다시 묻게 한다."""
     text, up = str(v), str(v).upper()
-    assumed = '가정' in text or 'ASSUMED' in up
-    mapped = any(w in text for w in ('지도', '그대로', '기본')) or 'DEFAULT' in up or 'MAP' in up
-    if assumed and mapped:
+    assumed = any(w in text for w in ('가정', '가상')) or 'ASSUMED' in up
+    mapped = '지도' in text or 'MAP' in up or '블록' in text and not assumed
+    as_default = any(w in text for w in ('그대로', '기본')) or 'DEFAULT' in up
+    if assumed and (mapped or as_default and default != 'ASSUMED_BLOCK'):
         return None
-    if assumed:
-        pick = 'ASSUMED_BLOCK'
-    elif mapped or '블록' in text:
-        pick = 'PUBLIC_MAP_BLOCK'
-    else:
-        return None
+    pick = 'ASSUMED_BLOCK' if assumed else 'PUBLIC_MAP_BLOCK' if mapped else default if as_default else None
     return pick if pick in options else None
 
 
@@ -244,10 +241,11 @@ class OursAgent:
         got = self.llm(self.model, VALUES_SYSTEM,
                        f'결정: {json.dumps(items, ensure_ascii=False)}\n\n사용자 답: {reply}', sch, TEMP)['values']
         options = {i['answerKey']: i['options'] for i in items if i.get('options')}  # 템플릿 없는 선택지(실행 범위)
+        defaults = {i['answerKey']: i.get('defaultValue') for i in items if i.get('options')}
         for k in keys:
             v = fit(self.tpl.get((self.sid, k)), got.get(k))
             if k in options and v is not None and v not in options[k]:
-                v = scope_option(v, options[k])
+                v = scope_option(v, options[k], defaults[k])
                 if v is None:
                     continue  # 알아볼 수 없는 답은 값도 동의도 두지 않는다 — 서버가 다시 묻는다(조용히 기본값으로 두지 않는다)
             if v is not None:

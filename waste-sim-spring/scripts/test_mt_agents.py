@@ -253,6 +253,19 @@ class OursTest(unittest.TestCase):
             self.assertEqual(args.get('values', {}).get('regionBasis'), sent, said)
             self.assertEqual('regionBasis' in args['evidence'], consent, said)
 
+    def test_ours_unconfirmed_region_choice_default_words_mean_its_default(self):
+        # 지역 미확정 이름의 '실행 범위'는 선택지가 ASSUMED_BLOCK 하나다 — "기본값" · "그대로" · "가상 원룸촌 블록" 은 그 허용이다
+        scope = dict(answerKey='regionBasis', label='실행 범위', question='가상 원룸촌으로?', defaultValue='ASSUMED_BLOCK',
+                     options=['ASSUMED_BLOCK'])
+        for said in ('기본값', '그대로', 'MODEL_DEFAULT', '가상 원룸촌 블록으로', '가정 기반'):
+            nb = seq(dict(kind='NEEDS_CHOICE', choices=[scope] + CHOICES), dict(kind='UNCONFIRMED', decisions={}))
+            ag = agent(seq(MATCH), nb, FakeLlm(values={'regionBasis': said, 'truckType': None, 'truckCount': None, 'seeds': None}))
+            ag.step(dialog())
+            ag.step(dialog('그대로 해줘'))
+            args = nb.calls[1][0]
+            self.assertEqual(args.get('values', {}).get('regionBasis'), 'ASSUMED_BLOCK', said)
+            self.assertIn('regionBasis', args['evidence'], said)
+
     def test_ours_sibling_model_default_string_becomes_template_default(self):
         missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='scheduleMode', question='일정? MODEL_DEFAULT 출처로 넣으십시오')])
         build = seq(missing, BUILT)
