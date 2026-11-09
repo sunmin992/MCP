@@ -118,13 +118,57 @@ public final class RegionCatalog {
     /** 장량동 검증용 등록 지역의 ID. 테스트 · 시연에서 검증 데이터를 그대로 쓸 때 명시한다. */
     public static final String JANGNYANG = "jangnyang";
     /**
-     * 장량동 자체인가 — 검증용 등록 지역(jangnyang)이거나, 공개 지도에서 찾은 포항시 장량동 블록이다.
-     * 장량동의 지역 자료(교통 프로파일 · 구역 이동시간 · 수거 지점 · 포항 배출 시간대)는 이때만 쓴다.
+     * 장량동 자체인가 — 검증용 등록 지역(jangnyang)이거나, 공개 지도 블록의 모든 건물 좌표가 포항시 북구 장량동
+     * 행정경계 안에 있다. 이름(displayName)으로는 정하지 않는다. 장량동의 지역 자료(교통 프로파일 · 구역 이동시간 ·
+     * 수거 지점 · 포항 배출 시간대)는 이때만 쓴다.
      */
-    public static boolean isJangnyang(JsonNode region) {
-        if (region.path("id").asText().equals(JANGNYANG)) return true;
-        String place = region.path("osm").path("displayName").asText();
-        return region.path("basis").asText().equals("PUBLIC_MAP_DATA") && place.startsWith("장량동,") && place.contains("포항시");
+    public static boolean isJangnyang(JsonNode region) { return jangnyangStatus(region).inside(); }
+    public static final String JANGNYANG_BOUNDARY = "/regions/boundaries/jangnyang-boundary.json";
+    /** 장량동 판정과 그 사유(안내 문구에 그대로 싣는다). */
+    public record JangnyangStatus(boolean inside, String reason) {}
+    public static JangnyangStatus jangnyangStatus(JsonNode region) {
+        if (region.path("id").asText().equals(JANGNYANG)) return new JangnyangStatus(true, "장량동 검증용 등록 지역입니다");
+        if (!region.path("basis").asText().equals("PUBLIC_MAP_DATA"))
+            return new JangnyangStatus(false, "지도에서 찾은 블록이 아니라 장량동인지 확인할 수 없습니다");
+        double[][] ring = JangnyangBoundary.RING;
+        if (ring == null) return new JangnyangStatus(false, "장량동 행정경계 자료를 읽지 못해 장량동인지 확인할 수 없습니다");
+        JsonNode buildings = region.path("block").path("buildings");
+        if (!buildings.isArray() || buildings.isEmpty())
+            return new JangnyangStatus(false, "블록 건물 좌표가 없어 장량동인지 확인할 수 없습니다");
+        int in = 0;
+        for (JsonNode b : buildings) {
+            if (!b.path("lat").isNumber() || !b.path("lon").isNumber())
+                return new JangnyangStatus(false, "블록 건물 좌표가 빠져 장량동인지 확인할 수 없습니다");
+            if (inside(ring, b.get("lon").asDouble(), b.get("lat").asDouble())) in++;
+        }
+        if (in == buildings.size()) return new JangnyangStatus(true, "블록 건물 " + in + "동이 모두 장량동 행정경계 안에 있습니다");
+        if (in == 0) return new JangnyangStatus(false, "블록이 장량동 행정경계 밖에 있습니다");
+        return new JangnyangStatus(false, "블록이 장량동 행정경계에 걸칩니다(안 " + in + "동, 밖 " + (buildings.size() - in) + "동)");
+    }
+    /** 짝수-홀수 규칙의 점-다각형 판정. ring 은 [경도, 위도] 목록. */
+    static boolean inside(double[][] ring, double lon, double lat) {
+        boolean c = false;
+        for (int i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            if ((ring[i][1] > lat) != (ring[j][1] > lat)
+                    && lon < (ring[j][0] - ring[i][0]) * (lat - ring[i][1]) / (ring[j][1] - ring[i][1]) + ring[i][0]) c = !c;
+        }
+        return c;
+    }
+    /** 경계 자료는 처음 쓸 때 한 번 읽는다. 읽지 못하면 null — 장량동이 아니라고 본다. */
+    private static final class JangnyangBoundary {
+        static final double[][] RING = load();
+        private static double[][] load() {
+            try (var in = RegionCatalog.class.getResourceAsStream(JANGNYANG_BOUNDARY)) {
+                if (in == null) return null;
+                JsonNode g = JSON.readTree(in).path("geometry");
+                if (!g.path("type").asText().equals("Polygon")) return null;
+                JsonNode outer = g.path("coordinates").path(0);
+                if (outer.size() < 4) return null;
+                double[][] ring = new double[outer.size()][];
+                for (int i = 0; i < outer.size(); i++) ring[i] = new double[]{outer.get(i).get(0).asDouble(), outer.get(i).get(1).asDouble()};
+                return ring;
+            } catch (java.io.IOException | RuntimeException e) { return null; }
+        }
     }
     /** 사람이 읽는 지역 종류: 공개 지도 블록 · 가정 기반 블록 · 등록 지역. */
     public static String kind(JsonNode region) {
@@ -140,7 +184,9 @@ public final class RegionCatalog {
             List<String> errors = new ArrayList<>();
             if (!java.util.Objects.equals(cfg.getRegionDataDigest(), digest(r))) errors.add("지역 데이터 식별값 불일치");
             // 공개 지도에서 찾은 장량동 블록은 장량동 자신의 자료(교통 · 구역 이동)를 함께 쓸 수 있다.
-            boolean jangnyang = isJangnyang(r);
+            var status = jangnyangStatus(r);
+            boolean jangnyang = status.inside();
+            String why = r.path("basis").asText().equals("PUBLIC_MAP_DATA") ? " (장량동 판정: " + status.reason() + ")" : "";
             Set<String> modes = new LinkedHashSet<>();
             r.get("supportedTravelModes").forEach(m -> modes.add(m.asText()));
             if (jangnyang && regions.containsKey(JANGNYANG))
@@ -155,7 +201,7 @@ public final class RegionCatalog {
             boolean regionData = jangnyang || r.get("allowProviderTraffic").asBoolean();
             if (!regionData && cfg.isTrafficEnabled())
                 errors.add(where + "에는 교통 자료가 없어 교통을 적용할 수 없습니다. 교통 없이 실행하거나 사용자에게 물으십시오. "
-                        + "장량동 교통 자료는 사용자가 장량동을 요청했을 때만 씁니다");
+                        + "장량동 교통 자료는 사용자가 장량동을 요청했을 때만 씁니다" + why);
             if (!regionData && cfg.resolveDischargeTimeMode() == com.wastesim.model.DischargeTimeMode.POHANG_ACTUAL)
                 errors.add(where + "에는 포항 배출 시간대를 적용할 수 없습니다. 기본 배출 시각(PAPER_BASELINE)으로 실행하거나 사용자에게 물으십시오");
             return errors;
