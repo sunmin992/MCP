@@ -112,11 +112,12 @@ def run_case(case, agent, user=reply) -> dict:
 
 
 def _harness_hash():
-    """하네스 파일 내용의 sha256(커밋하지 않은 수정도 잡고, 하네스 밖 커밋에는 바뀌지 않는다)."""
+    """하네스 파일 내용의 sha256(커밋하지 않은 수정도 잡고, 하네스 밖 커밋에는 바뀌지 않는다).
+    줄 끝은 LF 로 맞춰 CRLF ↔ LF 체크아웃 차이로는 바뀌지 않게 한다."""
     h = hashlib.sha256()
     for f in sorted({*SCRIPTS.glob('mt_*.py'), *(SCRIPTS / n for n in ('run_multiturn_eval.py', *HARNESS))}):
         if f.exists():
-            h.update(f.name.encode('utf-8') + b'\0' + f.read_bytes() + b'\0')
+            h.update(f.name.encode('utf-8') + b'\0' + f.read_bytes().replace(b'\r\n', b'\n') + b'\0')
     return h.hexdigest()
 
 

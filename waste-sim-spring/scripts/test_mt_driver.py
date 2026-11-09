@@ -235,6 +235,15 @@ class MainTest(unittest.TestCase):
             self.main()
         self.assertEqual(len(self.made), 2)
 
+    def test_harness_hash_ignores_line_endings(self):
+        d = Path(self.tmp.name) / 'scripts'
+        d.mkdir()
+        with mock.patch.object(drv, 'SCRIPTS', d):
+            (d / 'mt_x.py').write_bytes(b'a = 1\r\nb = 2\r\n')
+            crlf = drv._harness_hash()
+            (d / 'mt_x.py').write_bytes(b'a = 1\nb = 2\n')
+            self.assertEqual(drv._harness_hash(), crlf)
+
     def test_old_format_record_is_rerun(self):
         out = Path(self.tmp.name) / 'runs' / 'ours-qwen2.5-7b'
         out.mkdir(parents=True)
