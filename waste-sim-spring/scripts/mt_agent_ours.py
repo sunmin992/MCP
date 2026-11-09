@@ -64,11 +64,15 @@ def _num(x):
 
 def scope_option(v, options):
     """'실행 범위' 답을 선택지로 옮긴다. "가정" → ASSUMED_BLOCK, "지도" · "블록" · "그대로" · "기본" · DEFAULT → PUBLIC_MAP_BLOCK.
-    알아볼 수 없으면 None."""
-    text = str(v)
-    if '가정' in text or 'ASSUMED' in text.upper():
+    두 쪽 말이 함께 있거나("가정 말고 지도 블록으로") 알아볼 수 없으면 None — 다시 묻게 한다."""
+    text, up = str(v), str(v).upper()
+    assumed = '가정' in text or 'ASSUMED' in up
+    mapped = any(w in text for w in ('지도', '그대로', '기본')) or 'DEFAULT' in up or 'MAP' in up
+    if assumed and mapped:
+        return None
+    if assumed:
         pick = 'ASSUMED_BLOCK'
-    elif any(w in text for w in ('지도', '블록', '그대로', '기본')) or 'DEFAULT' in text.upper() or 'MAP' in text.upper():
+    elif mapped or '블록' in text:
         pick = 'PUBLIC_MAP_BLOCK'
     else:
         return None

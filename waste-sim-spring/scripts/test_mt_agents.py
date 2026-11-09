@@ -244,7 +244,7 @@ class OursTest(unittest.TestCase):
         for said, sent, consent in (('가정 기반', 'ASSUMED_BLOCK', True), ('가정 기반 블록으로', 'ASSUMED_BLOCK', True),
                                     ('ASSUMED_BLOCK', 'ASSUMED_BLOCK', True), ('지도 블록', 'PUBLIC_MAP_BLOCK', True),
                                     ('그대로', 'PUBLIC_MAP_BLOCK', True), ('기본값', 'PUBLIC_MAP_BLOCK', True),
-                                    (None, None, True), ('글쎄요', None, False)):
+                                    (None, None, True), ('글쎄요', None, False), ('가정 말고 지도 블록으로', None, False)):
             nb = seq(dict(kind='NEEDS_CHOICE', choices=[scope] + CHOICES), dict(kind='UNCONFIRMED', decisions={}))
             ag = agent(seq(MATCH), nb, FakeLlm(values={'regionBasis': said, 'truckType': None, 'truckCount': None, 'seeds': None}))
             ag.step(dialog())
