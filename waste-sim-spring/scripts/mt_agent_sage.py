@@ -430,6 +430,8 @@ class SageAgent:
 
     def _execute(self, dialog, c):
         sid, keys = c['serverId'], self.keys.get(c['serverId'], set())
+        if sid == JANG:
+            keys = keys | {'regionBasis'}  # 서버의 기본값 목록에 들어오는 '실행 범위' 선택 — 템플릿 키는 아니지만 값이다
         args = dict(c['args'])
         nested = args.pop('values', None)  # 모델이 values 를 인수 안에 중첩해도 최상위로 올린다
         args.update(nested if isinstance(nested, dict) else {})

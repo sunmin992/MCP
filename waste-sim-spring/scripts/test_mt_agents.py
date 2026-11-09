@@ -235,6 +235,19 @@ class OursTest(unittest.TestCase):
         ag.step(dialog('그대로'))
         self.assertNotIn('values', ag.neighborhood.calls[1][0])
 
+    def test_ours_region_scope_choice_value_checked_against_options(self):
+        # 템플릿이 없는 '실행 범위' 선택지는 서버가 준 options 밖의 값(기본값 · MODEL_DEFAULT)을 기본값 동의로 본다
+        scope = dict(answerKey='regionBasis', label='실행 범위', question='이 블록으로?', defaultValue='PUBLIC_MAP_BLOCK',
+                     options=['PUBLIC_MAP_BLOCK', 'ASSUMED_BLOCK'])
+        for said, sent in (('기본값', None), ('MODEL_DEFAULT', None), ('ASSUMED_BLOCK', 'ASSUMED_BLOCK')):
+            nb = seq(dict(kind='NEEDS_CHOICE', choices=[scope] + CHOICES), dict(kind='UNCONFIRMED', decisions={}))
+            ag = agent(seq(MATCH), nb, FakeLlm(values={'regionBasis': said, 'truckType': None, 'truckCount': None, 'seeds': None}))
+            ag.step(dialog())
+            ag.step(dialog('그대로 해줘'))
+            args = nb.calls[1][0]
+            self.assertEqual(args.get('values', {}).get('regionBasis'), sent, said)
+            self.assertIn('regionBasis', args['evidence'])
+
     def test_ours_sibling_model_default_string_becomes_template_default(self):
         missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='scheduleMode', question='일정? MODEL_DEFAULT 출처로 넣으십시오')])
         build = seq(missing, BUILT)
@@ -695,6 +708,14 @@ class SageAgentTest(unittest.TestCase):
         self.assertEqual(nb.calls[0][0], dict(request=SAGE_CASE['utterance'], requirements={'regionId': '덕명동'},
                                               values={'truckType': 'SMALL_1TON', 'truckCount': 2},
                                               origins={'truckType': 'USER', 'truckCount': 'USER'}))
+
+    def test_region_scope_choice_goes_to_values(self):
+        # 서버가 기본값 목록에 '실행 범위'(regionBasis)를 넣는다 — 템플릿 키가 아니어도 요구(requirements)가 아니라 값으로 보낸다
+        c = dict(id='c1', serverId=JANG, domain='waste-collection', args=dict(regionId='장량동', regionBasis='PUBLIC_MAP_BLOCK'))
+        nb = seq(dict(kind='UNCONFIRMED', decisions={}))
+        sage_agent(SageLlm([cands(c)]), neighborhood=nb).step(sdialog())
+        self.assertEqual(nb.calls[0][0]['requirements'], {'regionId': '장량동'})
+        self.assertEqual(nb.calls[0][0]['values'], {'regionBasis': 'PUBLIC_MAP_BLOCK'})
 
     def test_nested_requirements_and_request_are_lifted(self):
         # 실연습(E13 · E14 · E16): 모델이 args 안에 requirements · request 를 중첩해 requirements.requirements 로 보냈다

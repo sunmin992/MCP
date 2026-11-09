@@ -226,8 +226,11 @@ class OursAgent:
             properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
         got = self.llm(self.model, VALUES_SYSTEM,
                        f'결정: {json.dumps(items, ensure_ascii=False)}\n\n사용자 답: {reply}', sch, TEMP)['values']
+        options = {i['answerKey']: i['options'] for i in items if i.get('options')}  # 템플릿 없는 선택지(실행 범위)
         for k in keys:
             v = fit(self.tpl.get((self.sid, k)), got.get(k))
+            if k in options and v not in options[k]:
+                v = None  # 선택지 밖 값은 기본값 동의로 본다
             if v is not None:
                 self.values[k], self.origins[k] = v, 'USER'
             elif self.sid != JANG and self.defaults.get((self.sid, k)) is not None:
