@@ -73,8 +73,15 @@ public final class RegionCatalog {
         if (r == null && genericProfile != null) {
             var assumed = (com.fasterxml.jackson.databind.node.ObjectNode) genericProfile.deepCopy();
             assumed.put("id", id);
-            assumed.put("label", id + " — 공통 기본값으로 구성한 가상 블록");
-            assumed.put("identityStatus", "USER_LABEL_NOT_GEOCODED");
+            if (id.equals(ASSUMED_NEIGHBORHOOD) || id.endsWith(ASSUMED_SUFFIX)) {
+                // 지역을 말하지 않은 가상 동네, 또는 확인된 장소의 지도 블록 대신 고른 가정 기반 블록
+                assumed.put("label", id + " — 공통 기본값으로 구성한 가상 블록");
+                assumed.put("identityStatus", id.equals(ASSUMED_NEIGHBORHOOD) ? "NOT_SPECIFIED" : "ASSUMED_BLOCK_OF_CONFIRMED_PLACE");
+            } else {
+                // 지도에서 확인하지 못한 이름: 실제 지역과 연결되지 않은 가상 원룸촌 블록
+                assumed.put("label", "가상 원룸촌 블록 (지역 미확정: " + id + ")");
+                assumed.put("identityStatus", "USER_LABEL_NOT_GEOCODED");
+            }
             return assumed;
         }
         if (r == null) throw new IllegalArgumentException("지역 데이터가 없습니다: " + id + "; 지원 지역: " + regions.keySet());
@@ -294,9 +301,33 @@ public final class RegionCatalog {
         out.put("requestedRegion", requested == null || requested.isBlank() ? "(지정하지 않음)" : requested)
                 .put("appliedRegion", region.path("id").asText()).put("regionKind", kind(region))
                 .put("mapBased", region.path("basis").asText().equals("PUBLIC_MAP_DATA"))
-                .put("trafficAvailable", traffic.available()).put("trafficReason", traffic.reason());
+                .put("trafficAvailable", traffic.available()).put("trafficReason", traffic.reason())
+                .put("regionStatus", regionStatus(region));
         if (out.path("mapBased").asBoolean()) out.set("extent", extent(region));
         return out;
+    }
+    /** 지역 확인 상태: NOT_SPECIFIED(지역을 말하지 않음) · UNCONFIRMED(지도에서 이름을 확인하지 못함) · CONFIRMED. */
+    public static String regionStatus(JsonNode region) {
+        String identity = region.path("identityStatus").asText();
+        if (identity.equals("NOT_SPECIFIED")) return "NOT_SPECIFIED";
+        if (identity.equals("USER_LABEL_NOT_GEOCODED")) return "UNCONFIRMED";
+        return "CONFIRMED";
+    }
+    /** 가정 기반 블록의 안내: 지역 미확정 · 확인된 지역의 자료 부족 · 그 밖(가상 동네 · 고른 가정 기반)을 구별한다. */
+    public static String assumedNotice(JsonNode region) {
+        String id = region.path("id").asText();
+        if (regionStatus(region).equals("UNCONFIRMED"))
+            return "지역 미확정: '" + id + "'을(를) 지도에서 확인하지 못해 실제 지역과 연결되지 않은 가상 원룸촌 블록입니다. "
+                    + "공통 기본값(가정)과 지정한 입력을 사용하며 어느 실제 지역의 지리 · 인구 · 도로 · 교통도 재현하지 않습니다.";
+        if (region.path("identityStatus").asText().equals("GEOCODED"))
+            return "지도에서 확인한 지역(" + region.path("osm").path("displayName").asText(id) + ")이지만 블록 자료가 부족해 "
+                    + "건물 수 · 세대 수 · 이동시간 · 용량을 공통 가정값으로 채운 초안입니다. 부족한 자료: " + gaps(region) + ".";
+        return "요청 지역명의 가상 블록입니다. 공통 기본값과 지정한 입력을 사용하며 실제 지역의 지리·인구·도로·교통을 재현하지 않습니다.";
+    }
+    private static String gaps(JsonNode region) {
+        List<String> out = new ArrayList<>();
+        region.path("dataGaps").forEach(g -> out.add(g.asText()));
+        return String.join("; ", out);
     }
     /** 지도 블록에서 구역 근사 · 도로 이동 모드를 거절하는 이유. */
     public static final String NO_ZONE_ON_MAP_BLOCK = "지도 블록 건물을 교통 구역에 좌표로 배정하지 않아 구역 근사를 쓸 수 없습니다";

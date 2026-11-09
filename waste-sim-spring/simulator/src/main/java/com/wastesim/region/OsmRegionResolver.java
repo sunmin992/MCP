@@ -104,8 +104,21 @@ public final class OsmRegionResolver {
             JsonNode place = areas.values().iterator().next();
             var buildings = buildings(place, raw);
             var block = block(buildings);
-            if (block.size() < MIN_BUILDINGS)
-                return new Result(Status.INSUFFICIENT_DATA, null, List.of(), "지도에 주거 건물이 " + block.size() + "동뿐이라 블록을 만들 수 없습니다");
+            if (block.size() < MIN_BUILDINGS) {
+                // 지역은 확인됐다 — 그 지역을 유지하고 블록 값은 공통 가정값으로 채운 묶음을 남긴다(가정임을 dataGaps 로 표시).
+                String reason = "지도에 주거 건물이 " + block.size() + "동뿐이라 블록을 만들 수 없습니다";
+                var region = (ObjectNode) new RegionCatalog().genericProfile();
+                region.put("id", query).put("version", BUNDLE_VERSION)
+                        .put("label", query + " — 지도에서 확인한 지역(블록 자료 부족, 가정값으로 구성)")
+                        .put("source", "지역 확인: OpenStreetMap 기여자(ODbL) Nominatim 조회. 블록 값: 공통 모델 기본값(가정)")
+                        .put("identityStatus", "GEOCODED").put("retrievedAt", Instant.now().toString());
+                region.putObject("osm").put("type", place.path("osm_type").asText()).put("id", place.path("osm_id").asLong())
+                        .put("displayName", place.path("display_name").asText());
+                region.putArray("dataGaps").add(reason + " — 건물 수 · 세대 수 · 이동시간 · 용량은 공통 가정값");
+                if (!store) return new Result(Status.INSUFFICIENT_DATA, region, List.of(), reason);
+                RegionCatalog.store(cacheDir, region, raw);
+                return new Result(Status.INSUFFICIENT_DATA, RegionCatalog.cached(cacheDir, query), List.of(), reason);
+            }
             var region = bundle(query, place, order(block), raw);
             if (!store) return new Result(Status.RESOLVED, region, List.of(), "rebuilt");
             RegionCatalog.store(cacheDir, region, raw);

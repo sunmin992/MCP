@@ -90,11 +90,22 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                     : !registered && place != null ? com.wastesim.region.RegionCatalog.builtInBlockFor(place).orElse(null) : null;
             String regionQuestion = null;
             String regionBasis = null;
+            List<String> regionOptions = REGION_OPTIONS;
+            String regionQuote = args.path("evidence").path(REGION_BASIS).asText("").trim();
+            List<String> spokenSoFar = new ArrayList<>();
+            args.path("userUtterances").forEach(u -> spokenSoFar.add(u.asText()));
+            boolean consented = !regionQuote.isEmpty() && (spokenSoFar.isEmpty() || com.wastesim.evidence.EvidenceGuard.found(regionQuote, spokenSoFar));
+            if (mapBlock == null && "UNCONFIRMED".equals(com.wastesim.region.RegionCatalog.regionStatus(region))) {
+                // 지역명을 지도에서 확인하지 못했다: 요청 이름을 미확정으로 남긴 가상 원룸촌 초안. 사용자가 허용해야 만든다.
+                if ("PUBLIC_MAP_BLOCK".equals(basisChoice))
+                    throw new IllegalArgumentException("'" + regionName + "'의 지도 블록이 없습니다. 가정 기반(ASSUMED_BLOCK)으로 실행하거나 다른 지역 이름을 알려 주세요");
+                regionOptions = List.of("ASSUMED_BLOCK");
+                regionBasis = basisChoice != null || consented ? "ASSUMED_BLOCK" : null;
+                if (regionBasis == null)
+                    regionQuestion = "'" + regionName + "'을(를) 지도에서 확인하지 못했습니다. 실제 지역과 연결되지 않은 가상 원룸촌 블록(가정 기반)으로 실행할까요? "
+                            + "다른 지역을 말씀하신 거면 지역 이름을 알려 주세요.";
+            }
             if (mapBlock != null) {
-                String quote = args.path("evidence").path(REGION_BASIS).asText("").trim();
-                List<String> spokenSoFar = new ArrayList<>();
-                args.path("userUtterances").forEach(u -> spokenSoFar.add(u.asText()));
-                boolean consented = !quote.isEmpty() && (spokenSoFar.isEmpty() || com.wastesim.evidence.EvidenceGuard.found(quote, spokenSoFar));
                 regionBasis = basisChoice != null ? basisChoice : consented ? "PUBLIC_MAP_BLOCK" : null;
                 region = "ASSUMED_BLOCK".equals(regionBasis) ? catalogRegions.assumedBlock(regionName) : mapBlock;
                 String where = place != null ? place : mapBlock.path("id").asText();
@@ -173,8 +184,8 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             var choices = json.createArrayNode();
             if (regionQuestion != null) {
                 var c = choices.addObject().put("answerKey", REGION_BASIS).put("label", "실행 범위")
-                        .put("question", regionQuestion).put("defaultValue", "PUBLIC_MAP_BLOCK");
-                REGION_OPTIONS.forEach(c.putArray("options")::add);
+                        .put("question", regionQuestion).put("defaultValue", regionOptions.get(0));
+                regionOptions.forEach(c.putArray("options")::add);
             }
             for (var e : values.entrySet()) {
                 var t = catalog.byAnswerKey(e.getKey()).orElseThrow();
@@ -233,7 +244,7 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                 out.set("provenance", region.path("provenance"));
                 out.set("osm", region.path("osm"));
             } else {
-                out.put("dataNotice", "공통 모델 기본값과 지정한 입력으로 구성한 가상 블록입니다. 실제 지역의 지리·인구·도로·교통을 재현한 결과가 아닙니다.");
+                out.put("dataNotice", com.wastesim.region.RegionCatalog.assumedNotice(region));
 
             }
             if (fallbackReason != null) out.put("fallbackReason", fallbackReason);

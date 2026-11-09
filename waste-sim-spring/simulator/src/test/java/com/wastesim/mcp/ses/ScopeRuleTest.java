@@ -162,9 +162,12 @@ class ScopeRuleTest {
         }
     }
 
-    @Test void 지도_블록이_없는_가정_기반_지역은_실행_범위를_묻지_않는다() {
+    @Test void 지도_블록이_없는_미확정_이름은_지도_블록이_아니라_가정_기반_허용을_묻는다() {
+        // 미확정 이름의 처리는 RegionLookupOutcomeTest 가 자세히 본다. 여기서는 지도 블록 선택지가 없다는 것만 확인한다.
         var out = call(tool(OFFLINE), args("쓰레기 수거 시뮬레이션 해줘", "없는가나다동"));
-        assertNull(scopeChoice(out), out.toPrettyString());
+        var c = scopeChoice(out);
+        assertNotNull(c, out.toPrettyString());
+        assertEquals("[\"ASSUMED_BLOCK\"]", c.path("options").toString());
     }
 
     @Test void 특수_공백이_든_이름도_장량동_기본_블록을_찾는다() {
