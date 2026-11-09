@@ -1,4 +1,4 @@
-# 다중 턴 평가 사례 검토표 (묶음 1 검토 완료, 묶음 2~5 초안)
+# 다중 턴 평가 사례 검토표 (88개 모두 검토 완료, 2026-11-09)
 
 정답 후보: 장량동 = waste-collection-sim(블록 단위 폐기물, 예전 jangnyang-waste-sim), 북구 = bukgu-district-waste-sim, 주차 = pohang-parking-sim, 민원 = pohang-counter-sim, – = 없음.
 `decision:*` 항목은 장량동은 사용자가 정하는 결정(INTENT), 주변 시뮬레이터는 기본값이 없는 결정이다. 기대 질문 칸은 결정 질문을 줄여 `결정: 키…` 로만 적었다(문장은 cases.jsonl).
