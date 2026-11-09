@@ -58,6 +58,29 @@ public final class OsmRegionResolver {
         // 산정 규칙이 바뀐 옛 묶음은 다시 수집한다. 새 묶음은 식별값이 달라 이전 시나리오의 재검증을 요구한다.
         if (cached != null && BUNDLE_VERSION.equals(cached.path("version").asText()))
             return new Result(Status.RESOLVED, cached, List.of(), "cache");
+        return fetch(query, true);
+    }
+
+    /**
+     * 보관한 조회 원문(*.raw.json)으로 묶음을 지금 규칙대로 다시 만든다. 네트워크를 쓰지 않는다.
+     * 원문에 지역 조회 · 건물 조회가 없거나 다시 만들 수 없으면 null — 출처를 확인할 수 없는 묶음이다.
+     */
+    public static JsonNode rebuild(String query, JsonNode raw, String retrievedAt) {
+        if (raw == null || !raw.path("nominatim").isArray() || !raw.path("overpass").isObject()) return null;
+        var mapper = new ObjectMapper();
+        var replay = new OsmRegionResolver(uri -> {
+            JsonNode body = raw.path(uri.getHost());
+            if (body.isMissingNode()) throw new IllegalStateException("보관한 원문에 없는 조회: " + uri.getHost());
+            try { return mapper.writeValueAsString(body); } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+        }, null, "replay://nominatim", "replay://overpass", "replay://osrm");
+        var result = replay.fetch(query, false);
+        if (result.status() != Status.RESOLVED) return null;
+        var region = (ObjectNode) result.region();
+        if (retrievedAt != null && !retrievedAt.isBlank()) region.put("retrievedAt", retrievedAt);
+        return region;
+    }
+
+    private Result fetch(String query, boolean store) {
         var raw = json.createObjectNode();
         try {
             var places = json.readTree(http.apply(URI.create(nominatim + "/search?format=jsonv2&addressdetails=1&limit=15&countrycodes=kr&q="
@@ -84,6 +107,7 @@ public final class OsmRegionResolver {
             if (block.size() < MIN_BUILDINGS)
                 return new Result(Status.INSUFFICIENT_DATA, null, List.of(), "지도에 주거 건물이 " + block.size() + "동뿐이라 블록을 만들 수 없습니다");
             var region = bundle(query, place, order(block), raw);
+            if (!store) return new Result(Status.RESOLVED, region, List.of(), "rebuilt");
             RegionCatalog.store(cacheDir, region, raw);
             return new Result(Status.RESOLVED, RegionCatalog.cached(cacheDir, query), List.of(), "fetched");
         } catch (RuntimeException | java.io.IOException e) {

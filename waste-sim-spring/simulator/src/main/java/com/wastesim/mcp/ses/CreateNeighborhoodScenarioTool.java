@@ -80,6 +80,20 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                 }
             }
             var region = catalogRegions.region(regionName);
+            // 지도 조회와 캐시가 모두 없을 때, 기본 제공 블록이 있는 장소(예: 장량동)이고 요청 범위를 그 블록이 충족하면
+            // 그 블록을 쓴다. 범위가 다르면 대신 쓰지 않고 가정 기반으로 실행할지 묻는다.
+            String regionQuestion = null;
+            if (!registered && !region.path("basis").asText().equals("PUBLIC_MAP_DATA")) {
+                String place = placeWithBuiltInBlock(regionName);
+                if (place != null) {
+                    String beyond = scopeBeyondBlock(place, regionName, args.path("request").asText());
+                    if (beyond == null) region = com.wastesim.region.RegionCatalog.builtInBlockFor(place).orElseThrow();
+                    else regionQuestion = place + "의 요청 범위(" + beyond + ")에 맞는 지도 자료가 없습니다"
+                            + (fallbackReason == null ? "" : "(" + fallbackReason + ")")
+                            + ". 기본 제공 블록은 " + place + " 안의 블록 하나라 대신 쓰지 않습니다. 가정 기반 가상 블록으로 실행할지 사용자에게 물으십시오.";
+                }
+            }
+            String appliedRegion = region.path("id").asText();
             boolean mapped = region.path("basis").asText().equals("PUBLIC_MAP_DATA");
             if (requirements.has("regionId") && !regionName.equals(requirements.get("regionId").asText()))
                 throw new IllegalArgumentException("선택 당시 지역과 regionName이 다릅니다. 다시 매칭하십시오");
@@ -134,6 +148,12 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             List<String> said = new ArrayList<>();
             args.path("userUtterances").forEach(u -> said.add(u.asText()));
             var choices = json.createArrayNode();
+            if (regionQuestion != null) {
+                String quote = args.path("evidence").path(REGION_BASIS).asText("").trim();
+                if (quote.isEmpty() || !said.isEmpty() && !com.wastesim.evidence.EvidenceGuard.found(quote, said))
+                    choices.addObject().put("answerKey", REGION_BASIS).put("label", "지역 자료")
+                            .put("question", regionQuestion).put("defaultValue", "ASSUMED_BLOCK");
+            }
             for (var e : values.entrySet()) {
                 var t = catalog.byAnswerKey(e.getKey()).orElseThrow();
                 if (!"MODEL_DEFAULT".equals(origins.get(e.getKey())) || !"INTENT".equals(t.decisionRole())) continue;
@@ -144,7 +164,7 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             }
             if (!choices.isEmpty()) {
                 var out = json.createObjectNode().put("valid", false).put("state", "NEEDS_CHOICE")
-                        .put("message", "사용자가 정해야 하는 결정입니다. choices 의 기본값 목록을 사용자에게 보이고 그대로 쓸지 물으십시오. "
+                        .put("message", (choices.get(0).path("answerKey").asText().equals(REGION_BASIS) ? regionQuestion + " " : "") + "사용자가 정해야 하는 결정입니다. choices 의 기본값 목록을 사용자에게 보이고 그대로 쓸지 물으십시오. "
                                 + "그대로 쓰라고 하면 그 답 구절을 evidence[answerKey] 에, 다른 값을 말하면 그 값을 values 에 넣어 다시 호출하십시오.");
                 out.set("choices", choices);
                 out.set("region", region);
@@ -153,7 +173,8 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             var input = json.createObjectNode();
             for (String key : List.of("request", "requestId", "selection", "userUtterances", "evidence"))
                 if (args.has(key)) input.set(key, args.get(key));
-            input.put("regionId", regionName);
+            input.put("regionId", appliedRegion);
+            input.put("requestedRegion", regionName);
             input.put("scenarioMode", mapped ? "PUBLIC_DATA_BLOCK" : "ASSUMED_BLOCK");
             input.set("requirements", requirements);
             input.put("variableAnswerKey", "days");
@@ -182,14 +203,16 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                         block.remove("buildings");
                     }
                 out.put("dataGrade", region.path("dataGrade").asText());
-                out.put("dataNotice", "공개 지도에서 찾은 실제 주거 블록으로 구성했습니다. 건물 수·도로 이동은 지도 자료, 세대 수는 추정, 정차시간·배출 시간대는 가정값입니다."
+                out.put("dataNotice", com.wastesim.region.RegionCatalog.defaultBlockNotice(region)
+                        + "공개 지도에서 찾은 실제 주거 블록으로 구성했습니다. 건물 수·도로 이동은 지도 자료, 세대 수는 추정, 정차시간·배출 시간대는 가정값입니다."
                         + (com.wastesim.region.RegionCatalog.isJangnyang(region) ? BuildScenarioTool.JANGNYANG_DATA_NOTICE : ""));
                 out.set("provenance", region.path("provenance"));
                 out.set("osm", region.path("osm"));
             } else {
                 out.put("dataNotice", "공통 모델 기본값과 지정한 입력으로 구성한 가상 블록입니다. 실제 지역의 지리·인구·도로·교통을 재현한 결과가 아닙니다.");
-                if (fallbackReason != null) out.put("fallbackReason", fallbackReason);
+
             }
+            if (fallbackReason != null) out.put("fallbackReason", fallbackReason);
             if (out.path("valid").asBoolean()) {
                 var detail = status.call(json.createObjectNode().put("scenarioId", out.path("scenarioId").asText()));
                 if (detail.ready()) {
@@ -201,6 +224,27 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             return ToolResult.ok(json.writeValueAsString(out));
         } catch (IllegalArgumentException e) { return ToolFailure.of("neighborhood", e.getMessage()); }
         catch (Exception e) { return ToolFailure.of("neighborhood", "동네 시나리오 생성 실패: " + e.getMessage()); }
+    }
+    static final String REGION_BASIS = "regionBasis";
+    /** 기본 제공 블록이 있는 장소 이름이 지역명의 낱말로 들어 있으면 그 이름. */
+    static String placeWithBuiltInBlock(String regionName) {
+        var words = List.of(regionName.trim().split("\s+"));
+        return com.wastesim.region.RegionCatalog.builtInPlaces().stream().filter(words::contains).findFirst().orElse(null);
+    }
+    /** 지역명의 시 · 도 · 구 낱말. 이것 말고 다른 낱말이 지역명에 있으면 장소를 더 좁힌 요청이다. */
+    private static final Set<String> ADMIN_WORDS = Set.of("대한민국", "경상북도", "경북", "포항시", "포항", "북구");
+    /** 요청 원문에 이 말이 있으면 블록 하나가 아닌 범위(전체 · 특정 장소)를 요청한 것으로 본다. */
+    static final List<String> SCOPE_WORDS = List.of("전체", "전역", "전부", "모든", "아파트", "원룸", "단지", "주택", "빌라",
+            "골목", "상가", "시장", "학교", "대학", "병원", "공원", "행정동");
+    /**
+     * 기본 제공 블록이 요청 범위를 충족하지 못하는 이유. 충족하면 null.
+     * 규칙: 지역명에 장소 이름과 시 · 도 · 구 말고 다른 낱말이 있거나, 요청 원문에 범위 · 장소 표현(SCOPE_WORDS)이 있으면 충족하지 않는다.
+     */
+    static String scopeBeyondBlock(String place, String regionName, String request) {
+        for (String w : regionName.trim().split("\s+"))
+            if (!w.equals(place) && !ADMIN_WORDS.contains(w)) return "지역명의 장소 표현 '" + w + "'";
+        for (String w : SCOPE_WORDS) if (request.contains(w)) return "요청의 범위 표현 '" + w + "'";
+        return null;
     }
     private static void putRequirement(Map<String,Object> values, Map<String,String> origins, String key, Object value) {
         if (values.containsKey(key)) {

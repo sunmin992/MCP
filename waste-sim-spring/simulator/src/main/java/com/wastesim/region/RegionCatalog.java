@@ -68,6 +68,7 @@ public final class RegionCatalog {
         if (id == null || id.isBlank() || id.length() > 120 || id.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("지역 이름은 제어 문자가 없는 1~120자여야 합니다");
         JsonNode r = regions.get(id);
+        if (r == null) r = BuiltInBlocks.BY_ID.get(id);
         if (r == null) r = cached(cacheDir(), id);
         if (r == null && genericProfile != null) {
             var assumed = (com.fasterxml.jackson.databind.node.ObjectNode) genericProfile.deepCopy();
@@ -79,6 +80,72 @@ public final class RegionCatalog {
         if (r == null) throw new IllegalArgumentException("지역 데이터가 없습니다: " + id + "; 지원 지역: " + regions.keySet());
         return r.deepCopy();
     }
+    /**
+     * 재배포 가능한 기본 제공 지도 블록(OSM 자료 · ODbL). 온라인 조회와 캐시가 모두 실패했을 때만, 요청 범위를
+     * 그 블록이 충족하면 쓴다. 각 묶음은 defaultBlock(defaultFor · baseDate · scope · source · extent)을 싣는다.
+     */
+    public static final List<String> BUILT_IN_BLOCKS = List.of("/regions/defaults/jangnyang-default-block.json");
+    private static final class BuiltInBlocks {
+        static final Map<String, JsonNode> BY_ID = load();
+        private static Map<String, JsonNode> load() {
+            Map<String, JsonNode> out = new LinkedHashMap<>();
+            for (String resource : BUILT_IN_BLOCKS)
+                try (var in = RegionCatalog.class.getResourceAsStream(resource)) {
+                    if (in == null) continue;
+                    JsonNode r = JSON.readTree(in);
+                    var wrapper = JSON.createObjectNode().put("schemaVersion", "1.0.0");
+                    wrapper.putArray("regions").add(r);
+                    new RegionCatalog(wrapper);
+                    if (!r.path("defaultBlock").path("defaultFor").isTextual()) throw new IllegalArgumentException("기본 블록 정보 누락: " + resource);
+                    out.put(r.path("id").asText(), r);
+                } catch (java.io.IOException e) { throw new IllegalArgumentException("기본 제공 블록 읽기 실패: " + resource, e); }
+            return out;
+        }
+    }
+    /** 이 장소 이름(예: "장량동")의 기본 제공 블록. */
+    public static Optional<JsonNode> builtInBlockFor(String place) {
+        return BuiltInBlocks.BY_ID.values().stream().filter(r -> r.path("defaultBlock").path("defaultFor").asText().equals(place))
+                .findFirst().map(JsonNode::deepCopy);
+    }
+    public static Set<String> builtInPlaces() {
+        Set<String> out = new LinkedHashSet<>();
+        BuiltInBlocks.BY_ID.values().forEach(r -> out.add(r.path("defaultBlock").path("defaultFor").asText()));
+        return out;
+    }
+    /** 블록의 위치와 범위: 건물 수 · 중심 좌표 · 경계 상자. 건물 좌표가 없으면 빈 객체. */
+    public static com.fasterxml.jackson.databind.node.ObjectNode extent(JsonNode region) {
+        var out = JSON.createObjectNode();
+        JsonNode b = region.path("block").path("buildings");
+        if (!b.isArray() || b.isEmpty()) return out;
+        double minLat = 90, maxLat = -90, minLon = 180, maxLon = -180, sumLat = 0, sumLon = 0;
+        for (JsonNode x : b) {
+            double lat = x.path("lat").asDouble(), lon = x.path("lon").asDouble();
+            minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat); minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+            sumLat += lat; sumLon += lon;
+        }
+        out.put("buildingCount", b.size());
+        out.putObject("center").put("lat", r6(sumLat / b.size())).put("lon", r6(sumLon / b.size()));
+        out.putObject("bbox").put("minLat", r6(minLat)).put("minLon", r6(minLon)).put("maxLat", r6(maxLat)).put("maxLon", r6(maxLon));
+        return out;
+    }
+    private static double r6(double v) { return Math.round(v * 1e6) / 1e6; }
+    /** 기본 제공 블록이면 그 사실 · 기준일 · 위치 · 범위를 밝히는 문구(끝에 공백). 아니면 빈 문자열. */
+    public static String defaultBlockNotice(JsonNode region) {
+        JsonNode d = region.path("defaultBlock");
+        if (!d.isObject()) return "";
+        String place = d.path("defaultFor").asText();
+        return "기본 제공 블록입니다(기준일 " + d.path("baseDate").asText() + ", " + extentText(region) + "). "
+                + place + " 전체가 아닙니다 — " + place + " 안의 블록 하나입니다. ";
+    }
+    /** 사람이 읽는 위치 · 범위 한 줄. */
+    public static String extentText(JsonNode region) {
+        var e = extent(region);
+        if (e.isEmpty()) return "";
+        return "중심 (" + e.at("/center/lat").asDouble() + ", " + e.at("/center/lon").asDouble() + "), 범위 위도 "
+                + e.at("/bbox/minLat").asDouble() + "~" + e.at("/bbox/maxLat").asDouble() + " · 경도 "
+                + e.at("/bbox/minLon").asDouble() + "~" + e.at("/bbox/maxLon").asDouble() + ", " + e.path("buildingCount").asInt() + "동";
+    }
+
     /** 공개 지도에서 수집한 지역 묶음의 보관 위치. 수집 원문도 함께 둔다. */
     public static Path cacheDir() {
         String dir = System.getProperty("wastesim.region-cache", System.getenv().getOrDefault("REGION_CACHE_DIR", "data/regions"));
