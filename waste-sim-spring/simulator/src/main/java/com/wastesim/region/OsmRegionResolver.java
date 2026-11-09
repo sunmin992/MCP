@@ -82,6 +82,7 @@ public final class OsmRegionResolver {
 
     private Result fetch(String query, boolean store) {
         var raw = json.createObjectNode();
+        JsonNode found = null;
         try {
             var places = json.readTree(http.apply(URI.create(nominatim + "/search?format=jsonv2&addressdetails=1&limit=15&countrycodes=kr&q="
                     + URLEncoder.encode(query, StandardCharsets.UTF_8))));
@@ -102,19 +103,13 @@ public final class OsmRegionResolver {
                 return new Result(Status.AMBIGUOUS, null, candidates, "같은 이름의 지역이 " + areas.size() + "곳입니다. 시·구를 함께 알려 주십시오");
             }
             JsonNode place = areas.values().iterator().next();
+            found = place;
             var buildings = buildings(place, raw);
             var block = block(buildings);
             if (block.size() < MIN_BUILDINGS) {
                 // 지역은 확인됐다 — 그 지역을 유지하고 블록 값은 공통 가정값으로 채운 묶음을 남긴다(가정임을 dataGaps 로 표시).
                 String reason = "지도에 주거 건물이 " + block.size() + "동뿐이라 블록을 만들 수 없습니다";
-                var region = (ObjectNode) new RegionCatalog().genericProfile();
-                region.put("id", query).put("version", BUNDLE_VERSION)
-                        .put("label", query + " — 지도에서 확인한 지역(블록 자료 부족, 가정값으로 구성)")
-                        .put("source", "지역 확인: OpenStreetMap 기여자(ODbL) Nominatim 조회. 블록 값: 공통 모델 기본값(가정)")
-                        .put("identityStatus", "GEOCODED").put("retrievedAt", Instant.now().toString());
-                region.putObject("osm").put("type", place.path("osm_type").asText()).put("id", place.path("osm_id").asLong())
-                        .put("displayName", place.path("display_name").asText());
-                region.putArray("dataGaps").add(reason + " — 건물 수 · 세대 수 · 이동시간 · 용량은 공통 가정값");
+                var region = confirmedWithoutBlock(query, place, reason);
                 if (!store) return new Result(Status.INSUFFICIENT_DATA, region, List.of(), reason);
                 RegionCatalog.store(cacheDir, region, raw);
                 return new Result(Status.INSUFFICIENT_DATA, RegionCatalog.cached(cacheDir, query), List.of(), reason);
@@ -124,8 +119,28 @@ public final class OsmRegionResolver {
             RegionCatalog.store(cacheDir, region, raw);
             return new Result(Status.RESOLVED, RegionCatalog.cached(cacheDir, query), List.of(), "fetched");
         } catch (RuntimeException | java.io.IOException e) {
-            return new Result(Status.UNAVAILABLE, null, List.of(), "지도 자료 조회 실패: " + e.getMessage());
+            String reason = "지도 자료 조회 실패: " + e.getMessage();
+            if (found == null || !store) return new Result(Status.UNAVAILABLE, null, List.of(), reason);
+            // 지역은 확인됐는데 건물 조회가 이번에 실패했다 — 그 지역을 유지하고 가정으로 채운다. 일시 오류라 캐시에는 남기지 않고
+            // 이 프로세스 동안만 기억한다(다음 조회에서 다시 받는다).
+            var region = confirmedWithoutBlock(query, found, "건물 조회 실패(" + e.getMessage() + ")");
+            region.put("dataFetch", "FAILED_THIS_TIME");
+            RegionCatalog.rememberTransient(region);
+            return new Result(Status.INSUFFICIENT_DATA, region, List.of(), reason);
         }
+    }
+
+    /** 지도에서 확인한 지역이지만 블록을 만들 수 없을 때: 그 지역(osm)을 유지하고 블록 값은 공통 가정값, 빈 자료는 dataGaps 로 적는다. */
+    private ObjectNode confirmedWithoutBlock(String query, JsonNode place, String gap) {
+        var region = (ObjectNode) new RegionCatalog().genericProfile();
+        region.put("id", query).put("version", BUNDLE_VERSION)
+                .put("label", query + " — 지도에서 확인한 지역(블록 자료 부족, 가정값으로 구성)")
+                .put("source", "지역 확인: OpenStreetMap 기여자(ODbL) Nominatim 조회. 블록 값: 공통 모델 기본값(가정)")
+                .put("identityStatus", "GEOCODED").put("retrievedAt", Instant.now().toString());
+        region.putObject("osm").put("type", place.path("osm_type").asText()).put("id", place.path("osm_id").asLong())
+                .put("displayName", place.path("display_name").asText());
+        region.putArray("dataGaps").add(gap + " — 건물 수 · 세대 수 · 이동시간 · 용량은 공통 가정값");
+        return region;
     }
 
     private static String first(JsonNode a, String... keys) {

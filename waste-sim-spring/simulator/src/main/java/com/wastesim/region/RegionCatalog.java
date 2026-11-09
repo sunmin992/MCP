@@ -70,6 +70,7 @@ public final class RegionCatalog {
         JsonNode r = regions.get(id);
         if (r == null) r = BuiltInBlocks.BY_ID.get(id);
         if (r == null) r = cached(cacheDir(), id);
+        if (r == null) r = TRANSIENT.get(id);
         if (r == null && genericProfile != null) {
             var assumed = (com.fasterxml.jackson.databind.node.ObjectNode) genericProfile.deepCopy();
             assumed.put("id", id);
@@ -169,6 +170,18 @@ public final class RegionCatalog {
         return "중심 (" + e.at("/center/lat").asDouble() + ", " + e.at("/center/lon").asDouble() + "), 범위 위도 "
                 + e.at("/bbox/minLat").asDouble() + "~" + e.at("/bbox/maxLat").asDouble() + " · 경도 "
                 + e.at("/bbox/minLon").asDouble() + "~" + e.at("/bbox/maxLon").asDouble() + ", " + e.path("buildingCount").asInt() + "동";
+    }
+
+    /**
+     * 지역은 확인됐지만 지도 자료를 이번에 받지 못한 묶음. 일시 오류라 캐시 파일에 남기지 않고 이 프로세스 동안만 기억한다
+     * (재시작 뒤에는 미확정 가정 블록이 되어 그 묶음으로 만든 시나리오는 지역 식별값 검사에 걸린다).
+     */
+    private static final Map<String, JsonNode> TRANSIENT = new java.util.concurrent.ConcurrentHashMap<>();
+    public static void rememberTransient(JsonNode region) {
+        var wrapper = JSON.createObjectNode().put("schemaVersion", "1.0.0");
+        wrapper.putArray("regions").add(region);
+        new RegionCatalog(wrapper);
+        TRANSIENT.put(region.path("id").asText(), region.deepCopy());
     }
 
     /** 공개 지도에서 수집한 지역 묶음의 보관 위치. 수집 원문도 함께 둔다. */
@@ -320,7 +333,8 @@ public final class RegionCatalog {
             return "지역 미확정: '" + id + "'을(를) 지도에서 확인하지 못해 실제 지역과 연결되지 않은 가상 원룸촌 블록입니다. "
                     + "공통 기본값(가정)과 지정한 입력을 사용하며 어느 실제 지역의 지리 · 인구 · 도로 · 교통도 재현하지 않습니다.";
         if (region.path("identityStatus").asText().equals("GEOCODED"))
-            return "지도에서 확인한 지역(" + region.path("osm").path("displayName").asText(id) + ")이지만 블록 자료가 부족해 "
+            return "지도에서 확인한 지역(" + region.path("osm").path("displayName").asText(id) + ")이지만 "
+                    + (region.path("dataFetch").asText().equals("FAILED_THIS_TIME") ? "이번에 지도 자료를 받지 못해 " : "블록 자료가 부족해 ")
                     + "건물 수 · 세대 수 · 이동시간 · 용량을 공통 가정값으로 채운 초안입니다. 부족한 자료: " + gaps(region) + ".";
         return "요청 지역명의 가상 블록입니다. 공통 기본값과 지정한 입력을 사용하며 실제 지역의 지리·인구·도로·교통을 재현하지 않습니다.";
     }

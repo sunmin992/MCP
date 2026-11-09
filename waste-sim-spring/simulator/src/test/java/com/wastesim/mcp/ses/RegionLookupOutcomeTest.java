@@ -149,6 +149,30 @@ class RegionLookupOutcomeTest {
         assertTrue(notice.contains("확인한 지역") && notice.contains("가정"), notice);
     }
 
+    /** 행정동은 찾았지만 건물 조회가 이번에 실패한다(일시 오류). */
+    private static final Function<URI, String> GEOCODED_THEN_FAIL = uri -> {
+        if (uri.getHost().startsWith("nominatim")) return SPARSE.apply(uri);
+        throw new IllegalStateException("overpass 연결 실패");
+    };
+
+    @Test void 확인된_지역의_건물_조회가_일시_실패해도_그_지역을_유지하고_캐시에_남기지_않는다() throws Exception {
+        var tool = tool(GEOCODED_THEN_FAIL);
+        var first = call(tool, args("희소동"));
+        assertNull(scopeChoice(first), "지역은 확인됐다 — 미확정 질문이 아니다: " + first.path("choices"));
+        var out = NeighborhoodScenarioTest.consentingToDefaults(args("희소동"), x -> call(tool, x));
+        assertTrue(out.path("valid").asBoolean(), out.toPrettyString());
+        var shown = json.readTree(new GetScenarioStatusTool(store, json, 8090)
+                .call(json.createObjectNode().put("scenarioId", out.path("scenarioId").asText())).result().toString()).path("region");
+        assertEquals("CONFIRMED", shown.path("regionStatus").asText(), shown.toString());
+        assertEquals("희소동", shown.path("requestedRegion").asText());
+        assertEquals("희소동, 북구, 포항시, 경상북도, 대한민국", shown.path("osm").path("displayName").asText(), shown.toString());
+        assertTrue(shown.path("dataGaps").toString().contains("건물 조회"), shown.toString());
+        assertTrue(out.path("dataNotice").asText().contains("이번에 지도 자료를 받지 못해"), out.path("dataNotice").asText());
+        try (var files = Files.list(RegionCatalog.cacheDir())) {
+            assertEquals(0, files.count(), "일시 실패한 결과를 캐시에 고정하지 않는다");
+        }
+    }
+
     @Test void 지역을_말하지_않으면_그대로_가상_동네다() {
         var out = call(tool(OFFLINE), args(null));
         assertNull(scopeChoice(out), out.path("choices").toString());
