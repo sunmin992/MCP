@@ -24,9 +24,11 @@ FIELDS = r'regionId|simulationDuration|timeResolution|requiredOutputs|(?:constra
 ASK_SYSTEM = ('시뮬레이션 시스템이 사용자에게 물어야 할 내용을 받는다. 사용자가 바로 답할 수 있는 짧은 한국어 질문 한 문장으로 옮겨라. '
               '받은 항목을 모두 묻고, 없는 항목을 더하지 않는다. 기본값이 있으면 그 값을 보이고 그대로 쓸지 묻는다.')
 VALUES_SYSTEM = ('시스템이 아래 결정들을 물었고 사용자가 답했다. 사용자가 답에서 값을 직접 말한 결정만 그 값을 넣고, '
-                 '말하지 않았거나 "그대로" · "기본값으로" 처럼 넘긴 결정은 null 로 둔다.')
+                 '말하지 않았거나 "그대로" · "기본값으로" 처럼 넘긴 결정은 null 로 둔다. '
+                 '사용자가 기본값을 받아들이면 그 결정은 null 로 둔다(값 칸에 출처 낱말을 넣지 않는다).')
 CORRECT_SYSTEM = ('사용자가 확인 화면의 설정을 거절하며 고칠 점을 말했다. 아래 결정 가운데 사용자가 값을 직접 말한 것만 '
-                  '그 값을 넣고, 말하지 않은 결정은 null 로 둔다.')
+                  '그 값을 넣고, 말하지 않은 결정은 null 로 둔다. '
+                  '사용자가 기본값을 받아들이면 그 결정은 null 로 둔다(값 칸에 출처 낱말을 넣지 않는다).')
 CHOOSE_SYSTEM = '시스템이 후보 시뮬레이터 중 하나를 고르라고 물었고 사용자가 답했다. 사용자의 답에 맞는 serverId 하나를 고른다.'
 
 
@@ -51,6 +53,32 @@ def block_aspects(message):
     return list(dict.fromkeys(out))
 
 
+def _num(x):
+    if isinstance(x, str):
+        try:
+            x = float(x.strip())
+        except ValueError:
+            return x
+    return int(x) if isinstance(x, float) and x.is_integer() else x
+
+
+def fit(t, v):
+    """추출한 값을 서버 템플릿에 맞춘다(숫자 문자열은 수로). 맞지 않으면 None — 기본값 동의로 본다
+    ('MODEL_DEFAULT' · '기본값' · 범위 밖 · 선택지 밖). 템플릿에 없는 키는 그대로 둔다(서버가 판정한다)."""
+    if t is None or v is None:
+        return v
+    vt = t['valueType']
+    if vt in ('INTEGER', 'NUMBER'):
+        v = _num(v)
+    elif vt == 'INTEGER_LIST' and isinstance(v, list):
+        v = [_num(x) for x in v]
+    if vt == 'INTEGER' and not isinstance(v, int) or vt == 'INTEGER_LIST' and not all(isinstance(x, int) for x in v):
+        return None
+    if vt == 'STRING' and (not isinstance(v, str) or t.get('allowed') and v not in t['allowed']):
+        return None
+    return v if mt_cases._fits(t, v) else None
+
+
 class OursAgent:
     name = 'ours'
 
@@ -58,8 +86,8 @@ class OursAgent:
                  build=mt_tools.build_scenario):
         self.model, self.broker, self.neighborhood, self.llm, self.build = model, broker, neighborhood, llm, build
         self.profile, self.selection, self.last_adjust, self.sid = None, None, None, None
-        self.defaults = {(sid, t['answerKey']): t.get('defaultValue') for sid, items in mt_cases.templates().items()
-                         for t in items}
+        self.tpl = {(sid, t['answerKey']): t for sid, items in mt_cases.templates().items() for t in items}
+        self.defaults = {k: t.get('defaultValue') for k, t in self.tpl.items()}
         self.pending = None  # ('requery'|'choose'|'decision', 자료)
         self.values, self.origins, self.evidence = {}, {}, {}
         self.ready_keys = None  # 마지막 READY 시나리오의 결정 키. READY 뒤 사용자 턴(거절)에서 고친 값을 읽는다
@@ -186,9 +214,10 @@ class OursAgent:
             type='object', required=keys,
             properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
         got = self.llm(self.model, CORRECT_SYSTEM, f'결정: {json.dumps(keys)}\n\n사용자 답: {reply}', sch, TEMP)['values']
-        for k in keys:  # 말하지 않은 키는 이전 값을 그대로 둔다
-            if got.get(k) is not None:
-                self.values[k], self.origins[k], self.evidence[k] = got[k], 'USER', reply
+        for k in keys:  # 말하지 않았거나 템플릿에 맞지 않는 값의 키는 이전 값을 그대로 둔다
+            v = fit(self.tpl.get((self.sid, k)), got.get(k))
+            if v is not None:
+                self.values[k], self.origins[k], self.evidence[k] = v, 'USER', reply
 
     def _decided(self, items):
         keys, reply = [i['answerKey'] for i in items], self.users[-1]
@@ -198,8 +227,9 @@ class OursAgent:
         got = self.llm(self.model, VALUES_SYSTEM,
                        f'결정: {json.dumps(items, ensure_ascii=False)}\n\n사용자 답: {reply}', sch, TEMP)['values']
         for k in keys:
-            if got.get(k) is not None:
-                self.values[k], self.origins[k] = got[k], 'USER'
+            v = fit(self.tpl.get((self.sid, k)), got.get(k))
+            if v is not None:
+                self.values[k], self.origins[k] = v, 'USER'
             elif self.sid != JANG and self.defaults.get((self.sid, k)) is not None:
                 # 형제 서버는 기본값을 받아들인 결정도 values 에 MODEL_DEFAULT 로 넣으라고 한다(서버 차단 메시지)
                 self.values[k], self.origins[k] = self.defaults[(self.sid, k)], 'MODEL_DEFAULT'

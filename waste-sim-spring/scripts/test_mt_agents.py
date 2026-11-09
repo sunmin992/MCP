@@ -220,6 +220,40 @@ class OursTest(unittest.TestCase):
         self.assertEqual(build.calls[1][1]['values'], {'truckCount': 5})
         self.assertEqual(a['outcome']['scenarioId'], 'scn-8')
 
+    def test_ours_extracted_values_checked_against_template(self):
+        # "MODEL_DEFAULT" · 범위 밖 · 선택지 밖 값은 null(기본값 동의)로, 숫자 문자열은 수로
+        nb = seq(dict(kind='NEEDS_CHOICE', choices=CHOICES), dict(kind='UNCONFIRMED', decisions={'truckCount': 3}))
+        ag = agent(seq(MATCH), nb, FakeLlm(values={'truckType': 'MODEL_DEFAULT', 'truckCount': '3', 'seeds': 500}))
+        ag.step(dialog())
+        ag.step(dialog('3대, 나머지는 기본값'))
+        args = nb.calls[1][0]
+        self.assertEqual((args['values'], args['origins']), ({'truckCount': 3}, {'truckCount': 'USER'}))
+        self.assertEqual(set(args['evidence']), {'truckType', 'truckCount', 'seeds'})
+        ag = agent(seq(MATCH), seq(dict(kind='NEEDS_CHOICE', choices=CHOICES), dict(kind='UNCONFIRMED', decisions={})),
+                   FakeLlm(values={'truckType': 'HUGE_10TON', 'truckCount': '기본값', 'seeds': None}))
+        ag.step(dialog())
+        ag.step(dialog('그대로'))
+        self.assertNotIn('values', ag.neighborhood.calls[1][0])
+
+    def test_ours_sibling_model_default_string_becomes_template_default(self):
+        missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='scheduleMode', question='일정? MODEL_DEFAULT 출처로 넣으십시오')])
+        build = seq(missing, BUILT)
+        ag = agent(seq(dict(kind='MATCH', serverIds=[BUK], adjustments=[])),
+                   llm=FakeLlm(values={'scheduleMode': 'MODEL_DEFAULT'}), build=build)
+        ag.step(dialog())
+        ag.step(dialog('그대로'))
+        args = build.calls[1][1]
+        self.assertEqual((args['values'], args['origins']), ({'scheduleMode': 'POHANG_BUKGU'}, {'scheduleMode': 'MODEL_DEFAULT'}))
+
+    def test_ours_correction_ignores_unfit_value(self):
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'truckCount': 1}, scenarioId='scn-1'))
+        ag = agent(seq(MATCH), nb, FakeLlm(values={'truckCount': 'MODEL_DEFAULT'}))
+        d = dialog()
+        ag.step(d)
+        d['turns'] += [dict(role='agent', action={'kind': 'READY'}), dict(role='user', text='기본값으로 해 줘')]
+        ag.step(d)
+        self.assertNotIn('values', nb.calls[1][0])
+
     def test_ours_scenario_error_is_retried_once(self):
         err = dict(kind='ERROR', message='HTTP 500: x')
         nb = seq(err, dict(kind='UNCONFIRMED', decisions={}, scenarioId='s'))
