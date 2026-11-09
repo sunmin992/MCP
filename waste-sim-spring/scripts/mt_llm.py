@@ -15,6 +15,14 @@ class LlmUnavailable(Exception):
     """Ollama 에 닿지 못함(연결 거부 · 시간 초과 · 5xx). ServerDown 처럼 평가를 멈춘다. LlmError 가 아니다."""
 
 
+def _alive():
+    try:
+        with urllib.request.urlopen(OLLAMA + '/api/tags', timeout=10):
+            return True
+    except Exception:
+        return False
+
+
 def _post(path, body, timeout=300):
     req = urllib.request.Request(OLLAMA + path, data=json.dumps(body).encode(),
                                  headers={'Content-Type': 'application/json'})
@@ -27,6 +35,9 @@ def _post(path, body, timeout=300):
             raise LlmUnavailable(f'Ollama {path} HTTP {e.code}: {e}') from e
         raise LlmError(f'{path} 호출 실패: {e}') from e
     except (urllib.error.URLError, ConnectionError, TimeoutError) as e:  # socket.timeout 은 TimeoutError
+        timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, 'reason', None), TimeoutError)
+        if timed_out and _alive():  # 서버는 살아 있는데 이 생성만 끝나지 않음 — 사례만 끝낸다(infraSuspect 로 표시됨)
+            raise LlmError(f'{path} 응답 시간 초과({timeout}초): {e}') from e
         raise LlmUnavailable(f'Ollama {path} 연결 실패: {e}') from e
     except Exception as e:
         raise LlmError(f'{path} 호출 실패: {e}') from e

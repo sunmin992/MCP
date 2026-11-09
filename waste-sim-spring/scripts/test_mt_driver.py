@@ -285,3 +285,27 @@ class MainTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LlmTimeoutTest(unittest.TestCase):
+    """생성 시간 초과: Ollama 가 살아 있으면 사례만 끝내고(LlmError, '응답 시간 초과'), 죽었으면 평가를 멈춘다."""
+
+    def _run(self, alive):
+        import urllib.request
+        orig, orig_alive = urllib.request.urlopen, mt_llm._alive
+        def boom(*a, **k):
+            raise TimeoutError('timed out')
+        urllib.request.urlopen, mt_llm._alive = boom, (lambda: alive)
+        try:
+            mt_llm._post('/api/chat', {})
+        finally:
+            urllib.request.urlopen, mt_llm._alive = orig, orig_alive
+
+    def test_alive_server_ends_only_the_case(self):
+        with self.assertRaises(mt_llm.LlmError) as cm:
+            self._run(alive=True)
+        self.assertIn('응답 시간 초과', str(cm.exception))
+
+    def test_dead_server_stops_the_run(self):
+        with self.assertRaises(mt_llm.LlmUnavailable):
+            self._run(alive=False)
