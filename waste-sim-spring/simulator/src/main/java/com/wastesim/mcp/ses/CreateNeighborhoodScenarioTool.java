@@ -116,6 +116,18 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
                 values.put(e.getKey(), JsonValues.plain(e.getValue()));
                 origins.put(e.getKey(), args.path("origins").path(e.getKey()).asText("USER"));
             });
+            // 이 지역 자료로 할 수 없는 설정(지도 블록의 구역 근사, 교통 자료 없는 지역의 교통 · 포항 배출 시간대)은
+            // 딸린 결정(구역 배정 · 교통 프로파일)을 묻기 전에 바로 거절한다.
+            var refusals = com.wastesim.region.RegionCatalog.regionDataRefusals(region, region.path("id").asText(),
+                    String.valueOf(values.getOrDefault("travelTimeMode", "LEGACY_CONSTANT")),
+                    "APPLY".equals(values.get("trafficMode")), "POHANG_ACTUAL".equals(values.get("dischargeTimeMode")));
+            if (!refusals.isEmpty()) {
+                var out = json.createObjectNode().put("valid", false).put("state", "INVALID")
+                        .put("message", String.join(" ", refusals));
+                out.set("blocks", json.valueToTree(refusals));
+                out.set("region", region);
+                return ToolResult.ok(json.writeValueAsString(out));
+            }
             spoken.path("constraints").fields().forEachRemaining(e -> {
                 var template = catalog.all().stream().filter(t -> t.configField().equals(e.getKey())).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("모델이 지원하지 않는 필수 조건: " + e.getKey()));
@@ -166,7 +178,8 @@ public class CreateNeighborhoodScenarioTool implements McpToolProvider {
             }
             for (var e : values.entrySet()) {
                 var t = catalog.byAnswerKey(e.getKey()).orElseThrow();
-                if (!"MODEL_DEFAULT".equals(origins.get(e.getKey())) || !"INTENT".equals(t.decisionRole())) continue;
+                // 근거 검사(GUARD)가 동의를 요구하는 기본값(사용자 결정 · 조건부 결정, 예: 교통 프로파일)을 모두 같은 목록에서 묻는다.
+                if (!"MODEL_DEFAULT".equals(origins.get(e.getKey())) || !EvidenceGuard.needsConsent(t)) continue;
                 String quote = args.path("evidence").path(e.getKey()).asText("").trim();
                 if (!quote.isEmpty() && (said.isEmpty() || com.wastesim.evidence.EvidenceGuard.found(quote, said))) continue;
                 choices.addObject().put("answerKey", t.answerKey()).put("label", t.label()).put("question", t.question())

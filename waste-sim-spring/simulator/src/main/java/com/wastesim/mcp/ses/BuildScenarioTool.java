@@ -74,7 +74,7 @@ public class BuildScenarioTool implements McpToolProvider {
             + "출처를 적지 않은 값은 MODEL_DEFAULT 로 본다.";
 
     /** 공개 지도에서 찾은 장량동 블록에 붙이는 문구 — 장량동 자신의 자료를 쓸 수 있음을 알린다. */
-    static final String JANGNYANG_DATA_NOTICE = " 이 블록은 장량동이라 장량동 교통 자료(교통 프로파일 · 구역 이동시간)와 포항 배출 시간대를 쓸 수 있습니다.";
+    static final String JANGNYANG_DATA_NOTICE = " 이 블록은 장량동이라 장량동 교통 프로파일과 포항 배출 시간대를 쓸 수 있습니다(이동 시간은 구간 상수 — 지도 블록은 구역 근사를 쓰지 않습니다).";
 
     @Override
     public String inputSchemaJson() {

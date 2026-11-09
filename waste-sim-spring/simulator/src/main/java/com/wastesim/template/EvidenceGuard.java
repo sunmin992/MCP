@@ -22,6 +22,9 @@ public final class EvidenceGuard {
         return com.wastesim.evidence.EvidenceGuard.examined(origin, field(t));
     }
 
+    /** 이 템플릿의 기본값에 사용자 동의가 필요한가(guard 가 동의 없는 기본값을 막는가). */
+    public static boolean needsConsent(SubtaskTemplate t) { return field(t).conditionalDefault(); }
+
     /** 기본값에 사용자 동의가 필요한 결정: 조건부 결정, 그리고 사용자가 정할 결정(INTENT) 전부. */
     static EvidenceField field(SubtaskTemplate t) {
         boolean needsConsent = !t.generateWhen().always() || "INTENT".equals(t.decisionRole());

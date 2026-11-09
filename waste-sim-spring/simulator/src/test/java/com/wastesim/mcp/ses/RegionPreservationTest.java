@@ -195,7 +195,7 @@ class RegionPreservationTest {
         assertEquals("장량동", out.path("region").path("id").asText());
         assertTrue(out.path("region").path("label").asText().startsWith("장량동 — 공개 지도"), out.path("region").toString());
         assertFalse(out.path("dataNotice").asText().contains("가상"), out.path("dataNotice").asText());
-        assertTrue(out.path("dataNotice").asText().contains("장량동 교통 자료"), out.path("dataNotice").asText());
+        assertTrue(out.path("dataNotice").asText().contains("장량동 교통 프로파일"), out.path("dataNotice").asText());
         var run = store.entry(out.path("scenarioId").asText()).orElseThrow().scenario().runs().get(0);
         assertEquals("장량동", run.getRegionId());
         assertTrue(run.isTrafficEnabled());

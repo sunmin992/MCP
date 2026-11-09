@@ -298,6 +298,31 @@ public final class RegionCatalog {
         if (out.path("mapBased").asBoolean()) out.set("extent", extent(region));
         return out;
     }
+    /** 지도 블록에서 구역 근사 · 도로 이동 모드를 거절하는 이유. */
+    public static final String NO_ZONE_ON_MAP_BLOCK = "지도 블록 건물을 교통 구역에 좌표로 배정하지 않아 구역 근사를 쓸 수 없습니다";
+    /**
+     * 이 지역의 자료로 할 수 없는 설정과 그 이유. 실행 검사(check)와 시나리오 구성 첫 단계가 같은 판정을 쓴다.
+     * 이동 모드는 지역의 supportedTravelModes 만 허용한다 — 지도 블록(장량동 블록 포함)은 LEGACY_CONSTANT 뿐이다.
+     * 지역 교통 · 포항 배출 시간대는 지역 교통 자료가 있을 때(장량동 · 등록 지역)만 허용한다.
+     */
+    public static List<String> regionDataRefusals(JsonNode r, String regionLabel, String travelMode, boolean traffic, boolean pohangDischarge) {
+        List<String> errors = new ArrayList<>();
+        String where = "지역 '" + regionLabel + "'(" + kind(r) + ")";
+        Set<String> modes = new LinkedHashSet<>();
+        r.path("supportedTravelModes").forEach(m -> modes.add(m.asText()));
+        if (!modes.contains(travelMode))
+            errors.add(where + "에는 이동 모드 " + travelMode + "를 쓸 수 없습니다 — "
+                    + (r.path("basis").asText().equals("PUBLIC_MAP_DATA") ? NO_ZONE_ON_MAP_BLOCK : "필요한 구역 · 도로 자료가 없습니다")
+                    + ". 지원 모드 " + modes + "로 실행하거나 사용자에게 물으십시오");
+        var available = trafficAvailability(r);
+        String why = r.path("basis").asText().equals("PUBLIC_MAP_DATA") ? " (장량동 판정: " + jangnyangStatus(r).reason() + ")" : "";
+        if (!available.available() && traffic)
+            errors.add(where + "에는 교통 자료가 없어 교통을 적용할 수 없습니다. 교통 없이 실행하거나 사용자에게 물으십시오. "
+                    + "장량동 교통 자료는 사용자가 장량동을 요청했을 때만 씁니다" + why);
+        if (!available.available() && pohangDischarge)
+            errors.add(where + "에는 포항 배출 시간대를 적용할 수 없습니다. 기본 배출 시각(PAPER_BASELINE)으로 실행하거나 사용자에게 물으십시오");
+        return errors;
+    }
     /** 사람이 읽는 지역 종류: 공개 지도 블록 · 가정 기반 블록 · 등록 지역. */
     public static String kind(JsonNode region) {
         return region.path("basis").asText().equals("PUBLIC_MAP_DATA") ? "공개 지도 블록"
@@ -312,27 +337,11 @@ public final class RegionCatalog {
             List<String> errors = new ArrayList<>();
             if (!java.util.Objects.equals(cfg.getRegionDataDigest(), digest(r))) errors.add("지역 데이터 식별값 불일치");
             // 공개 지도에서 찾은 장량동 블록은 장량동 자신의 자료(교통 · 구역 이동)를 함께 쓸 수 있다.
-            var status = jangnyangStatus(r);
-            boolean jangnyang = status.inside();
-            var traffic = trafficAvailability(r);
-            String why = r.path("basis").asText().equals("PUBLIC_MAP_DATA") ? " (장량동 판정: " + status.reason() + ")" : "";
-            Set<String> modes = new LinkedHashSet<>();
-            r.get("supportedTravelModes").forEach(m -> modes.add(m.asText()));
-            if (jangnyang && regions.containsKey(JANGNYANG))
-                regions.get(JANGNYANG).get("supportedTravelModes").forEach(m -> modes.add(m.asText()));
-            String where = "지역 '" + cfg.getRegionId() + "'(" + kind(r) + ")";
-            if (!modes.contains(cfg.resolveTravelTimeMode().name()))
-                errors.add(where + "에는 이동 모드 " + cfg.resolveTravelTimeMode().name() + "에 필요한 구역 · 도로 자료가 없습니다. 지원 모드 "
-                        + modes + "로 실행하거나 사용자에게 물으십시오");
             var o = r.path("modelOverrides");
             if (o.has("routeTravelMinutes") && cfg.getRouteTravelMinutes() != o.get("routeTravelMinutes").asInt())
                 errors.add("지역 자료의 구간 이동시간과 실행 설정이 다릅니다");
-            boolean regionData = traffic.available();
-            if (!regionData && cfg.isTrafficEnabled())
-                errors.add(where + "에는 교통 자료가 없어 교통을 적용할 수 없습니다. 교통 없이 실행하거나 사용자에게 물으십시오. "
-                        + "장량동 교통 자료는 사용자가 장량동을 요청했을 때만 씁니다" + why);
-            if (!regionData && cfg.resolveDischargeTimeMode() == com.wastesim.model.DischargeTimeMode.POHANG_ACTUAL)
-                errors.add(where + "에는 포항 배출 시간대를 적용할 수 없습니다. 기본 배출 시각(PAPER_BASELINE)으로 실행하거나 사용자에게 물으십시오");
+            errors.addAll(regionDataRefusals(r, cfg.getRegionId(), cfg.resolveTravelTimeMode().name(), cfg.isTrafficEnabled(),
+                    cfg.resolveDischargeTimeMode() == com.wastesim.model.DischargeTimeMode.POHANG_ACTUAL));
             return errors;
         } catch (IllegalArgumentException e) { return List.of(e.getMessage()); }
     }
