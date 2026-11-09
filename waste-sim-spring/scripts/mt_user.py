@@ -1,5 +1,5 @@
 """사용자 시뮬레이터. LLM 은 질문이 묻는 항목만 고르고, 답 문장은 코드가 준비된 답으로 만든다."""
-from mt_cases import aspect_vocabulary, card, said, templates
+from mt_cases import aspect_vocabulary, card, case_decisions, said, templates
 from mt_llm import chat_json
 
 MODEL = 'gemma2:9b'
@@ -14,7 +14,7 @@ def _stated(case, aspect):
     if aspect.startswith('decision:'):
         k = aspect.split(':', 1)[1]
         want = case.get('expectedDecisions', {})
-        default = {t['answerKey']: t.get('defaultValue') for t in templates().get(case.get('expectedServer'), [])}
+        default = {t['answerKey']: t.get('defaultValue') for t in case_decisions(templates(), case.get('expectedServer'))}
         return k in want and want[k] != default.get(k)
     reqs = case.get('expected', {}).get('requirements', {})
     kind, _, name = aspect.partition('.')

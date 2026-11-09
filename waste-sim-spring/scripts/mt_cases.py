@@ -31,6 +31,15 @@ def templates() -> dict:
     return out
 
 
+# 템플릿에는 없지만 서버가 기본값 목록으로 묻는 결정: 지도 블록을 쓸 때의 '실행 범위'
+EXTRA_DECISIONS = {"waste-collection-sim": [dict(answerKey="regionBasis", valueType="ENUM", defaultValue="PUBLIC_MAP_BLOCK",
+                                                 allowed=["PUBLIC_MAP_BLOCK", "ASSUMED_BLOCK"])]}
+
+
+def case_decisions(tpls: dict, sid: str) -> list:
+    return tpls.get(sid, []) + EXTRA_DECISIONS.get(sid, [])
+
+
 def card(server_id: str) -> dict:
     return json.loads(CARDS[server_id].read_text(encoding="utf-8"))
 
@@ -51,7 +60,7 @@ def aspect_vocabulary(case: dict) -> list:
     vocab += ["choose"] + [f"adjust:{a}" for a in vocab[:]]
     tpls = templates()
     for sid in case.get("expectedCandidates", []):
-        vocab += [f"decision:{t['answerKey']}" for t in tpls.get(sid, [])]
+        vocab += [f"decision:{t['answerKey']}" for t in case_decisions(tpls, sid)]
     return vocab + ["none"]
 
 
@@ -103,7 +112,7 @@ def _check(c: dict, allow_draft: bool, tpls: dict):
             raise ValueError(f"{cid}: neededAspects 항목이 닫힌 목록 밖 {a}")
         if a not in c["expectedQuestions"]:
             raise ValueError(f"{cid}: expectedQuestions 에 없음 {a}")
-    by_key = {t["answerKey"]: t for s in c["expectedCandidates"] for t in tpls.get(s, [])}
+    by_key = {t["answerKey"]: t for s in c["expectedCandidates"] for t in case_decisions(tpls, s)}
     for k, v in c.get("expectedDecisions", {}).items():
         if k not in by_key:
             raise ValueError(f"{cid}: 후보 시뮬레이터에 없는 결정 {k}")

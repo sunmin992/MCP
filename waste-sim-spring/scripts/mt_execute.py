@@ -23,11 +23,7 @@ def _outputs(server_id):
     return mt_cases.card(server_id)['capabilities']['terms']['outputs']
 
 
-def decisions(validation):
-    out = {}
-    for group in (validation.get('decisionRoles') or {}).values():
-        out.update(group)
-    return out
+decisions = mt_tools.decisions
 
 
 def _seconds(t):

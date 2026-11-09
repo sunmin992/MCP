@@ -114,3 +114,22 @@ class MtCasesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegionBasisTest(unittest.TestCase):
+    """'실행 범위'(regionBasis)는 템플릿 밖의 결정이지만 사례 · 대조 · 응답 읽기에서 결정으로 다룬다."""
+
+    def test_vocabulary_and_value_check(self):
+        case = dict(expectedCandidates=["waste-collection-sim"])
+        self.assertIn("decision:regionBasis", aspect_vocabulary(case))
+        import mt_cases
+        keys = {t["answerKey"]: t for t in mt_cases.case_decisions(templates(), "waste-collection-sim")}
+        self.assertTrue(mt_cases._fits(keys["regionBasis"], "ASSUMED_BLOCK"))
+        self.assertFalse(mt_cases._fits(keys["regionBasis"], "WHOLE_DONG"))
+
+    def test_decisions_reads_region_basis(self):
+        import mt_tools
+        view = dict(decisionRoles=dict(intentDefaults=dict(truckCount=1)),
+                    validation=dict(region=dict(regionBasis="PUBLIC_MAP_BLOCK")))
+        self.assertEqual(dict(truckCount=1, regionBasis="PUBLIC_MAP_BLOCK"), mt_tools.decisions(view))
+        self.assertEqual(dict(truckCount=1), mt_tools.decisions(dict(decisionRoles=view["decisionRoles"])))

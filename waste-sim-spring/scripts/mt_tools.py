@@ -148,12 +148,20 @@ def neighborhood(args):
     if state in ('NEEDS_INPUT', 'NEEDS_REGION'):
         return dict(kind='NEEDS_INPUT', missing=r.get('missingInputs') or ['regionId'], message=r.get('message'))
     if state in ('UNCONFIRMED', 'CONFIRMED', 'EXECUTED'):  # 같은 설정 = 같은 scenarioId. 앞선 실행분도 다시 확인하면 돈다
-        decisions = {}
-        for group in (r.get('decisionRoles') or {}).values():
-            decisions.update(group)
         # state 는 넘기지 않는다: 앞선 방식이 같은 설정을 승인 · 실행했는지가 새어 나간다(드라이버는 상태를 직접 읽는다)
-        return dict(kind='UNCONFIRMED', decisions=decisions, message=r.get('message'), scenarioId=r.get('scenarioId'))
+        return dict(kind='UNCONFIRMED', decisions=decisions(r), message=r.get('message'), scenarioId=r.get('scenarioId'))
     return dict(kind='ERROR', message=r.get('message') or f'알 수 없는 state: {state}')
+
+
+def decisions(view):
+    """응답 · 확인 화면에서 결정 값: decisionRoles 묶음 전부 + 지역 칸의 '실행 범위'(regionBasis, 지도 블록에만 있음)."""
+    out = {}
+    for group in (view.get('decisionRoles') or {}).values():
+        out.update(group)
+    for region in (view.get('region'), (view.get('validation') or {}).get('region')):
+        if isinstance(region, dict) and region.get('regionBasis'):
+            out['regionBasis'] = region['regionBasis']
+    return out
 
 
 SIBLINGS = {p: s for s, p in PORTS.items() if p != JANGNYANG}
