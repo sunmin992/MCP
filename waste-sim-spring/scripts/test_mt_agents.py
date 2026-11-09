@@ -161,6 +161,18 @@ class OursTest(unittest.TestCase):
         self.assertEqual(nb.calls[1][0]['values'], {'truckCount': 2})
         self.assertEqual(a['outcome']['scenarioId'], 'scn-2')
 
+    def test_ours_rejection_with_region_name_clears_scope_consent(self):
+        # 실제 M32: 거절 답 "장량동 말한 거야" 를 LLM 이 regionBasis='장량동' 으로 뽑았고, 그대로 보내 서버가 거절했다
+        nb = seq(dict(kind='UNCONFIRMED', decisions={'regionBasis': 'ASSUMED_BLOCK', 'seeds': 30}, scenarioId='scn-1'),
+                 dict(kind='UNCONFIRMED', decisions={'seeds': 30}, scenarioId='scn-2'))
+        ag = agent(seq(MATCH, MATCH), nb, FakeLlm(values={'regionBasis': '장량동', 'seeds': None}))
+        d = dialog()
+        ag.step(d)
+        ag.values['regionBasis'], ag.origins['regionBasis'] = 'ASSUMED_BLOCK', 'USER'  # 앞선 미확정 지역 동의
+        d['turns'] += [dict(role='agent', action={'kind': 'READY'}), dict(role='user', text='아, 장량동 말한 거야')]
+        ag.step(d)
+        self.assertNotIn('regionBasis', nb.calls[1][0].get('values') or {})
+
     def test_ours_choose_reply_maps_to_server(self):
         choose = dict(kind='CHOOSE', serverIds=[JANG, 'pohang-parking-sim'], adjustments=[])
         llm, build = FakeLlm(server='pohang-parking-sim'), seq(dict(BUILT, scenarioId='scn-p'))

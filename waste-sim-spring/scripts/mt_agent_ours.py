@@ -229,6 +229,13 @@ class OursAgent:
             properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
         got = self.llm(self.model, CORRECT_SYSTEM, f'결정: {json.dumps(keys)}\n\n사용자 답: {reply}', sch, TEMP)['values']
         for k in keys:  # 말하지 않았거나 템플릿에 맞지 않는 값의 키는 이전 값을 그대로 둔다
+            if k == 'regionBasis':  # 템플릿 밖 선택지: 알아볼 수 없으면(예: 지역 이름) 앞선 동의를 지워 서버가 다시 묻게 한다
+                v = scope_option(got.get(k), ['PUBLIC_MAP_BLOCK', 'ASSUMED_BLOCK'])
+                if v is None:
+                    self.values.pop(k, None), self.origins.pop(k, None), self.evidence.pop(k, None)
+                    continue
+                self.values[k], self.origins[k], self.evidence[k] = v, 'USER', reply
+                continue
             v = fit(self.tpl.get((self.sid, k)), got.get(k))
             if v is not None:
                 self.values[k], self.origins[k], self.evidence[k] = v, 'USER', reply

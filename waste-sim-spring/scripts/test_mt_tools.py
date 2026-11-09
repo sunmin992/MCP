@@ -59,6 +59,15 @@ class MtToolsTest(unittest.TestCase):
         self.assertEqual(r['serverIds'], ['s1'])
         self.assertEqual(r['adjustments'], [{'axis': 'duration', 'serverId': 's1'}])
 
+    def test_broker_ids_are_the_brokers_pick_not_every_domain_match(self):
+        # matches 는 서버 id 순으로 조건이 어긋난 후보까지 담는다(실제 덕명동 E01: bukgu 가 맨 앞)
+        matches = [{'serverId': 'bukgu'}, {'serverId': 'fictional'}, {'serverId': 'waste'}]
+        mt_tools.tool = fake({'verdict': 'MATCH', 'matches': matches, 'recommended': {'serverId': 'waste'}})
+        self.assertEqual(['waste'], mt_tools.broker({'requirements': {}}, None)['serverIds'])
+        mt_tools.tool = fake({'verdict': 'CHOOSE', 'matches': matches,
+                              'candidates': [{'serverId': 'bukgu'}, {'serverId': 'waste'}]})
+        self.assertEqual(['bukgu', 'waste'], mt_tools.broker({'requirements': {}}, None)['serverIds'])
+
     def test_utterances_omitted_when_none(self):
         f = fake({'verdict': 'NONE'})
         mt_tools.tool = f

@@ -126,7 +126,15 @@ def broker(profile, utterances):
     if r.get('toolError'):
         return dict(kind='BLOCKED', message=_error_text(r), serverIds=[], adjustments=[])
     matches = r.get('matches') or []
-    out = dict(kind=KINDS.get(r.get('verdict'), 'NONE'), serverIds=[m['serverId'] for m in matches],
+    # matches 는 도메인이 닿은 후보 전부(서버 id 순)라 요청을 그대로 받는 서버가 아닐 수 있다.
+    # 브로커가 고른 서버: MATCH 는 recommended 하나, CHOOSE 는 candidates. 그 밖에는 matches 그대로.
+    if r.get('verdict') == 'MATCH' and r.get('recommended'):
+        ids = [r['recommended']['serverId']]
+    elif r.get('verdict') == 'CHOOSE' and r.get('candidates'):
+        ids = [c['serverId'] for c in r['candidates']]
+    else:
+        ids = [m['serverId'] for m in matches]
+    out = dict(kind=KINDS.get(r.get('verdict'), 'NONE'), serverIds=ids,
                adjustments=[dict(a, serverId=m['serverId']) for m in (r.get('suggestions') or matches)
                             for a in m.get('requestAdjustments') or []])  # 서버별 · 브로커 순서 유지
     if r.get('interpretationCheck'):
