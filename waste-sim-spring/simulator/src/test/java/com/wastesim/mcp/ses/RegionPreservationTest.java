@@ -178,7 +178,7 @@ class RegionPreservationTest {
         }
     }
     private JsonNode createWithTraffic(String region) {
-        var a = json.createObjectNode().put("request", region + " 원룸촌 시뮬레이터 실행해줘").put("regionName", region);
+        var a = json.createObjectNode().put("request", region + " 쓰레기 수거 시뮬레이터 실행해줘").put("regionName", region);
         a.putObject("values").put("days", 2).put("seeds", 1).put("trafficMode", "APPLY").put("trafficProfileId", "jangryang-weekday");
         var tool = create(offline());
         return NeighborhoodScenarioTest.consentingToDefaults(a, args -> {

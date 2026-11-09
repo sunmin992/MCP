@@ -11,9 +11,12 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 지역 조회 · 지도 조회(캐시) · 검증 단계를 나눠 잰다. 시간은 표준 출력으로만 알리고(기계마다 달라 단언하지 않는다),
+ * 기본 테스트 실행에서는 빠진다. 돌리려면: mvn -pl mcp-common,simulator test -Dtest=RegionTimingTest -Dregion.timing=true
+ *
+ * <p>지역 조회 · 지도 조회(캐시) · 검증 단계를 나눠 잰다. 시간은 표준 출력으로만 알리고(기계마다 달라 단언하지 않는다),
  * 판정 결과가 반복해도 같은지를 단언한다.
  */
+@org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "region.timing", matches = "true")
 class RegionTimingTest {
     private final ObjectMapper json = new ObjectMapper();
     private String previousCache;

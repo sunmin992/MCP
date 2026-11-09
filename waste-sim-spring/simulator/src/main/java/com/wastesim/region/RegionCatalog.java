@@ -135,7 +135,19 @@ public final class RegionCatalog {
         if (!d.isObject()) return "";
         String place = d.path("defaultFor").asText();
         return "기본 제공 블록입니다(기준일 " + d.path("baseDate").asText() + ", " + extentText(region) + "). "
-                + place + " 전체가 아닙니다 — " + place + " 안의 블록 하나입니다. ";
+                + place + " 전체가 아니라 " + place + " 안의 블록 하나입니다. ";
+    }
+    /** 지도 블록의 위치 · 범위와 "동 전체가 아니라 블록 하나"임을 밝히는 문구(끝에 공백). 지도 블록이 아니면 빈 문자열. */
+    public static String blockNotice(JsonNode region) {
+        if (region.path("defaultBlock").isObject()) return defaultBlockNotice(region);
+        if (!region.path("basis").asText().equals("PUBLIC_MAP_DATA")) return "";
+        String id = region.path("id").asText();
+        return "지도 블록 위치: " + extentText(region) + ". " + id + " 전체가 아니라 " + id + " 안의 블록 하나입니다. ";
+    }
+    /** 이 이름의 가정 기반 가상 블록. 같은 이름의 지도 블록(캐시 · 기본 제공)이 있으면 이름 뒤에 "(가정 기반)"을 붙여 구별한다. */
+    public JsonNode assumedBlock(String name) {
+        JsonNode r = region(name);
+        return r.path("synthetic").asBoolean() ? r : region(name + " (가정 기반)");
     }
     /** 사람이 읽는 위치 · 범위 한 줄. */
     public static String extentText(JsonNode region) {
@@ -182,9 +194,18 @@ public final class RegionCatalog {
         try {
             Files.createDirectories(dir);
             String k = key(region.path("id").asText());
-            JSON.writerWithDefaultPrettyPrinter().writeValue(dir.resolve(k + ".raw.json").toFile(), raw);
-            JSON.writerWithDefaultPrettyPrinter().writeValue(dir.resolve(k + ".json").toFile(), region);
+            // 원문을 먼저, 묶음을 나중에 쓴다. 각각 임시 파일에 쓴 뒤 원자적으로 옮겨, 다른 요청이 반쯤 쓴 파일을 읽지 않게 한다.
+            writeAtomically(dir, k + ".raw.json", raw);
+            writeAtomically(dir, k + ".json", region);
         } catch (java.io.IOException e) { throw new IllegalArgumentException("지역 캐시 저장 실패", e); }
+    }
+    private static void writeAtomically(Path dir, String name, JsonNode value) throws java.io.IOException {
+        Path tmp = Files.createTempFile(dir, name, ".tmp");
+        try {
+            JSON.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), value);
+            try { Files.move(tmp, dir.resolve(name), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+            catch (AtomicMoveNotSupportedException e) { Files.move(tmp, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING); }
+        } finally { Files.deleteIfExists(tmp); }
     }
     /** 템플릿으로 들어가지 않는 지역 모델 값(구간 이동시간)을 실행 설정에 옮긴다. */
     public static void applyOverrides(JsonNode region, SimulationConfig cfg) {
@@ -231,19 +252,23 @@ public final class RegionCatalog {
         }
         return c;
     }
+    /** GeoJSON 경계의 바깥 고리. 쓸 수 없는 모양이면 null. */
+    static double[][] ring(JsonNode g) {
+        // 구멍 · 여러 고리가 있는 경계는 바깥 고리만으로 판정하면 틀린다 — 쓰지 않는다(장량동이 아니라고 본다).
+        if (!g.path("type").asText().equals("Polygon") || g.path("coordinates").size() != 1) return null;
+        JsonNode outer = g.path("coordinates").path(0);
+        if (outer.size() < 4) return null;
+        double[][] ring = new double[outer.size()][];
+        for (int i = 0; i < outer.size(); i++) ring[i] = new double[]{outer.get(i).get(0).asDouble(), outer.get(i).get(1).asDouble()};
+        return ring;
+    }
     /** 경계 자료는 처음 쓸 때 한 번 읽는다. 읽지 못하면 null — 장량동이 아니라고 본다. */
     private static final class JangnyangBoundary {
         static final double[][] RING = load();
         private static double[][] load() {
             try (var in = RegionCatalog.class.getResourceAsStream(JANGNYANG_BOUNDARY)) {
                 if (in == null) return null;
-                JsonNode g = JSON.readTree(in).path("geometry");
-                if (!g.path("type").asText().equals("Polygon")) return null;
-                JsonNode outer = g.path("coordinates").path(0);
-                if (outer.size() < 4) return null;
-                double[][] ring = new double[outer.size()][];
-                for (int i = 0; i < outer.size(); i++) ring[i] = new double[]{outer.get(i).get(0).asDouble(), outer.get(i).get(1).asDouble()};
-                return ring;
+                return ring(JSON.readTree(in).path("geometry"));
             } catch (java.io.IOException | RuntimeException e) { return null; }
         }
     }

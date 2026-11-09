@@ -61,7 +61,7 @@ class OfflineDefaultBlockTest {
         assertEquals("PUBLIC_MAP_DATA", out.path("region").path("basis").asText());
         assertTrue(out.path("region").has("defaultBlock"), out.path("region").toString());
         String notice = out.path("dataNotice").asText();
-        for (String word : new String[]{"기본 제공 블록", "기준일 2026-11-07", "중심 (", "26동", "장량동 전체가 아닙니다"})
+        for (String word : new String[]{"기본 제공 블록", "기준일 2026-11-07", "중심 (", "26동", "장량동 전체가 아니라"})
             assertTrue(notice.contains(word), word + " — " + notice);
         assertFalse(notice.contains("가상"), notice);
         assertTrue(out.path("fallbackReason").asText().contains("조회 실패"), out.toPrettyString());

@@ -243,7 +243,7 @@ public class BuildScenarioTool implements McpToolProvider {
             boolean mapped = !assumed && region.path("basis").asText().equals("PUBLIC_MAP_DATA");
             proof.put("scenarioMode", assumed ? "ASSUMED_BLOCK" : mapped ? "PUBLIC_DATA_BLOCK" : "CONFIGURED_MODEL");
             proof.put("dataNotice", assumed ? "요청 지역명의 가상 블록입니다. 공통 기본값과 지정한 입력을 사용하며 실제 지역의 지리·인구·도로·교통을 재현하지 않습니다."
-                    : mapped ? com.wastesim.region.RegionCatalog.defaultBlockNotice(region) + "공개 지도(OpenStreetMap)에서 찾은 실제 주거 블록 " + region.path("defaults").path("numBuildings").asInt()
+                    : mapped ? com.wastesim.region.RegionCatalog.blockNotice(region) + "공개 지도(OpenStreetMap)에서 찾은 실제 주거 블록 " + region.path("defaults").path("numBuildings").asInt()
                         + "동으로 구성했습니다. 건물 수와 도로 이동은 지도 자료, 세대 수는 건물 면적·층수로 추정, 정차시간과 배출 시간대는 가정값입니다. 동 전체나 실측 민원을 재현하지 않습니다."
                         + (com.wastesim.region.RegionCatalog.isJangnyang(region) ? JANGNYANG_DATA_NOTICE : "")
                     : "제공자 모델과 지정한 입력을 사용합니다.");

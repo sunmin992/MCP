@@ -78,12 +78,16 @@ class ConfirmScreenRegionTest {
         var run = store.entry(out.path("scenarioId").asText()).orElseThrow().scenario().runs().get(0);
         assertEquals(run.getRegionId(), shown.path("appliedRegion").asText(), shown.toString());
         assertEquals(!out.path("scenarioMode").asText().equals("ASSUMED_BLOCK"), shown.path("mapBased").asBoolean(), shown.toString());
-        var probe = new SimulationConfig();
-        probe.setRegionId(run.getRegionId());
-        probe.setRouteTravelMinutes(run.getRouteTravelMinutes());
-        probe.setTrafficEnabled(true);
-        boolean trafficAccepted = new RegionCatalog().check(probe).stream().noneMatch(e -> e.contains("교통 자료가 없어"));
-        assertEquals(trafficAccepted, shown.path("trafficAvailable").asBoolean(), shown.toString());
+        assertFalse(run.isTrafficEnabled(), "교통을 말하지 않은 실행은 교통을 켜지 않는다");
+        // 교통 가능 표시는 같은 요청에 교통을 켜 실제로 구성해 본 결과와 같아야 한다.
+        var withTraffic = a.deepCopy();
+        ((ObjectNode) withTraffic.get("values")).put("trafficMode", "APPLY").put("trafficProfileId", "jangryang-weekday");
+        var tried = json.readTree(tool.call(withTraffic).result().toString());
+        assertEquals(shown.path("trafficAvailable").asBoolean(), tried.path("valid").asBoolean(), tried.toPrettyString());
+        if (tried.path("valid").asBoolean())
+            assertTrue(store.entry(tried.path("scenarioId").asText()).orElseThrow().scenario().runs().get(0).isTrafficEnabled());
+        else
+            assertTrue(tried.toString().contains("교통 자료가 없어"), tried.toPrettyString());
         assertFalse(shown.path("trafficReason").asText().isBlank(), shown.toString());
         if (shown.path("mapBased").asBoolean())
             assertEquals(run.getNumBuildings(), RegionCatalog.extent(new RegionCatalog().region(run.getRegionId())).path("buildingCount").asInt());

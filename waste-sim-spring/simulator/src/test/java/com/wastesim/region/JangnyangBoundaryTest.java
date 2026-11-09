@@ -77,6 +77,28 @@ class JangnyangBoundaryTest {
         assertTrue(status.reason().contains("좌표"), status.reason());
     }
 
+    @Test void 구멍이나_여러_고리가_있는_경계는_쓰지_않는다() throws Exception {
+        String sq = "[[0,0],[1,0],[1,1],[0,1],[0,0]]", hole = "[[0.2,0.2],[0.4,0.2],[0.4,0.4],[0.2,0.4],[0.2,0.2]]";
+        assertNotNull(RegionCatalog.ring(json.readTree("{\"type\":\"Polygon\",\"coordinates\":[" + sq + "]}")));
+        assertNull(RegionCatalog.ring(json.readTree("{\"type\":\"Polygon\",\"coordinates\":[" + sq + "," + hole + "]}")),
+                "구멍을 무시하면 구멍 안의 블록을 장량동으로 본다");
+        assertNull(RegionCatalog.ring(json.readTree("{\"type\":\"MultiPolygon\",\"coordinates\":[[" + sq + "]]}")));
+        assertNull(RegionCatalog.ring(json.readTree("{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[1,0],[0,0]]]}")));
+    }
+
+    @Test void 캐시를_다시_써도_임시_파일이_남지_않는다() throws Exception {
+        var dir = Files.createTempDirectory("store");
+        var r = bundle("장량동");
+        RegionCatalog.store(dir, r, json.createObjectNode().put("raw", true));
+        RegionCatalog.store(dir, r, json.createObjectNode().put("raw", true));
+        try (var files = Files.list(dir)) {
+            var names = files.map(f -> f.getFileName().toString()).sorted().toList();
+            assertEquals(2, names.size(), names.toString());
+            assertTrue(names.stream().allMatch(n -> n.endsWith(".json")), names.toString());
+        }
+        assertEquals(r.path("id").asText(), RegionCatalog.cached(dir, "장량동").path("id").asText());
+    }
+
     @Test void 경계_자료는_출처와_기준일을_적는다() throws Exception {
         try (var in = getClass().getResourceAsStream(RegionCatalog.JANGNYANG_BOUNDARY)) {
             var b = json.readTree(in);
