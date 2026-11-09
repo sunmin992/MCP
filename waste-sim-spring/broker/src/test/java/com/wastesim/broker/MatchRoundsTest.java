@@ -12,7 +12,7 @@ class MatchRoundsTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final CandidateRegistry registry =
-            new CandidateRegistry(TestCards.jangnyang(), "classpath*:/mcp/candidates/*.json");
+            new CandidateRegistry(TestCards.wasteCollection(), "classpath*:/mcp/candidates/*.json");
     private final FindSimulatorsTool find = new FindSimulatorsTool(new CandidateMatcher(registry), mapper);
 
     private ObjectNode 그림의_요청() {
@@ -107,7 +107,7 @@ class MatchRoundsTest {
     @Test
     void 목표만_있고_매칭_id_가_없으면_거절() throws Exception {
         ObjectNode a = 그림의_요청();
-        a.put("targetServerId", "jangnyang-waste-sim");
+        a.put("targetServerId", "waste-collection-sim");
         var r = find.call(a, "s1");
         assertFalse(r.ready());
         assertTrue(r.errors().toString().contains("matchId"), r.errors().toString());
@@ -115,8 +115,8 @@ class MatchRoundsTest {
 
     @Test
     void 목표가_있으면_그_서버하고만_대조한다() throws Exception {
-        ObjectNode twin = (ObjectNode) TestCards.jangnyang().deepCopy();
-        twin.put("serverId", "twin-waste-sim");
+        ObjectNode twin = (ObjectNode) TestCards.wasteCollection().deepCopy();
+        twin.put("serverId", "waste-collection-twin");
         twin.put("endpoint", "http://localhost:9999/mcp");
         registry.register(twin);
 
@@ -125,10 +125,10 @@ class MatchRoundsTest {
 
         ObjectNode a = 그림의_요청();
         a.put("matchId", first.path("round").path("matchId").asText());
-        a.put("targetServerId", "twin-waste-sim");
+        a.put("targetServerId", "waste-collection-twin");
         JsonNode out = call(a, "s1");
         assertEquals("MATCH", out.path("verdict").asText(), out.toString());
-        assertEquals("twin-waste-sim", out.path("recommended").path("serverId").asText());
+        assertEquals("waste-collection-twin", out.path("recommended").path("serverId").asText());
     }
 
     private JsonNode 다시(ObjectNode first, ObjectNode second) throws Exception {
@@ -218,27 +218,27 @@ class MatchRoundsTest {
 
     @Test
     void 목표를_다시_보내지_않으면_저장된_목표를_쓰고_새로_보내면_바꾼다() throws Exception {
-        ObjectNode twin = (ObjectNode) TestCards.jangnyang().deepCopy();
-        twin.put("serverId", "twin-waste-sim");
+        ObjectNode twin = (ObjectNode) TestCards.wasteCollection().deepCopy();
+        twin.put("serverId", "waste-collection-twin");
         twin.put("endpoint", "http://localhost:9999/mcp");
         registry.register(twin);
         String id = call(그림의_요청(), "s1").path("round").path("matchId").asText();
 
         ObjectNode a = 그림의_요청();
         a.put("matchId", id);
-        a.put("targetServerId", "twin-waste-sim");
-        assertEquals("twin-waste-sim", call(a, "s1").path("recommended").path("serverId").asText());
+        a.put("targetServerId", "waste-collection-twin");
+        assertEquals("waste-collection-twin", call(a, "s1").path("recommended").path("serverId").asText());
 
         ObjectNode b = 그림의_요청();
         b.put("matchId", id);
         JsonNode reused = call(b, "s1");
         assertEquals("MATCH", reused.path("verdict").asText(), "목표 없이 보내면 전체 대조라 CHOOSE 가 된다: " + reused);
-        assertEquals("twin-waste-sim", reused.path("recommended").path("serverId").asText());
+        assertEquals("waste-collection-twin", reused.path("recommended").path("serverId").asText());
 
         ObjectNode c = 그림의_요청();
         c.put("matchId", id);
-        c.put("targetServerId", "jangnyang-waste-sim");
-        assertEquals("jangnyang-waste-sim", call(c, "s1").path("recommended").path("serverId").asText());
+        c.put("targetServerId", "waste-collection-sim");
+        assertEquals("waste-collection-sim", call(c, "s1").path("recommended").path("serverId").asText());
     }
 
     @Test

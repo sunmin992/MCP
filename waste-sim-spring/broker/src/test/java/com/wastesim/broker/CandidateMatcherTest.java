@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CandidateMatcherTest {
 
     private final CandidateMatcher matcher = new CandidateMatcher(
-            new CandidateRegistry(TestCards.jangnyang(),
+            new CandidateRegistry(TestCards.wasteCollection(),
                     "classpath*:/mcp/candidates/*.json"));
 
     /** 명세 1단계 발화에서 뽑은 프로필. */
@@ -36,7 +36,7 @@ class CandidateMatcherTest {
     @Test
     void 장량동은_그대로_맞고_후보A는_어긋난_점이_있다() {
         List<MatchResult> r = matcher.match(장량동_요청());
-        assertTrue(byId(r, "jangnyang-waste-sim").fitsAsIs());
+        assertTrue(byId(r, "waste-collection-sim").fitsAsIs());
         assertFalse(byId(r, "district-waste-sim").fitsAsIs(),
                 "점수가 없으니 갈리는 것은 어긋난 점이 있느냐다");
     }
@@ -50,7 +50,7 @@ class CandidateMatcherTest {
 
     @Test
     void 장량동의_근거에_규모와_교통이_둘_다_적힌다() {
-        MatchResult top = byId(matcher.match(장량동_요청()), "jangnyang-waste-sim");
+        MatchResult top = byId(matcher.match(장량동_요청()), "waste-collection-sim");
         String 근거 = String.join(" | ", top.reasons());
         assertTrue(근거.contains("한 동네"), "요청의 어느 항목이 맞았는지 없다: " + 근거);
         assertTrue(근거.contains("평일 교통량"), "교통 근거가 없다: " + 근거);
@@ -85,7 +85,7 @@ class CandidateMatcherTest {
     void 조건을_안_준_요청도_도메인만으로_후보를_낸다() {
         List<MatchResult> r = matcher.match(new RequestProfile("쓰레기수거", null, null, null, null));
         assertEquals(2, r.size());
-        assertEquals(List.of("district-waste-sim", "jangnyang-waste-sim"),
+        assertEquals(List.of("district-waste-sim", "waste-collection-sim"),
                 r.stream().map(MatchResult::serverId).sorted().toList());
     }
 
@@ -93,7 +93,7 @@ class CandidateMatcherTest {
     void 순서는_서버_id_오름차순이다() {
         // 조건이 갈리는 요청으로 본다 — 조건이 없으면 예전 점수도 동점이라 이 시험이 아무것도 가르지 못한다.
         List<String> ids = matcher.match(장량동_요청()).stream().map(MatchResult::serverId).toList();
-        assertEquals(List.of("district-waste-sim", "jangnyang-waste-sim"), ids,
+        assertEquals(List.of("district-waste-sim", "waste-collection-sim"), ids,
                 "순서에 추천의 뜻이 없다 — 환경에 따라 흔들리지 않게 id 로 고정한다");
     }
 
@@ -108,7 +108,7 @@ class CandidateMatcherTest {
 
     @Test
     void 거주민_조건이_맞으면_근거에_유형이_적힌다() {
-        MatchResult j = byId(matcher.match(거주민_요청("학생이 많음", "주부가 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("학생이 많음", "주부가 많음")), "waste-collection-sim");
         assertTrue(j.fitsAsIs(), j.mismatches().toString());
         String 근거 = String.join(" | ", j.reasons());
         assertTrue(근거.contains("학생이 많음") && 근거.contains("Student"), 근거);
@@ -117,14 +117,14 @@ class CandidateMatcherTest {
 
     @Test
     void 생산직도_거주민으로_받는다() {
-        MatchResult j = byId(matcher.match(거주민_요청("생산직이 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("생산직이 많음")), "waste-collection-sim");
         assertTrue(j.fitsAsIs(), j.mismatches().toString());
         assertTrue(String.join(" | ", j.reasons()).contains("BlueCollar"));
     }
 
     @Test
     void 한_구절에_직업이_둘이어도_통과한다() {
-        MatchResult j = byId(matcher.match(거주민_요청("학생과 주부가 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("학생과 주부가 많음")), "waste-collection-sim");
         assertTrue(j.fitsAsIs(), j.mismatches().toString());
     }
 
@@ -139,7 +139,7 @@ class CandidateMatcherTest {
 
     @Test
     void 모델링하지_않는_거주민이면_다루는_거주민을_조정_제안으로_보인다() {
-        MatchResult j = byId(matcher.match(거주민_요청("노인이 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("노인이 많음")), "waste-collection-sim");
         assertFalse(j.fitsAsIs());
         RequestAdjustment a = j.requestAdjustments().stream()
                 .filter(x -> x.axis().equals("population")).findFirst().orElseThrow();
@@ -151,7 +151,7 @@ class CandidateMatcherTest {
     @Test
     void 거주민을_말하지_않으면_거주민으로_거르지_않는다() {
         MatchResult j = byId(matcher.match(new RequestProfile("쓰레기수거", "한 동네", null, null, null)),
-                "jangnyang-waste-sim");
+                "waste-collection-sim");
         assertTrue(j.requestAdjustments().stream().noneMatch(a -> a.axis().equals("population")));
     }
 
@@ -164,7 +164,7 @@ class CandidateMatcherTest {
 
     @Test
     void 한_구절에_직업이_둘이면_근거에_둘_다_적힌다() {
-        MatchResult j = byId(matcher.match(거주민_요청("학생과 주부가 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("학생과 주부가 많음")), "waste-collection-sim");
         String 근거 = String.join(" | ", j.reasons());
         assertTrue(근거.contains("Student") && 근거.contains("Housewife"),
                 "첫 유형만 적으면 구절이 좁혀진 것을 아무도 모른다: " + 근거);
@@ -172,13 +172,13 @@ class CandidateMatcherTest {
 
     @Test
     void 교대생은_야간_교대로_읽지_않는다() {
-        MatchResult j = byId(matcher.match(거주민_요청("교대생이 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("교대생이 많음")), "waste-collection-sim");
         assertTrue(j.reasons().stream().noneMatch(r -> r.contains("NightShift")), j.reasons().toString());
     }
 
     @Test
     void 자취하는_직장인은_학생으로_읽지_않는다() {
-        MatchResult j = byId(matcher.match(거주민_요청("자취하는 직장인이 많음")), "jangnyang-waste-sim");
+        MatchResult j = byId(matcher.match(거주민_요청("자취하는 직장인이 많음")), "waste-collection-sim");
         String 근거 = String.join(" | ", j.reasons());
         assertTrue(근거.contains("OfficeWorker"), 근거);
         assertFalse(근거.contains("Student"), 근거);
@@ -187,7 +187,7 @@ class CandidateMatcherTest {
     @Test
     void 넘치는_일은_최대_적재량으로_읽는다() {
         MatchResult j = byId(matcher.match(new RequestProfile("쓰레기수거", "주택가 한 블록", null,
-                "쓰레기장이 넘치는 일", List.of("차종"))), "jangnyang-waste-sim");
+                "쓰레기장이 넘치는 일", List.of("차종"))), "waste-collection-sim");
         assertTrue(j.fitsAsIs(), j.mismatches().toString());
         assertTrue(String.join(" | ", j.reasons()).contains("최대 적재량"), j.reasons().toString());
     }
@@ -345,7 +345,7 @@ class CandidateMatcherTest {
 
     private MatchResult 장량동_환경(String 구절) {
         return byId(matcher.match(new RequestProfile("쓰레기수거", "한 동네", List.of(구절), null, null)),
-                "jangnyang-waste-sim");
+                "waste-collection-sim");
     }
 
     @Test

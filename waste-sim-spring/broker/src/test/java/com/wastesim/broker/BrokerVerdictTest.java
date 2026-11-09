@@ -22,7 +22,7 @@ class BrokerVerdictTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final CandidateRegistry registry =
-            new CandidateRegistry(TestCards.jangnyang(), "classpath*:/mcp/candidates/*.json");
+            new CandidateRegistry(TestCards.wasteCollection(), "classpath*:/mcp/candidates/*.json");
     private final FindSimulatorsTool find = new FindSimulatorsTool(new CandidateMatcher(registry), mapper);
 
     private JsonNode find(ObjectNode args) throws Exception {
@@ -59,8 +59,8 @@ class BrokerVerdictTest {
 
     /** 장량동과 id · endpoint 만 다른 카드. 테스트마다 다른 점을 하나씩 심는다. */
     private ObjectNode 쌍둥이_카드() {
-        ObjectNode twin = (ObjectNode) TestCards.jangnyang().deepCopy();
-        twin.put("serverId", "twin-waste-sim");
+        ObjectNode twin = (ObjectNode) TestCards.wasteCollection().deepCopy();
+        twin.put("serverId", "waste-collection-twin");
         twin.put("endpoint", "http://localhost:9999/mcp");
         return twin;
     }
@@ -92,7 +92,7 @@ class BrokerVerdictTest {
         JsonNode out = find(그림의_요청());
         assertEquals("MATCH", out.path("verdict").asText());
         JsonNode rec = out.path("recommended");
-        assertEquals("jangnyang-waste-sim", rec.path("serverId").asText());
+        assertEquals("waste-collection-sim", rec.path("serverId").asText());
         assertEquals("http://localhost:8090/mcp", rec.path("endpoint").asText(),
                 "연결 정보가 없으면 LLM 이 추천받은 서버로 갈 수 없다");
     }
@@ -147,7 +147,7 @@ class BrokerVerdictTest {
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
         assertTrue(out.path("recommended").isMissingNode() || out.path("recommended").isNull());
 
-        JsonNode adj = 조정(제안(out, "jangnyang-waste-sim"), "spatialScale");
+        JsonNode adj = 조정(제안(out, "waste-collection-sim"), "spatialScale");
         assertEquals("장량동 전체", adj.path("current").asText());
         assertTrue(adj.path("suggestion").asText().contains("원룸촌 한 블록"),
                 "무엇으로 줄이면 되는지 말하지 않으면 사용자가 다시 물을 수 없다: " + adj);
@@ -160,7 +160,7 @@ class BrokerVerdictTest {
         a.put("objective", "비용이 가장 적은 수거 시각");
         JsonNode out = find(a);
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
-        JsonNode adj = 조정(제안(out, "jangnyang-waste-sim"), "objective");
+        JsonNode adj = 조정(제안(out, "waste-collection-sim"), "objective");
         assertTrue(adj.path("suggestion").asText().contains("metric:complaints"),
                 "대안은 카드의 alternatives 에서 온다: " + adj);
     }
@@ -169,7 +169,7 @@ class BrokerVerdictTest {
     void 못_하는_환경_조건이면_빼거나_카드의_대안으로_바꾸라고_제안한다() throws Exception {
         ObjectNode a = 그림의_요청();
         a.putArray("environmentConditions").add("실제 도로 이동시간");
-        JsonNode adj = 조정(제안(find(a), "jangnyang-waste-sim"), "environmentConditions");
+        JsonNode adj = 조정(제안(find(a), "waste-collection-sim"), "environmentConditions");
         assertEquals("실제 도로 이동시간", adj.path("current").asText());
         assertTrue(adj.path("suggestion").asText().contains("feature:zoneProxyTravel"), adj.toString());
     }
@@ -181,7 +181,7 @@ class BrokerVerdictTest {
         a.put("spatialScale", "한 동네");
         JsonNode out = find(a);
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
-        JsonNode adj = 조정(제안(out, "jangnyang-waste-sim"), "domain");
+        JsonNode adj = 조정(제안(out, "waste-collection-sim"), "domain");
         assertTrue(adj.path("changesPurpose").asBoolean(),
                 "도메인을 바꾸는 것은 요청을 고치는 게 아니라 다른 질문을 하는 것이다 — 그 사실을 숨기면 안 된다");
         assertTrue(adj.path("suggestion").asText().contains("수거 시각"),
@@ -192,7 +192,7 @@ class BrokerVerdictTest {
     void 목적이_답할_수_있는_질문에_없으면_그_목록으로_바꾸라고_제안한다() throws Exception {
         ObjectNode a = 그림의_요청();
         a.put("objective", "주민 만족도 설문 결과 예측");
-        JsonNode adj = 조정(제안(find(a), "jangnyang-waste-sim"), "objective");
+        JsonNode adj = 조정(제안(find(a), "waste-collection-sim"), "objective");
         assertTrue(adj.path("suggestion").asText().contains("민원 수"), adj.toString());
         assertFalse(adj.path("changesPurpose").asBoolean(), "도메인은 같으니 같은 서버 안에서 질문을 좁히는 것이다");
     }
@@ -207,7 +207,7 @@ class BrokerVerdictTest {
         a.put("objective", "지금 운영 방식 대비 민원 감소");
         JsonNode out = find(a);
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
-        assertTrue(조정(제안(out, "jangnyang-waste-sim"), "objective").path("suggestion").asText()
+        assertTrue(조정(제안(out, "waste-collection-sim"), "objective").path("suggestion").asText()
                 .contains("설정 간 비교"));
     }
 
@@ -250,7 +250,7 @@ class BrokerVerdictTest {
     void 거주민_조건으로도_장량동을_추천한다() throws Exception {
         JsonNode out = find(거주민_요청("학생이 많음", "주부가 많음"));
         assertEquals("MATCH", out.path("verdict").asText());
-        assertEquals("jangnyang-waste-sim", out.path("recommended").path("serverId").asText());
+        assertEquals("waste-collection-sim", out.path("recommended").path("serverId").asText());
     }
 
     @Test
@@ -262,14 +262,14 @@ class BrokerVerdictTest {
         JsonNode out = find(거주민_요청("학생이 많음", "주부가 많음"));
 
         assertEquals("CHOOSE", out.path("verdict").asText());
-        assertEquals(List.of("jangnyang-waste-sim", "twin-waste-sim"), 후보_id(out),
+        assertEquals(List.of("waste-collection-sim", "waste-collection-twin"), 후보_id(out),
                 "가상 후보는 조건이 맞아도 선택지에 나오면 안 된다");
         assertEquals(1, out.path("differences").size(), out.path("differences").toString());
         JsonNode region = 차이(out, "region");
         assertNotNull(region);
-        assertEquals("대한민국 대전광역시 유성구", region.path("values").path("twin-waste-sim").asText());
-        assertEquals("대한민국 경상북도 포항시 북구 장량동",
-                region.path("values").path("jangnyang-waste-sim").asText());
+        assertEquals("대한민국 대전광역시 유성구", region.path("values").path("waste-collection-twin").asText());
+        assertEquals("요청한 지역(공개 지도 블록, 없으면 가정 기반 가상 블록)",
+                region.path("values").path("waste-collection-sim").asText());
         assertTrue(out.path("nextStep").asText().contains("물으십시오"), out.path("nextStep").asText());
     }
 
@@ -286,7 +286,7 @@ class BrokerVerdictTest {
         assertEquals("CHOOSE", out.path("verdict").asText());
         JsonNode student = 차이(out, "population:학생이 많음");
         assertNotNull(student, out.path("differences").toString());
-        assertEquals("수업 시간표 기반", student.path("values").path("twin-waste-sim").asText());
+        assertEquals("수업 시간표 기반", student.path("values").path("waste-collection-twin").asText());
         assertNull(차이(out, "population:주부가 많음"), "같은 모델은 차이가 아니다");
     }
 
@@ -298,7 +298,7 @@ class BrokerVerdictTest {
 
         assertEquals("CHOOSE", out.path("verdict").asText());
         assertEquals(0, out.path("differences").size());
-        assertTrue(out.path("nextStep").asText().contains("jangnyang-waste-sim"), out.path("nextStep").asText());
+        assertTrue(out.path("nextStep").asText().contains("waste-collection-sim"), out.path("nextStep").asText());
     }
 
     @Test
@@ -306,14 +306,14 @@ class BrokerVerdictTest {
         registry.register(쌍둥이_카드());
         registry.register(쌍둥이_카드());
 
-        assertEquals(List.of("jangnyang-waste-sim", "twin-waste-sim"), 후보_id(find(거주민_요청("학생이 많음"))));
+        assertEquals(List.of("waste-collection-sim", "waste-collection-twin"), 후보_id(find(거주민_요청("학생이 많음"))));
     }
 
     @Test
     void 거주민을_모델링하는_서버가_없으면_요청을_고치라고_한다() throws Exception {
         JsonNode out = find(거주민_요청("노인이 많음"));
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
-        JsonNode a = 조정(제안(out, "jangnyang-waste-sim"), "population");
+        JsonNode a = 조정(제안(out, "waste-collection-sim"), "population");
         assertEquals("노인이 많음", a.path("current").asText());
     }
 
@@ -330,7 +330,7 @@ class BrokerVerdictTest {
         assertEquals("CHOOSE", out.path("verdict").asText());
         JsonNode d = 차이(out, "population:학생과 주부가 많음");
         assertNotNull(d, "둘째 유형의 모델이 다른데 같다고 하면 사용자가 묻지도 못하고 첫 서버로 간다");
-        assertTrue(d.path("values").path("twin-waste-sim").asText().contains("오후 랜덤"), d.toString());
+        assertTrue(d.path("values").path("waste-collection-twin").asText().contains("오후 랜덤"), d.toString());
     }
 
     @Test
@@ -349,14 +349,14 @@ class BrokerVerdictTest {
 
     @Test
     void 응답하지_않는_서버는_추천하지_않고_꺼져_있다고_알린다() throws Exception {
-        String endpoint = TestCards.jangnyang().path("endpoint").asText();
+        String endpoint = TestCards.wasteCollection().path("endpoint").asText();
         var deadJangnyang = new FindSimulatorsTool(new CandidateMatcher(registry), mapper, e -> !e.equals(endpoint));
         var r = deadJangnyang.call(그림의_요청());
         JsonNode out = mapper.readTree(r.result().toString());
         assertNotEquals("MATCH", out.path("verdict").asText(), "꺼진 서버로 MATCH 를 내면 LLM 이 부를 수 없는 주소로 간다");
-        assertEquals(endpoint, out.path("unreachable").path("jangnyang-waste-sim").asText(), out.toString());
+        assertEquals(endpoint, out.path("unreachable").path("waste-collection-sim").asText(), out.toString());
         for (JsonNode s : out.path("suggestions")) {
-            assertNotEquals("jangnyang-waste-sim", s.path("serverId").asText(), "꺼진 서버를 고칠 방법으로 제안하지 않는다");
+            assertNotEquals("waste-collection-sim", s.path("serverId").asText(), "꺼진 서버를 고칠 방법으로 제안하지 않는다");
         }
     }
 
@@ -366,10 +366,10 @@ class BrokerVerdictTest {
         var allDown = new FindSimulatorsTool(new CandidateMatcher(registry), mapper, e -> false);
         JsonNode out = mapper.readTree(allDown.call(그림의_요청()).result().toString());
         assertEquals("NONE", out.path("verdict").asText());
-        assertEquals("jangnyang-waste-sim", out.path("unreachable").fieldNames().next(), out.toString());
+        assertEquals("waste-collection-sim", out.path("unreachable").fieldNames().next(), out.toString());
         String said = out.path("note").asText() + " " + out.path("nextStep").asText();
         assertTrue(said.contains("응답하지 않"), said);
-        assertTrue(said.contains("jangnyang-waste-sim"), "꺼진 서버를 이름으로 알려야 한다: " + said);
+        assertTrue(said.contains("waste-collection-sim"), "꺼진 서버를 이름으로 알려야 한다: " + said);
         assertFalse(said.contains("지어낸 후보뿐"), said);
         assertFalse(said.contains("등록돼 있지 않습니다"), said);
     }
@@ -431,7 +431,7 @@ class BrokerVerdictTest {
         // 장량동은 규모 · 거주민 둘을 고쳐야 하고, 노인을 모델링하는 쌍둥이는 규모 하나만 고치면 된다.
         registry.register(노인_쌍둥이("twin-elder"));
         JsonNode out = find(거주민_요청_큰_규모("노인이 많음"));
-        assertEquals(List.of("twin-elder", "jangnyang-waste-sim"), 제안_id(out), out.path("suggestions").toString());
+        assertEquals(List.of("twin-elder", "waste-collection-sim"), 제안_id(out), out.path("suggestions").toString());
     }
 
     @Test
@@ -449,7 +449,7 @@ class BrokerVerdictTest {
 
         JsonNode out = find(거주민_요청_큰_규모("노인이 많음"));
 
-        assertEquals(List.of("jangnyang-waste-sim", "a-blocked"), 제안_id(out), out.path("suggestions").toString());
+        assertEquals(List.of("waste-collection-sim", "a-blocked"), 제안_id(out), out.path("suggestions").toString());
         assertTrue(조정(제안(out, "a-blocked"), "domain").path("changesPurpose").asBoolean());
     }
 
@@ -458,13 +458,13 @@ class BrokerVerdictTest {
         JsonNode parking = TestCards.parking();
         registry.register(parking);
         JsonNode out = find(큰_규모_요청());
-        assertEquals(List.of("jangnyang-waste-sim"), 제안_id(out), out.path("suggestions").toString());
+        assertEquals(List.of("waste-collection-sim"), 제안_id(out), out.path("suggestions").toString());
     }
 
     @Test
     void 같은_도메인_후보가_꺼져_있으면_다른_도메인을_싣는다() throws Exception {
         registry.register(TestCards.parking());
-        String endpoint = TestCards.jangnyang().path("endpoint").asText();
+        String endpoint = TestCards.wasteCollection().path("endpoint").asText();
         var dead = new FindSimulatorsTool(new CandidateMatcher(registry), mapper, e -> !e.equals(endpoint));
         JsonNode out = mapper.readTree(dead.call(큰_규모_요청()).result().toString());
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText(), out.toString());
@@ -479,10 +479,10 @@ class BrokerVerdictTest {
         JsonNode first = mapper.readTree(tool.call(그림의_요청(), "s").result().toString());
         ObjectNode again = 그림의_요청();
         again.put("matchId", first.path("round").path("matchId").asText());
-        again.put("targetServerId", "twin-waste-sim");
+        again.put("targetServerId", "waste-collection-twin");
         JsonNode out = mapper.readTree(tool.call(again, "s").result().toString());
 
-        assertEquals("twin-waste-sim", out.path("targetUnavailable").path("serverId").asText(), out.toString());
+        assertEquals("waste-collection-twin", out.path("targetUnavailable").path("serverId").asText(), out.toString());
         assertTrue(out.path("targetUnavailable").path("note").asText()
                 .contains("고른 서버를 지금 쓸 수 없어 전체 후보와 다시 대조했습니다"));
         assertEquals("MATCH", out.path("verdict").asText(), "꺼진 쌍둥이는 빼고 전체와 대조한다");

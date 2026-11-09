@@ -20,7 +20,7 @@ class EndToEndBrokerFlowTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final CandidateRegistry registry =
-            new CandidateRegistry(TestCards.jangnyang(), "classpath*:/mcp/candidates/*.json");
+            new CandidateRegistry(TestCards.wasteCollection(), "classpath*:/mcp/candidates/*.json");
     private final FindSimulatorsTool find =
             new FindSimulatorsTool(new CandidateMatcher(registry), mapper);
 
@@ -44,11 +44,11 @@ class EndToEndBrokerFlowTest {
     void 고른_서버의_연결_정보가_함께_나온다() throws Exception {
         // 3·4단계 — 브로커가 고른다.
         JsonNode top = 장량동_조회().path("recommended");
-        assertEquals("jangnyang-waste-sim", top.path("serverId").asText());
-        assertEquals(TestCards.jangnyang().path("endpoint").asText(), top.path("endpoint").asText(),
+        assertEquals("waste-collection-sim", top.path("serverId").asText());
+        assertEquals(TestCards.wasteCollection().path("endpoint").asText(), top.path("endpoint").asText(),
                 "연결 정보 없이 이름만 내주면 LLM 이 고른 서버로 갈 수 없다 — 그림의 4단계가 끊긴다");
 
-        JsonNode 카드 = registry.byServerId("jangnyang-waste-sim").orElseThrow();
+        JsonNode 카드 = registry.byServerId("waste-collection-sim").orElseThrow();
         assertFalse(카드.path("fictional").asBoolean(), "지어낸 서버로는 실행까지 갈 수 없다");
     }
 
@@ -76,7 +76,7 @@ class EndToEndBrokerFlowTest {
 
         List<String> ids = 목록(out.path("matches"), "serverId");
         assertEquals(List.of("water-leak-sim"), ids);
-        assertFalse(ids.contains("jangnyang-waste-sim"),
+        assertFalse(ids.contains("waste-collection-sim"),
                 "후보가 하나뿐일 때는 이 질문을 할 수 없었다 — 무엇을 고르든 장량동이었다");
     }
 

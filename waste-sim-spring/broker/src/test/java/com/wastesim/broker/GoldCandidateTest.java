@@ -19,7 +19,7 @@ class GoldCandidateTest {
 
     @Test
     void 정답_요구는_카드_표현으로_대응되어_기대_후보를_낸다() throws Exception {
-        var registry = new CandidateRegistry(TestCards.jangnyang(), "classpath*:/mcp/candidates/*.json");
+        var registry = new CandidateRegistry(TestCards.wasteCollection(), "classpath*:/mcp/candidates/*.json");
         for (String card : List.of("../../parking-sim/src/main/resources/mcp/parking-capability-card.json",
                 "../../counter-sim/src/main/resources/mcp/counter-capability-card.json",
                 "../../district-waste-sim/src/main/resources/mcp/district-capability-card.json"))
@@ -37,7 +37,9 @@ class GoldCandidateTest {
                 if (!m.path("fictional").asBoolean() && m.path("mismatches").isEmpty() && m.path("ambiguities").isEmpty())
                     chosen.add(m.path("serverId").asText());
             List<String> expected = new ArrayList<>();
-            gold.get("expectedCandidates").forEach(n -> expected.add(n.asText()));
+            // 과거 기록(docs/reports)은 고치지 않는다 — 옛 serverId 는 바뀐 이름으로 읽는다.
+            gold.get("expectedCandidates").forEach(n -> expected.add(
+                    n.asText().equals("jangnyang-waste-sim") ? "waste-collection-sim" : n.asText()));
             Collections.sort(chosen);
             Collections.sort(expected);
             if (!chosen.equals(expected)) wrong.add(gold.get("id").asText() + " 기대 " + expected + " 실제 " + chosen);

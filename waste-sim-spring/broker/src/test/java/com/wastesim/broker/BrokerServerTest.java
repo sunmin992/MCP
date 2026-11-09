@@ -62,14 +62,14 @@ class BrokerServerTest {
     @Test
     void 시뮬레이터가_등록하면_조회에서_연결_정보와_함께_나온다() throws Exception {
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
-                        .content(TestCards.jangnyang().toString()))
+                        .content(TestCards.wasteCollection().toString()))
                 .andExpect(status().isOk());
 
         JsonNode res = rpc("tools/call", "{\"name\":\"find_simulators\",\"arguments\":"
                 + "{\"domain\":\"쓰레기수거\",\"spatialScale\":\"한 동네\",\"environmentConditions\":[\"평일 교통량\"]}}");
         JsonNode body = mapper.readTree(res.path("result").path("content").get(0).path("text").asText());
         JsonNode top = body.path("recommended");
-        assertEquals("jangnyang-waste-sim", top.path("serverId").asText());
+        assertEquals("waste-collection-sim", top.path("serverId").asText());
         assertEquals("http://localhost:8090/mcp", top.path("endpoint").asText());
     }
 
@@ -78,18 +78,18 @@ class BrokerServerTest {
         // LLM 쪽 화면에는 모델이 보낸 것과 받은 것만 보인다. 브로커가 실제로 무엇을 받아 어떻게
         // 판정했는지는 서버 로그에서만 볼 수 있다.
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
-                .content(TestCards.jangnyang().toString())).andExpect(status().isOk());
+                .content(TestCards.wasteCollection().toString())).andExpect(status().isOk());
         rpc("tools/call", "{\"name\":\"find_simulators\",\"arguments\":"
                 + "{\"domain\":\"쓰레기수거\",\"spatialScale\":\"장량동 전체\"}}");
         assertTrue(output.getOut().contains("[3 조회] domain=쓰레기수거 · scale=장량동 전체"), output.getOut());
-        assertTrue(output.getOut().contains("[4 매칭] ADJUST_REQUEST → jangnyang-waste-sim 쓰려면 고칠 것: [spatialScale='장량동 전체']"),
+        assertTrue(output.getOut().contains("[4 매칭] ADJUST_REQUEST → waste-collection-sim 쓰려면 고칠 것: [spatialScale='장량동 전체']"),
                 output.getOut());
     }
 
     @Test
     void 조정_요청도_바퀴_줄에_매칭_id_와_후보별_불일치_애매_수를_남긴다(CapturedOutput output) throws Exception {
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
-                .content(TestCards.jangnyang().toString())).andExpect(status().isOk());
+                .content(TestCards.wasteCollection().toString())).andExpect(status().isOk());
         JsonNode res = rpc("tools/call", "{\"name\":\"find_simulators\",\"arguments\":"
                 + "{\"domain\":\"쓰레기수거\",\"spatialScale\":\"장량동 전체\",\"comparisonAxes\":[\"수거 시각\"]}}");
         String matchId = mapper.readTree(res.path("result").path("content").get(0).path("text").asText())
@@ -97,7 +97,7 @@ class BrokerServerTest {
         String log = output.getOut();
         assertTrue(log.contains("comparisonAxes=[수거 시각]") && log.contains("matchId=" + matchId), log);
         assertTrue(log.contains("matchId=" + matchId + " · targetServerId=null — ADJUST_REQUEST"), log);
-        assertTrue(log.contains("jangnyang-waste-sim 불일치 1 · 애매 0"), log);
+        assertTrue(log.contains("waste-collection-sim 불일치 1 · 애매 0"), log);
     }
 
     private JsonNode rpcIn(String session, String method, String params) throws Exception {
@@ -123,7 +123,7 @@ class BrokerServerTest {
     @Test
     void 같은_대화에서_매칭_뒤_다시_조회하면_알리고_로그에_남긴다(CapturedOutput output) throws Exception {
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
-                .content(TestCards.jangnyang().toString())).andExpect(status().isOk());
+                .content(TestCards.wasteCollection().toString())).andExpect(status().isOk());
         String call = "{\"name\":\"find_simulators\",\"arguments\":{\"domain\":\"쓰레기수거\","
                 + "\"spatialScale\":\"한 동네\",\"environmentConditions\":[\"평일 교통량\"]}}";
 
@@ -135,9 +135,9 @@ class BrokerServerTest {
         JsonNode body = mapper.readTree(again.path("result").path("content").get(0).path("text").asText());
         assertEquals("MATCH", body.path("verdict").asText(),
                 "막지는 않는다 — 같은 대화에서 전혀 다른 시뮬레이션을 새로 물을 수도 있다");
-        assertEquals("jangnyang-waste-sim", body.path("previousMatch").path("serverId").asText(),
+        assertEquals("waste-collection-sim", body.path("previousMatch").path("serverId").asText(),
                 "이미 연결된 서버를 알려야 LLM 이 되풀이인지 새 요청인지 가를 수 있다");
-        assertTrue(output.getOut().contains("이미 jangnyang-waste-sim 로 연결된 대화에서 다시 조회"), output.getOut());
+        assertTrue(output.getOut().contains("이미 waste-collection-sim 로 연결된 대화에서 다시 조회"), output.getOut());
 
         JsonNode other = rpcIn("chat-2", "tools/call", call);
         JsonNode otherBody = mapper.readTree(other.path("result").path("content").get(0).path("text").asText());
@@ -156,9 +156,9 @@ class BrokerServerTest {
     @DirtiesContext
     void 동등한_후보로_보낸_뒤_다시_조회하면_알린다() throws Exception {
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
-                .content(TestCards.jangnyang().toString())).andExpect(status().isOk());
-        ObjectNode twin = (ObjectNode) TestCards.jangnyang().deepCopy();
-        twin.put("serverId", "twin-waste-sim");
+                .content(TestCards.wasteCollection().toString())).andExpect(status().isOk());
+        ObjectNode twin = (ObjectNode) TestCards.wasteCollection().deepCopy();
+        twin.put("serverId", "waste-collection-twin");
         twin.put("endpoint", "http://localhost:9999/mcp");
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON)
                 .content(twin.toString())).andExpect(status().isOk());
@@ -172,13 +172,13 @@ class BrokerServerTest {
 
         JsonNode again = mapper.readTree(rpcIn("chat-same", "tools/call", call)
                 .path("result").path("content").get(0).path("text").asText());
-        assertEquals("jangnyang-waste-sim", again.path("previousMatch").path("serverId").asText(),
+        assertEquals("waste-collection-sim", again.path("previousMatch").path("serverId").asText(),
                 "차이가 없으면 브로커가 첫 서버로 보냈다 — MATCH 와 같이 기억해야 되풀이를 알린다");
     }
 
     @Test
     void 시뮬레이터가_해제하면_목록에서_빠진다() throws Exception {
-        ObjectNode card = (ObjectNode) TestCards.jangnyang().deepCopy();
+        ObjectNode card = (ObjectNode) TestCards.wasteCollection().deepCopy();
         card.put("serverId", "leaving-sim");
         mvc.perform(post("/api/simulators").contentType(MediaType.APPLICATION_JSON).content(card.toString()))
                 .andExpect(status().isOk());

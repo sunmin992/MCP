@@ -19,12 +19,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class CandidateCardsTest {
 
     private final CandidateRegistry registry =
-            new CandidateRegistry(TestCards.jangnyang(),
+            new CandidateRegistry(TestCards.wasteCollection(),
                     "classpath*:/mcp/candidates/*.json");
 
     @Test
     void 카드_세_장이_실린다() {
-        assertEquals(List.of("district-waste-sim", "jangnyang-waste-sim", "water-leak-sim"),
+        assertEquals(List.of("district-waste-sim", "waste-collection-sim", "water-leak-sim"),
                 registry.serverIds());
     }
 
@@ -47,7 +47,7 @@ class CandidateCardsTest {
     void 지어낸_후보는_스스로_그렇다고_밝힌다() {
         for (JsonNode card : registry.cards()) {
             String id = card.path("serverId").asText();
-            if (id.equals("jangnyang-waste-sim")) {
+            if (id.equals("waste-collection-sim")) {
                 assertTrue(card.path("fictional").isMissingNode(),
                         "장량동은 실재하는 서버다. fictional 을 달면 안 된다");
                 continue;
@@ -64,7 +64,7 @@ class CandidateCardsTest {
 
     @Test
     void 도메인이_같은_둘과_다른_하나로_갈린다() {
-        assertEquals(List.of("district-waste-sim", "jangnyang-waste-sim"),
+        assertEquals(List.of("district-waste-sim", "waste-collection-sim"),
                 idsWhereDomain("waste-collection"),
                 "도메인이 같은 둘 사이에서 고르는 것이 진짜 시험이다");
         assertEquals(List.of("water-leak-sim"), idsWhereDomain("water-supply"),
@@ -73,13 +73,13 @@ class CandidateCardsTest {
 
     @Test
     void 같은_도메인_둘이_규모에서_어긋난다() {
-        assertEquals("block", scopeOf("jangnyang-waste-sim"));
+        assertEquals("block", scopeOf("waste-collection-sim"));
         assertEquals("district", scopeOf("district-waste-sim"));
     }
 
     @Test
     void 같은_도메인_둘이_교통에서_어긋난다() {
-        assertTrue(environmentOf("jangnyang-waste-sim").contains("traffic-profile"));
+        assertTrue(environmentOf("waste-collection-sim").contains("traffic-profile"));
         assertFalse(environmentOf("district-waste-sim").contains("traffic-profile"),
                 "교통 축에서도 같으면 '한 동네 + 평일 교통량' 요청에서 둘을 가를 수 없다");
     }

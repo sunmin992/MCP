@@ -59,17 +59,17 @@ class CandidateRegistryTest {
     @Test
     void 등록한_카드는_후보_디렉터리가_비어도_남는다() {
         CandidateRegistry registry = new CandidateRegistry(
-                TestCards.jangnyang(),
+                TestCards.wasteCollection(),
                 "classpath*:/mcp/없는디렉터리/*.json");
-        assertEquals(List.of("jangnyang-waste-sim"), registry.serverIds());
+        assertEquals(List.of("waste-collection-sim"), registry.serverIds());
     }
 
     @Test
     void 등록한_카드와_후보가_함께_실린다() {
         CandidateRegistry registry = new CandidateRegistry(
-                TestCards.jangnyang(),
+                TestCards.wasteCollection(),
                 "classpath*:/mcp/cand-ok/*.json");
-        assertEquals(List.of("alpha-sim", "beta-sim", "jangnyang-waste-sim"), registry.serverIds());
+        assertEquals(List.of("alpha-sim", "beta-sim", "waste-collection-sim"), registry.serverIds());
     }
 
     @Test
@@ -84,20 +84,20 @@ class CandidateRegistryTest {
     @Test
     void 등록하면_처음엔_true_다시_보내면_false_이고_새_카드로_바뀐다() {
         CandidateRegistry registry = new CandidateRegistry(null, "classpath*:/mcp/없는디렉터리/*.json");
-        var card = (com.fasterxml.jackson.databind.node.ObjectNode) TestCards.jangnyang();
+        var card = (com.fasterxml.jackson.databind.node.ObjectNode) TestCards.wasteCollection();
         assertTrue(registry.register(card));
 
         var changed = card.deepCopy().put("name", "바뀐 이름");
         assertFalse(registry.register(changed),
                 "시뮬레이터는 주기적으로 다시 등록한다 — 재등록을 새 서버로 세면 안 된다");
-        assertEquals("바뀐 이름", registry.byServerId("jangnyang-waste-sim").orElseThrow()
+        assertEquals("바뀐 이름", registry.byServerId("waste-collection-sim").orElseThrow()
                 .path("name").asText(), "재등록은 카드를 새것으로 바꿔야 한다");
     }
 
     @Test
     void endpoint_가_없는_카드는_등록하지_않는다() {
         CandidateRegistry registry = new CandidateRegistry(null, "classpath*:/mcp/없는디렉터리/*.json");
-        var noEndpoint = ((com.fasterxml.jackson.databind.node.ObjectNode) TestCards.jangnyang());
+        var noEndpoint = ((com.fasterxml.jackson.databind.node.ObjectNode) TestCards.wasteCollection());
         noEndpoint.remove("endpoint");
         var ex = assertThrows(IllegalArgumentException.class, () -> registry.register(noEndpoint));
         assertTrue(ex.getMessage().contains("endpoint"),
@@ -114,7 +114,7 @@ class CandidateRegistryTest {
 
     @Test
     void 거주민_유형_key_가_겹치는_카드는_등록을_거절한다() {
-        ObjectNode card = (ObjectNode) TestCards.jangnyang().deepCopy();
+        ObjectNode card = (ObjectNode) TestCards.wasteCollection().deepCopy();
         ArrayNode types = (ArrayNode) card.path("populationTypes");
         types.add(types.get(0).deepCopy());
         var registry = new CandidateRegistry(null, "classpath*:/mcp/candidates/*.json");
@@ -128,10 +128,10 @@ class CandidateRegistryTest {
     @Test
     void 등록하면_파일에_남아_브로커를_다시_띄워도_기억한다(@TempDir Path dir) {
         Path store = dir.resolve("registry.json");
-        new CandidateRegistry("classpath*:/mcp/candidates/*.json", store).register(TestCards.jangnyang());
+        new CandidateRegistry("classpath*:/mcp/candidates/*.json", store).register(TestCards.wasteCollection());
 
         CandidateRegistry restarted = new CandidateRegistry("classpath*:/mcp/candidates/*.json", store);
-        assertTrue(restarted.byServerId("jangnyang-waste-sim").isPresent(),
+        assertTrue(restarted.byServerId("waste-collection-sim").isPresent(),
                 "시뮬레이터는 한 번만 등록한다 — 브로커가 잊으면 다시 알 길이 없다");
     }
 
@@ -139,12 +139,12 @@ class CandidateRegistryTest {
     void 해제하면_파일에서도_지워진다(@TempDir Path dir) {
         Path store = dir.resolve("registry.json");
         CandidateRegistry registry = new CandidateRegistry("classpath*:/mcp/candidates/*.json", store);
-        registry.register(TestCards.jangnyang());
+        registry.register(TestCards.wasteCollection());
 
-        assertTrue(registry.unregister("jangnyang-waste-sim"));
-        assertTrue(registry.byServerId("jangnyang-waste-sim").isEmpty());
+        assertTrue(registry.unregister("waste-collection-sim"));
+        assertTrue(registry.byServerId("waste-collection-sim").isEmpty());
         assertTrue(new CandidateRegistry("classpath*:/mcp/candidates/*.json", store)
-                .byServerId("jangnyang-waste-sim").isEmpty(), "꺼진 서버가 재시작 뒤에 되살아나면 그 서버로 MATCH 가 나간다");
+                .byServerId("waste-collection-sim").isEmpty(), "꺼진 서버가 재시작 뒤에 되살아나면 그 서버로 MATCH 가 나간다");
     }
 
     @Test
@@ -163,9 +163,9 @@ class CandidateRegistryTest {
     @Test
     void 저장_파일에는_등록된_서버만_남는다(@TempDir Path dir) throws Exception {
         Path store = dir.resolve("registry.json");
-        new CandidateRegistry("classpath*:/mcp/candidates/*.json", store).register(TestCards.jangnyang());
+        new CandidateRegistry("classpath*:/mcp/candidates/*.json", store).register(TestCards.wasteCollection());
         String saved = Files.readString(store);
-        assertTrue(saved.contains("jangnyang-waste-sim"));
+        assertTrue(saved.contains("waste-collection-sim"));
         assertFalse(saved.contains("district-waste-sim"), "후보 파일은 이미 클래스패스에 있다 — 저장하면 다음 기동 때 id 가 겹친다");
     }
 }

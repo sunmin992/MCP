@@ -18,7 +18,7 @@ class BrokerToolsTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final CandidateRegistry registry = new CandidateRegistry(
-            TestCards.jangnyang(), "classpath*:/mcp/candidates/*.json");
+            TestCards.wasteCollection(), "classpath*:/mcp/candidates/*.json");
     private final CandidateMatcher matcher = new CandidateMatcher(registry);
     private final FindSimulatorsTool find = new FindSimulatorsTool(matcher, mapper);
     private final ListCandidatesTool list = new ListCandidatesTool(registry, mapper);
@@ -61,7 +61,7 @@ class BrokerToolsTest {
         assertEquals(2, out.path("matchCount").asInt());
         // matches 는 서버 id 순이라 순서에 추천의 뜻이 없다. 고른 서버는 recommended 에 있다.
         JsonNode top = out.path("recommended");
-        assertEquals("jangnyang-waste-sim", top.path("serverId").asText());
+        assertEquals("waste-collection-sim", top.path("serverId").asText());
         assertFalse(top.path("reasons").isEmpty(), "근거 없이 추천만 내면 되물을 수 없다");
     }
 
@@ -94,7 +94,7 @@ class BrokerToolsTest {
         for (JsonNode c : out.path("candidates")) {
             assertFalse(c.path("serverId").asText().isBlank());
             assertFalse(c.path("scope").asText().isBlank());
-            if (c.path("serverId").asText().equals("jangnyang-waste-sim")) {
+            if (c.path("serverId").asText().equals("waste-collection-sim")) {
                 assertFalse(c.path("fictional").asBoolean(), "실재하는 서버를 가상으로 내면 안 된다");
                 장량동확인 = true;
             } else {
@@ -135,7 +135,7 @@ class BrokerToolsTest {
         String unsaid = "쓰레기 수거 시뮬레이션 해줘";
         JsonNode out = call(find, mapper.readTree(args.formatted(unsaid, "탄소 배출량", unsaid)));
         assertEquals("ADJUST_REQUEST", out.path("verdict").asText());
-        assertEquals("[\"jangnyang-waste-sim\"]", out.path("interpretationCheck").path("unblocks").toString(), out.toString());
+        assertEquals("[\"waste-collection-sim\"]", out.path("interpretationCheck").path("unblocks").toString(), out.toString());
         assertEquals("[\"탄소 배출량\"]", out.path("interpretationCheck").path("unsaid").toString());
         assertTrue(out.path("nextStep").asText().startsWith("요구의 결과 지표 [탄소 배출량]"), out.path("nextStep").asText());
 
@@ -187,7 +187,7 @@ class BrokerToolsTest {
 
     @Test
     void 예문이_어긋난_카드는_등록되지_않는다() throws Exception {
-        var card = (com.fasterxml.jackson.databind.node.ObjectNode) TestCards.jangnyang().deepCopy();
+        var card = (com.fasterxml.jackson.databind.node.ObjectNode) TestCards.wasteCollection().deepCopy();
         var examples = (com.fasterxml.jackson.databind.node.ArrayNode) card.path("capabilities").path("terms").path("examples");
         examples.addObject().put("output", "평균 민원 수").put("expect", "stdComplaints");
         card.put("serverId", "broken-terms-sim");

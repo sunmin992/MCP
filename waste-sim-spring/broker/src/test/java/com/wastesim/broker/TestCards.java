@@ -18,7 +18,7 @@ final class TestCards {
 
     private TestCards() {}
 
-    static JsonNode jangnyang() {
+    static JsonNode wasteCollection() {
         try {
             return new ObjectMapper().readTree(
                     new File("../docs/superpowers/specs/waste-collection-capability-card.json"));

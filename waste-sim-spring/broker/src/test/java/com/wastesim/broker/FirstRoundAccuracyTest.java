@@ -38,7 +38,7 @@ class FirstRoundAccuracyTest {
     private final CandidateMatcher matcher = new CandidateMatcher(registry);
 
     private static CandidateRegistry registry() {
-        CandidateRegistry r = new CandidateRegistry(TestCards.jangnyang(),
+        CandidateRegistry r = new CandidateRegistry(TestCards.wasteCollection(),
                 "classpath*:/mcp/candidates/*.json");
         r.register(TestCards.district());
         r.register(TestCards.parking());

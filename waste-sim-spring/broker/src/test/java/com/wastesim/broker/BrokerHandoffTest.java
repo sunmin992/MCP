@@ -25,7 +25,7 @@ class BrokerHandoffTest {
             public ToolResult call(JsonNode args) {
                 onCall.run();
                 return ToolResult.ok("""
-                        {"verdict":"MATCH","recommended":{"serverId":"jangnyang","endpoint":"http://localhost/mcp"}}
+                        {"verdict":"MATCH","recommended":{"serverId":"waste-collection-sim","endpoint":"http://localhost/mcp"}}
                         """);
             }
         };
