@@ -90,6 +90,19 @@ class SameRequirementsTest(unittest.TestCase):
         self.assertEqual(self.mism(dict(constraints=[dict(name='가동률', value=30, unit='%')]),
                                    dict(constraints=[dict(name='차량 가동률', value=0.3)])), [])
 
+    def test_condition_time_units_compared_in_seconds(self):
+        c = lambda v, u: dict(constraints=[dict(name='배차 간격', value=v, unit=u)])
+        self.assertEqual(self.mism(c(1, '시간'), c(1, '분')), ['constraints.배차 간격'])
+        self.assertEqual(self.mism(c(1, '시간'), c(60, 'minute')), [])
+        self.assertEqual(self.mism(c(30, '분'), c(30, 'minute')), [])
+        self.assertEqual(self.mism(c(1.5, '시간'), c(90, '분')), [])
+        self.assertEqual(self.mism(c(15, '분'), c(15, '분마다')), [])
+        self.assertEqual(self.mism(c(15, '분'), c(15, 'minutes')), [])
+        self.assertEqual(self.mism(c(15, '분'), c(15, None)), [])  # 단위 없는 쪽은 같은 단위로 본다
+        self.assertEqual(self.mism(c(15, '분'), c(900, None)), ['constraints.배차 간격'])
+        self.assertEqual(self.mism(c(15, '분'), c(15, '개')), ['constraints.배차 간격'])
+        self.assertEqual(self.mism(c(5, '시'), c(5, None)), [])  # '시'(시각)는 시간 길이가 아니다
+
     def test_constraint_placed_in_preferences_is_same(self):
         self.assertEqual(self.mism(dict(constraints=[dict(name='대기 시간', value=30, unit='분')]),
                                    dict(preferences=[dict(name='평균 대기 시간', value=30, unit='minute')])), [])

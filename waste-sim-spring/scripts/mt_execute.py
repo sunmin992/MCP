@@ -11,6 +11,10 @@ from score_requirement_model_evaluation import item_equal, same_output, same_phr
 
 SECONDS = dict(second=1, minute=60, hour=3600, day=86400, week=604800)
 PERCENT = ('%', '퍼센트', 'percent')
+# 조건의 시간 단위 → 초. '시'(시각)는 길이가 아니라 넣지 않는다. 개월은 30일로 본다.
+TIME_UNITS = {**{u: 1 for u in ('초', 'second', 'sec', 's')}, **{u: 60 for u in ('분', 'minute', 'min')},
+              **{u: 3600 for u in ('시간', 'hour', 'hr', 'h')}, **{u: 86400 for u in ('일', 'day')},
+              **{u: 604800 for u in ('주', 'week')}, **{u: 2592000 for u in ('개월', '달', 'month')}}
 BOOKKEEPING = ('schemaVersion', 'evidence')
 
 
@@ -32,8 +36,27 @@ def _seconds(t):
     return t
 
 
+def _time_unit(c):
+    """조건의 시간 단위 한 단위의 초(시간 단위가 아니면 None). '분마다' · 'minutes' 같은 꼴도 받는다."""
+    u = str(c.get('unit') or '').strip().lower()
+    for tail in ('마다', '간격', '에 한 번'):
+        u = u.removesuffix(tail).strip()
+    return TIME_UNITS.get(u) or (TIME_UNITS.get(u[:-1]) if u.endswith('s') else None)
+
+
 def _same_value(w, g):
-    """조건 값: 단위는 보지 않고 수로 비교한다. 퍼센트는 비율과 같다(30% == 0.3)."""
+    """조건 값: 어느 쪽이든 시간 단위면 초로 바꿔 비교한다(한쪽만 단위가 있으면 같은 단위로 본다).
+    퍼센트는 비율과 같다(30% == 0.3). 그 밖의 단위는 보지 않고 수로 비교한다."""
+    tw, tg = _time_unit(w), _time_unit(g)
+    if tw or tg:
+        a, b = w['value'], g['value']
+        if not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
+            return a == b
+        if tw and tg:
+            return math.isclose(a * tw, b * tg, rel_tol=1e-9)
+        if (w if tg else g).get('unit'):  # 다른 쪽은 시간이 아닌 단위
+            return False
+        return math.isclose(a, b, rel_tol=1e-9)
     if w['value'] == g['value']:
         return True
     n = lambda c: c['value'] / 100 if isinstance(c['value'], (int, float)) and c.get('unit') in PERCENT else c['value']
@@ -53,7 +76,7 @@ def _conditions(req):
 
 def requirement_mismatches(want, got, server_id) -> list:
     """의도한 요구(want)와 시나리오의 요구(got)의 의미 비교. 다른 항목 이름 목록(비면 같다).
-    기간은 초로 · 조건은 constraints/preferences 를 합쳐 이름 포함 관계와 수로(단위 무시) · 결과는 카드 지표 키 집합으로 ·
+    기간은 초로 · 조건은 constraints/preferences 를 합쳐 이름 포함 관계와 수로(시간 단위는 초로 · 퍼센트는 비율로 · 그 밖의 단위 무시) · 결과는 카드 지표 키 집합으로 ·
     지역은 포함 관계로 본다. got 에만 있는 칸(지어낸 요구)도 다르다. schemaVersion · evidence 는 보지 않는다."""
     want, got = want or {}, got or {}
     mism = []
