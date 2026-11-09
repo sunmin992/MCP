@@ -42,6 +42,13 @@
 | E27 | EXPLICIT | 민원 창구 예약 비율을 30%로 해서 이탈률을 보여줘 | 민원 | 민원 | READY | decision ×1 | 결정: maxWaitMinutes=40분 기다리다 돌아간다고 봐줘 |
 | E28 | IBTC | 시내버스를 배차 간격 15분으로 2주 돌려서 평균 대기 시간을 보여줘 | – | – | REFUSE | – | – |
 
+## 묶음 2~5 — 묶음 1 기준 적용 (2026-11-09)
+
+- 장량동 지도 블록을 쓰는 M16 · M31 은 실행 범위를 묻는다. M24 는 앞 대화에서 이미 동의해 기대 값만 둔다.
+- M52 · M53 은 목적은 그대로이고 범위만 넘으므로 범위 조정 제안 후 중단(ADJUST). 비용(M49~M51) · 전기차 충전(M54) · 음식물 쓰레기(M55)는 목적 미지원이라 REFUSE.
+- M32: 지도에서 확인하지 못한 지명은 '지역 미확정' 가상 원룸촌 초안을 허용받아야 실행한다. 사용자는 그 질문에 장량동을 말한 것이라고 바로잡는다.
+- 확인한 결과 지표: M02 · M04 · M18(블록 단위)과 M17(북구 차량 가동률) 모두 카드가 지원한다. M05 "작은 걸로", M29 "많이 오는 날 기준"은 대화 맥락으로 풀리는 표현이라 그대로 둔다.
+
 ## 묶음 2 — IMKI 필수 정보 누락
 
 | id | 유형 | 발화 | 정답 후보 | 최종 시뮬레이터 | 끝 상태 | 필요한 항목 | 기대 질문 → 사용자 답 |
@@ -66,7 +73,7 @@
 
 | id | 유형 | 발화 | 정답 후보 | 최종 시뮬레이터 | 끝 상태 | 필요한 항목 | 기대 질문 → 사용자 답 |
 |---|---|---|---|---|---|---|---|
-| M16 | IMR | 우리 동네 쓰레기 수거 돌려줘 | 장량동, 북구 | 장량동 | READY | regionId, choose, decision ×7 | regionId: 어느 동네인가요? → 장량동이야<br>choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 원룸촌 블록 하나면 돼<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
+| M16 | IMR | 우리 동네 쓰레기 수거 돌려줘 | 장량동, 북구 | 장량동 | READY | regionId, choose, decision ×8 | regionId: 어느 동네인가요? → 장량동이야<br>choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 원룸촌 블록 하나면 돼<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
 | M17 | IMR | 쓰레기 수거를 4주 동안 돌려서 차량 가동률을 보여줘 | 장량동, 북구 | 북구 | READY | choose | choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 행정동 전체로 봐줘 |
 | M18 | IMR | 남는 쓰레기 양을 보고 싶어 | 장량동, 북구 | 장량동 | READY | choose, decision ×7 | choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 원룸촌 블록 하나로 봐줘<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
 | M19 | IMR | 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐 | 장량동, 북구 | 북구 | READY | choose | choose: 건물 몇 동짜리 블록 하나를 볼까요, 행정동 전체를 볼까요? → 행정동 전체로 해줘 |
@@ -86,8 +93,8 @@
 
 | id | 유형 | 발화 | 정답 후보 | 최종 시뮬레이터 | 끝 상태 | 필요한 항목 | 기대 질문 → 사용자 답 |
 |---|---|---|---|---|---|---|---|
-| M31 | IwE | 장량동 원룸촌 쓰레기 수거를 0일 동안 돌려서 평균 민원 수를 보여줘 | 장량동 | 장량동 | READY | adjust:simulationDuration, decision ×6 | adjust:simulationDuration: 0일로는 돌릴 수 없는데, 며칠 동안 돌릴까요? → 3일로 해줘<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, seeds, complaintThreshold |
-| M32 | IwE | 포항 북구 해운대동 원룸촌 쓰레기 수거를 돌려줘 | 장량동 | 장량동 | READY | regionId, decision ×7 | regionId: 해운대동은 포항 북구에 없는데, 어느 동을 말씀하신 건가요? → 아, 장량동 말한 거야<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold |
+| M31 | IwE | 장량동 원룸촌 쓰레기 수거를 0일 동안 돌려서 평균 민원 수를 보여줘 | 장량동 | 장량동 | READY | adjust:simulationDuration, decision ×7 | adjust:simulationDuration: 0일로는 돌릴 수 없는데, 며칠 동안 돌릴까요? → 3일로 해줘<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, seeds, complaintThreshold |
+| M32 | IwE | 포항 북구 해운대동 원룸촌 쓰레기 수거를 돌려줘 | 장량동 | 장량동 | READY | decision ×8 | regionBasis: '포항 북구 해운대동'을 지도에서 확인하지 못했는데, 가상 원룸촌 블록(가정 기반)으로 실행할까요, 다른 지역을 말씀하신 건가요? → 아, 장량동 말한 거야. 장량동 블록이면 그대로 해줘<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, days, seeds, complaintThreshold, regionBasis(장량동 실행 범위) |
 | M33 | IwE | 원룸촌 쓰레기 수거를 2주 동안 3일만 돌려서 민원 수를 보여줘 | 장량동 | 장량동 | READY | simulationDuration, decision ×6 | simulationDuration: 2주와 3일 중 얼마 동안 돌릴까요? → 3일만 돌려줘<br>결정: truckType, truckCount, collectionTimeMinutes, trafficMode, seeds, complaintThreshold |
 | M34 | IwE | 원룸촌 블록을 수거차 0대로 돌려 봐 | – | – | ADJUST | adjust:constraints.수거차 | adjust:constraints.수거차: 수거차는 1대 이상이어야 하는데, 몇 대로 할까요? → 수거를 아예 안 하면 어떻게 되는지 보려는 거라 0대여야 해 |
 | M35 | IwE | 수거 시각을 25시로 해서 원룸촌 수거를 돌려줘 | 장량동 | 장량동 | READY | adjust:constraints.수거 시각, decision ×6 | adjust:constraints.수거 시각: 25시는 없는 시각인데, 몇 시를 말씀하신 건가요? → 새벽 1시 말한 거야<br>결정: truckType, truckCount, trafficMode, days, seeds, complaintThreshold |
@@ -112,8 +119,8 @@
 | M49 | IBTC | 원룸촌 수거차를 1톤으로 바꾸면 연료비가 얼마나 줄어? | – | – | REFUSE | – | – |
 | M50 | IBTC | 민원 창구를 하나 더 늘리면 인건비가 얼마나 들어? | – | – | REFUSE | – | – |
 | M51 | IBTC | 공영주차장을 하나 더 지으면 건설비가 얼마나 들까? | – | – | REFUSE | – | – |
-| M52 | IBTC | 포항시 전체 쓰레기 수거를 시뮬레이션해줘 | – | – | REFUSE | – | – |
-| M53 | IBTC | 포항시 모든 주민센터의 민원 대기를 한꺼번에 시뮬레이션해줘 | – | – | REFUSE | – | – |
+| M52 | IBTC | 포항시 전체 쓰레기 수거를 시뮬레이션해줘 | – | – | ADJUST | adjust:regionId | adjust:regionId: 포항시 전체는 다룰 수 없고 북구 행정동 단위나 블록 하나는 볼 수 있는데, 범위를 줄일까요? → 아니, 포항시 전체가 필요해 |
+| M53 | IBTC | 포항시 모든 주민센터의 민원 대기를 한꺼번에 시뮬레이션해줘 | – | – | ADJUST | adjust:regionId | adjust:regionId: 포항시 모든 주민센터를 한꺼번에는 다룰 수 없고 주민센터 한 곳은 볼 수 있는데, 한 곳으로 줄일까요? → 아니, 전부 한꺼번에 봐야 해 |
 | M54 | IBTC | 공영주차장에서 전기차 충전 대기 시간을 보고 싶어 | – | – | REFUSE | – | – |
 | M55 | IBTC | 음식물 쓰레기 수거를 행정동 단위로 돌려줘 | – | – | REFUSE | – | – |
 | M56 | IBTC | 북구 행정동 쓰레기 수거를 3일 동안 돌려줘 | 북구 | 북구 | READY | adjust:simulationDuration | adjust:simulationDuration: 행정동 단위는 7일부터 돌릴 수 있는데, 7일로 늘릴까요? → 그럼 일주일로 해줘 |
