@@ -79,11 +79,11 @@ class PublicMapRegionTest {
         assertEquals("ASSUMED", r.path("provenance").path("dischargeWindow").path("grade").asText());
         assertEquals("OBSERVED", r.path("provenance").path("routeTravelMinutes").path("grade").asText());
         assertTrue(r.path("modelOverrides").path("routeTravelMinutes").asInt() >= OsmRegionResolver.ASSUMED_STOP_MINUTES);
-        // 장량동 수치를 빌린 값은 가정값임을 앞세우고 출처로만 장량동 검증 데이터를 적는다.
+        // 모델 기본값에서 온 값은 공통 가정값이라고 적고, 다른 지역(장량동)의 자료처럼 적지 않는다.
         for (String key : List.of("capacity", "routeTravelMinutes")) {
             String basis = r.path("provenance").path(key).path("basis").asText();
-            assertTrue(basis.contains("가정값(출처: 장량동 검증 데이터의 기준선"), key + ": " + basis);
-            assertFalse(basis.contains("(장량동 기준선"), key + ": " + basis);
+            assertTrue(basis.contains("공통 가정값"), key + ": " + basis);
+            assertFalse(basis.contains("장량동"), key + ": " + basis);
         }
         try (var files = Files.list(cache)) {
             assertTrue(files.anyMatch(p -> p.toString().endsWith(".raw.json")), "조회 원문을 보관한다");
@@ -143,6 +143,13 @@ class PublicMapRegionTest {
         old.put("version", "1.0.0");
         ((ObjectNode) old.get("defaults")).remove("capacity");
         json.writeValue(bundle.toFile(), old);
+        // 조회 원문이 있으면 네트워크 없이 지금 규칙으로 다시 만든다.
+        var rebuilt = resolver(uri -> { throw new IllegalStateException("네트워크를 쓰면 안 됩니다"); }).resolve("덕명동");
+        assertEquals(OsmRegionResolver.Status.RESOLVED, rebuilt.status(), rebuilt.reason());
+        assertTrue(rebuilt.region().path("defaults").has("capacity"));
+        // 원문이 없으면 출처를 확인할 수 없으므로 버리고 다시 받는다.
+        json.writeValue(bundle.toFile(), old);
+        Files.delete(Path.of(bundle.toString().replace(".json", ".raw.json")));
         var again = resolver(replay()).resolve("덕명동");
         assertEquals("fetched", again.reason());
         assertTrue(again.region().path("defaults").has("capacity"));

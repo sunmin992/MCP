@@ -162,6 +162,16 @@ public final class RegionCatalog {
         try {
             JsonNode r = JSON.readTree(file.toFile());
             if (!id.strip().equals(r.path("id").asText())) return null;
+            // 예전 규칙의 묶음은 그대로 쓰지 않는다 — 보관한 조회 원문으로 지금 규칙대로 다시 만들어 고쳐 쓰고,
+            // 원문이 없거나 다시 만들 수 없으면(출처를 확인할 수 없음) 버린다(null → 해석기가 다시 받는다).
+            if (r.path("basis").asText().equals("PUBLIC_MAP_DATA") && !OsmRegionResolver.BUNDLE_VERSION.equals(r.path("version").asText())) {
+                Path rawFile = dir.resolve(key(id) + ".raw.json");
+                JsonNode raw = Files.isRegularFile(rawFile) ? JSON.readTree(rawFile.toFile()) : null;
+                JsonNode rebuilt = OsmRegionResolver.rebuild(id.strip(), raw, r.path("retrievedAt").asText(null));
+                if (rebuilt == null) return null;
+                store(dir, rebuilt, raw);
+                r = JSON.readTree(file.toFile());
+            }
             var wrapper = JSON.createObjectNode().put("schemaVersion", "1.0.0");
             wrapper.putArray("regions").add(r);
             new RegionCatalog(wrapper);
