@@ -297,6 +297,39 @@ class OursTest(unittest.TestCase):
         ag.step(d)
         self.assertNotIn('values', nb.calls[1][0])
 
+    def test_ours_decision_answers_are_not_sent_to_broker(self):
+        # 결정 질문의 답("5대로")은 결정값으로 넘긴다. 거절 뒤 다시 부르는 브로커의 '말한 수 누락' 검사에는 보내지 않는다
+        match = dict(kind='MATCH', serverIds=[BUK], adjustments=[])
+        missing = dict(kind='NEEDS_INPUT', missing=[dict(answerKey='truckCount', question='차량은 몇 대?')])
+        broker = seq(match)
+        ag = agent(broker, llm=FakeLlm(values={'truckCount': 5, 'days': None}), build=seq(missing, BUILT, BUILT))
+        d = dialog()
+        self.assertEqual(ag.step(d)['kind'], 'ASK')
+        d['turns'] += [dict(role='agent', action={'kind': 'ASK'}), dict(role='user', text='5대로')]
+        self.assertEqual(ag.step(d)['kind'], 'READY')
+        d['turns'] += [dict(role='agent', action={'kind': 'READY'}), dict(role='user', text='차량은 6대로')]
+        llm = ag.llm
+        ag.step(d)
+        self.assertEqual(broker.calls[-1][1], [CASE['utterance'], '차량은 6대로'])  # 확인 화면의 고침은 요구일 수 있어 보낸다
+        extract = [c['user'] for c in llm.calls if not {'question', 'values', 'serverId'} & set(c['schema'].get('properties', {}))]
+        self.assertNotIn('5대로', extract[-1].replace('6대로', ''))  # 추출기도 결정 답을 요구로 옮기지 않게 그 턴을 보지 않는다
+        self.assertIn('차량은 6대로', extract[-1])
+
+    def test_ours_mismatch_pins_stated_constraint_and_rebuilds(self):
+        cnt = 'pohang-counter-sim'
+        raw = dict(RAW, domain='civil-service-counter', regionId=None, constraints=[dict(name='민원 창구 수', value=4, unit=None)],
+                   evidence=[dict(field='constraints.민원 창구 수', quote='창구를 4개로')])
+        llm = FakeLlm()
+        llm.__class__ = type('L', (FakeLlm,), {'__call__': lambda self, m, sy, u, sc, t=0: dict(raw)
+                             if 'question' not in sc.get('properties', {}) and 'values' not in sc.get('properties', {})
+                             else FakeLlm.__call__(self, m, sy, u, sc, t)})
+        build = seq(dict(kind='ERROR', message='constraints.counterCount: 요청과 실제 설정 불일치'), BUILT)
+        a = agent(seq(dict(kind='MATCH', serverIds=[cnt], adjustments=[])), llm=llm, build=build).step(dialog())
+        self.assertEqual(a['kind'], 'READY')
+        args = build.calls[1][1]
+        self.assertEqual((args['values'], args['origins'], args['evidence']),
+                         ({'counterCount': 4}, {'counterCount': 'USER'}, {'counterCount': '창구를 4개로'}))
+
     def test_ours_scenario_error_is_retried_once(self):
         err = dict(kind='ERROR', message='HTTP 500: x')
         nb = seq(err, dict(kind='UNCONFIRMED', decisions={}, scenarioId='s'))

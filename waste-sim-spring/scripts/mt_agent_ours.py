@@ -104,16 +104,14 @@ class OursAgent:
         self.defaults = {k: t.get('defaultValue') for k, t in self.tpl.items()}
         self.pending = None  # ('requery'|'choose'|'decision', 자료)
         self.values, self.origins, self.evidence = {}, {}, {}
+        self.value_replies = set()  # 결정 질문의 답으로 읽은 사용자 턴의 번호(확인 화면의 고침은 요구일 수 있어 넣지 않는다) — 브로커의 '말한 수 누락' 검사에 보내지 않는다
         self.ready_keys = None  # 마지막 READY 시나리오의 결정 키. READY 뒤 사용자 턴(거절)에서 고친 값을 읽는다
 
     # ── 한 걸음 ──
     def step(self, dialog):
         self.case, self.calls = dialog['case'], []
         self.users = [t['text'] for t in dialog['turns'] if t['role'] == 'user']
-        # 거절("상관없어")이 보이도록 추출기에는 질문까지 담은 대화 전체를 준다. 서버에는 사용자 발화만 보낸다
-        self.transcript = '\n'.join(
-            f"사용자: {t['text']}" if t['role'] == 'user' else f"질문: {t.get('text') or t['action']['question']}"
-            for t in dialog['turns'] if t['role'] == 'user' or t.get('text') or (t.get('action') or {}).get('question'))
+        self.turns = dialog['turns']
         pending, self.pending = self.pending, None
         if self.ready_keys and dialog['turns'][-1]['role'] == 'user':  # 확인 화면 거절: 고친 값을 읽고 처음부터
             keys, self.ready_keys = self.ready_keys, None
@@ -126,6 +124,26 @@ class OursAgent:
             if kind == 'decision':
                 return self._decided(data)
         return self._query()
+
+    def _transcript(self):
+        """추출기에 줄 대화. 거절("상관없어")이 보이도록 질문까지 담되, 결정값으로 읽은 답과 그 질문은 뺀다
+        (요구는 요구 수준의 턴에서만 만든다. 결정값은 values 로 따로 넘긴다)."""
+        lines, i = [], -1
+        for t in self.turns:
+            if t['role'] == 'user':
+                i += 1
+                if i in self.value_replies:
+                    if lines and lines[-1][1] == 'q':
+                        lines.pop()
+                    continue
+                lines.append((f"사용자: {t['text']}", 'u'))
+            elif t.get('text') or (t.get('action') or {}).get('question'):
+                lines.append((f"질문: {t.get('text') or t['action']['question']}", 'q'))
+        return '\n'.join(x for x, _ in lines)
+
+    def _said(self):
+        """브로커에 보낼 사용자 발화. 결정 질문에 답해 결정값으로 넘긴 턴은 요구 조건이 아니므로 뺀다."""
+        return [u for i, u in enumerate(self.users) if i not in self.value_replies]
 
     def _act(self, **action):
         action['calls'] = self.calls
@@ -145,15 +163,16 @@ class OursAgent:
     # ── 브로커 ──
     def _query(self):
         text = '\n'.join(self.users)
+        self.transcript = self._transcript()
         self.profile = profile(self.llm(self.model, SYSTEM, self.transcript, schema(), TEMP))
-        r = self._tool('find_simulators', self.broker, self.profile, self.users)
+        r = self._tool('find_simulators', self.broker, self.profile, self._said())
         if r['kind'] == 'BLOCKED':  # 서버 메시지만으로 한 번 고친다
             ask = RETRY.format(utterance=self.transcript, message=r['message'],
                                interpretation=json.dumps(to_raw(self.profile), ensure_ascii=False))
             self.profile = profile(self.llm(self.model, SYSTEM, ask, schema(), TEMP))
-            r = self._tool('find_simulators', self.broker, self.profile, self.users)
+            r = self._tool('find_simulators', self.broker, self.profile, self._said())
         if r['kind'] == 'ERROR':  # 살아 있는 서버의 5xx: 한 번 다시 부른다
-            r = self._tool('find_simulators', self.broker, self.profile, self.users)
+            r = self._tool('find_simulators', self.broker, self.profile, self._said())
         if r.get('selection'):
             self.selection = r['selection']
         kind = r['kind']
@@ -205,6 +224,9 @@ class OursAgent:
                 r = self._tool('create_neighborhood_scenario', self.neighborhood, args)
             else:
                 r = self._tool('build_scenario', self.build, mt_tools.PORTS[self.sid], args)
+            if r['kind'] == 'ERROR' and self._pin_stated(r.get('message') or ''):
+                args['values'], args['origins'], args['evidence'] = dict(self.values), dict(self.origins), dict(self.evidence)
+                continue
             if r['kind'] != 'ERROR':
                 break
         if r['kind'] == 'UNCONFIRMED':
@@ -221,6 +243,21 @@ class OursAgent:
             pending = ('requery', None) if 'regionId' in aspects else ('decision', items)  # 지역은 요구부터 다시 만든다
             return self._ask(aspects, dict(missing=items, message=r.get('message')), pending)
         return self._act(kind='ERROR', message=r.get('message'))
+
+    def _pin_stated(self, message):
+        """'constraints.K: 요청과 실제 설정 불일치' 이면 사용자가 말한 제약값을 결정 K 에 넣는다.
+        서버가 이미 말한 제약을 다시 묻고 기본값을 받아 생긴 어긋남이다. 수 제약이 하나일 때만 고친다."""
+        m = re.match(r'constraints\.(\w+): 요청과 실제 설정 불일치', message)
+        cons = [c for c in self.profile['requirements'].get('constraints') or []
+                if isinstance(c, dict) and isinstance(c.get('value'), (int, float)) and not isinstance(c.get('value'), bool)]
+        if not m or len(cons) != 1:  # ponytail: 수 제약이 여럿이면 어느 것인지 몰라 고치지 않는다
+            return False
+        k, v = m.group(1), fit(self.tpl.get((self.sid, m.group(1))), cons[0]['value'])
+        if v is None or self.values.get(k) == v:
+            return False
+        ev = (self.profile['requirements'].get('evidence') or {}).get(f"constraints.{cons[0].get('name')}")
+        self.values[k], self.origins[k], self.evidence[k] = v, 'USER', ev or self.users[0]
+        return True
 
     def _corrected(self, keys):
         reply = self.users[-1]
@@ -242,6 +279,7 @@ class OursAgent:
 
     def _decided(self, items):
         keys, reply = [i['answerKey'] for i in items], self.users[-1]
+        self.value_replies.add(len(self.users) - 1)
         sch = dict(type='object', required=['values'], properties=dict(values=dict(
             type='object', required=keys,
             properties={k: dict(type=['string', 'number', 'boolean', 'array', 'null']) for k in keys})))
