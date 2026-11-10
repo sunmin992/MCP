@@ -4,7 +4,7 @@ import math
 import urllib.error
 import urllib.request
 
-OLLAMA = 'http://localhost:11434'
+OLLAMA = 'http://127.0.0.1:11434'  # localhost 는 Windows 에서 IPv6 를 먼저 시도해 호출마다 약 2초 늦어진다
 
 
 class LlmError(Exception):
