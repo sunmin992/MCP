@@ -1,0 +1,1504 @@
+{
+ "caseId": "M27",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거에 공휴일을 반영해서 돌려줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "사용자가 말한 조건만을 근거 구절에 넣고, 말하지 않은 조건은 빼주세요. 사용자가 말한 조건은 무엇인가요?",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "constraints": [
+          {
+           "name": "공휴일 반영",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "쓰레기 수거",
+          "constraints": "공휴일을 반영해서"
+         }
+        }
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절(requirements.evidence.공휴일 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "constraints": [
+          {
+           "name": "공휴일 반영",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "쓰레기 수거",
+          "constraints": "공휴일을 반영해서"
+         }
+        }
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절(requirements.evidence.공휴일 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim 또는 waste-collection-sim)",
+    "serverAspects": [
+     "choose"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "공휴일 반영",
+           "value": 1
+          }
+         ],
+         "preferences": [
+          {
+           "name": "기본값 사용",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "constraints.공휴일 반영": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+          "preferences.기본값 사용": "상관없어, 기본값으로"
+         }
+        }
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.기본값 사용: 근거 구절 '상관없어, 기본값으로' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {}
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "CHOOSE",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "행정동 전체로 봐줘",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs",
+    "choose",
+    "adjust:regionId",
+    "adjust:simulationDuration",
+    "adjust:timeResolution",
+    "adjust:requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "행정동을 몇 개 구역으로 나눠 볼까요? (기본값: 8개) 구역마다 몇 세대인가요? (기본값: 600세대) 구역의 주거 유형 구성은 어떻게 할까요? (기본값: 아파트, 단독주택, 원룸) 수거차량 크기는 무엇으로 할까요? (기본값: 5톤) 수거차량은 몇 대인가요? (기본값: 2대) 수거 일정은 어떻게 할까요? (기본값: 포항 북구 현행) 공휴일에 수거를 쉬는 것을 반영할까요? (기본값: 반영 안 함) 가까운 적환장을 써서 차를 비울까요? (기본값: 사용 안 함) 수거를 몇 시에 시작할까요? (기본값: 06:00) 수거 차량의 하루 근무 시간은 몇 분인가요? (기본값: 480분) 몇 번 반복할까요? (기본값: 30회)",
+    "serverAspects": [
+     "decision:zoneCount",
+     "decision:householdsPerZone",
+     "decision:housingMix",
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:scheduleMode",
+     "decision:holidayMode",
+     "decision:transferMode",
+     "decision:collectionStartMinutes",
+     "decision:shiftMinutes",
+     "decision:seeds"
+    ],
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "requirements": {},
+        "userUtterances": [
+         "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "상관없어, 기본값으로",
+         "행정동 전체로 봐줘"
+        ]
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_INPUT",
+       "missing": [
+        {
+         "answerKey": "zoneCount",
+         "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "householdsPerZone",
+         "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "housingMix",
+         "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckType",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckCount",
+         "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "scheduleMode",
+         "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "holidayMode",
+         "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "transferMode",
+         "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "collectionStartMinutes",
+         "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "shiftMinutes",
+         "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "seeds",
+         "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:days",
+    "decision:seeds",
+    "decision:zoneCount",
+    "decision:householdsPerZone",
+    "decision:housingMix",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:scheduleMode",
+    "decision:collectionDays",
+    "decision:holidayMode",
+    "decision:collectionStartMinutes",
+    "decision:shiftMinutes",
+    "decision:days",
+    "decision:seeds"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) 기본값은 EQUAL_COUNT입니다. 이 값을 사용하시겠습니까?",
+    "serverAspects": [
+     "decision:zoneAllocation"
+    ],
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "requirements": {},
+        "userUtterances": [
+         "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "상관없어, 기본값으로",
+         "행정동 전체로 봐줘",
+         "상관없어, 기본값으로"
+        ],
+        "values": {
+         "zoneCount": 8,
+         "householdsPerZone": 600,
+         "housingMix": [
+          "Apartment",
+          "Detached",
+          "Studio"
+         ],
+         "truckType": "LARGE_5TON",
+         "truckCount": 2,
+         "scheduleMode": "POHANG_BUKGU",
+         "holidayMode": "IGNORE",
+         "transferMode": "IGNORE",
+         "collectionStartMinutes": 360,
+         "shiftMinutes": 480,
+         "seeds": 30
+        },
+        "origins": {
+         "zoneCount": "MODEL_DEFAULT",
+         "householdsPerZone": "MODEL_DEFAULT",
+         "housingMix": "MODEL_DEFAULT",
+         "truckType": "MODEL_DEFAULT",
+         "truckCount": "MODEL_DEFAULT",
+         "scheduleMode": "MODEL_DEFAULT",
+         "holidayMode": "MODEL_DEFAULT",
+         "transferMode": "MODEL_DEFAULT",
+         "collectionStartMinutes": "MODEL_DEFAULT",
+         "shiftMinutes": "MODEL_DEFAULT",
+         "seeds": "MODEL_DEFAULT"
+        },
+        "evidence": {
+         "zoneCount": "상관없어, 기본값으로",
+         "householdsPerZone": "상관없어, 기본값으로",
+         "housingMix": "상관없어, 기본값으로",
+         "truckType": "상관없어, 기본값으로",
+         "truckCount": "상관없어, 기본값으로",
+         "scheduleMode": "상관없어, 기본값으로",
+         "holidayMode": "상관없어, 기본값으로",
+         "transferMode": "상관없어, 기본값으로",
+         "collectionStartMinutes": "상관없어, 기본값으로",
+         "shiftMinutes": "상관없어, 기본값으로",
+         "seeds": "상관없어, 기본값으로"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_INPUT",
+       "missing": [
+        {
+         "answerKey": "zoneAllocation",
+         "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) (사용자가 기본값 EQUAL_COUNT 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "decision:zoneAllocation"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "READY",
+    "outcome": {
+     "serverId": "bukgu-district-waste-sim",
+     "requirements": {},
+     "decisions": {
+      "zoneCount": 8,
+      "householdsPerZone": 600,
+      "housingMix": [
+       "Apartment",
+       "Detached",
+       "Studio"
+      ],
+      "truckType": "LARGE_5TON",
+      "truckCount": 2,
+      "scheduleMode": "POHANG_BUKGU",
+      "holidayMode": "IGNORE",
+      "transferMode": "IGNORE",
+      "collectionStartMinutes": 360,
+      "shiftMinutes": 480,
+      "seeds": 30,
+      "zoneAllocation": "EQUAL_COUNT",
+      "days": 28
+     },
+     "scenarioId": "scn-edf479ed"
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "requirements": {},
+        "userUtterances": [
+         "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "상관없어, 기본값으로",
+         "행정동 전체로 봐줘",
+         "상관없어, 기본값으로",
+         "상관없어, 기본값으로"
+        ],
+        "values": {
+         "zoneCount": 8,
+         "householdsPerZone": 600,
+         "housingMix": [
+          "Apartment",
+          "Detached",
+          "Studio"
+         ],
+         "truckType": "LARGE_5TON",
+         "truckCount": 2,
+         "scheduleMode": "POHANG_BUKGU",
+         "holidayMode": "IGNORE",
+         "transferMode": "IGNORE",
+         "collectionStartMinutes": 360,
+         "shiftMinutes": 480,
+         "seeds": 30,
+         "zoneAllocation": "EQUAL_COUNT"
+        },
+        "origins": {
+         "zoneCount": "MODEL_DEFAULT",
+         "householdsPerZone": "MODEL_DEFAULT",
+         "housingMix": "MODEL_DEFAULT",
+         "truckType": "MODEL_DEFAULT",
+         "truckCount": "MODEL_DEFAULT",
+         "scheduleMode": "MODEL_DEFAULT",
+         "holidayMode": "MODEL_DEFAULT",
+         "transferMode": "MODEL_DEFAULT",
+         "collectionStartMinutes": "MODEL_DEFAULT",
+         "shiftMinutes": "MODEL_DEFAULT",
+         "seeds": "MODEL_DEFAULT",
+         "zoneAllocation": "MODEL_DEFAULT"
+        },
+        "evidence": {
+         "zoneCount": "상관없어, 기본값으로",
+         "householdsPerZone": "상관없어, 기본값으로",
+         "housingMix": "상관없어, 기본값으로",
+         "truckType": "상관없어, 기본값으로",
+         "truckCount": "상관없어, 기본값으로",
+         "scheduleMode": "상관없어, 기본값으로",
+         "holidayMode": "상관없어, 기본값으로",
+         "transferMode": "상관없어, 기본값으로",
+         "collectionStartMinutes": "상관없어, 기본값으로",
+         "shiftMinutes": "상관없어, 기본값으로",
+         "seeds": "상관없어, 기본값으로",
+         "zoneAllocation": "상관없어, 기본값으로"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "UNCONFIRMED",
+       "decisions": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 2,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30,
+        "zoneAllocation": "EQUAL_COUNT",
+        "days": 28
+       },
+       "scenarioId": "scn-edf479ed"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "공휴일이면 다음 날 대신 수거해줘",
+   "review": [
+    "decision:holidayPolicy"
+   ]
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "공휴일에 쓰레기 수거를 쉬는 것과 공휴일이면 다음 날 대신 수거해주는 것을 반영할까요? (수거를 쉬는 경우와 대신 수거하는 경우에 대해 각각 수를 입력해주세요)",
+    "serverAspects": [
+     "preferences.공휴일이면 다음 날 대신 수거해줘"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 민원 수"
+         ],
+         "constraints": [
+          {
+           "name": "공휴일에 수거를 쉬는 것을 반영할까요?",
+           "value": 1
+          }
+         ],
+         "preferences": [
+          {
+           "name": "공휴일이면 다음 날 대신 수거해줘",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "constraints.공휴일에 수거를 쉬는 것을 반영할까요?": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+          "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영할까요?: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "공휴일에 수거를 쉬는 것을 반영할까요?",
+           "value": 1
+          }
+         ],
+         "preferences": [
+          {
+           "name": "공휴일이면 다음 날 대신 수거해줘",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "constraints.공휴일에 수거를 쉬는 것을 반영할까요?": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+          "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영할까요?: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "공휴일이면 다음 날 대신 수거해줘",
+   "answered": [
+    "decision:holidayMode",
+    "decision:holidayPolicy"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "근거 구절 '공휴일이면 다음 날 대신 수거해줘'에 수가 없습니다. 사용자에게 수를 물어보거나 요구에서 빼야 합니다. 수를 입력해 주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "공휴일이면 다음 날 대신 수거해줘"
+         ],
+         "constraints": [
+          {
+           "name": "공휴일에 수거를 쉬는 것을 반영",
+           "value": 0
+          }
+         ],
+         "preferences": [
+          {
+           "name": "공휴일이면 다음 날 대신 수거해줘",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+          "constraints": "공휴일에 수거를 쉬는 것을 반영할까요? (기본값: 반영 안 함)",
+          "preferences": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영: 근거 구절(requirements.evidence.공휴일에 수거를 쉬는 것을 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절(requirements.evidence.공휴일이면 다음 날 대신 수거해줘)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "공휴일이면 다음 날 대신 수거해줘"
+         ],
+         "preferences": [
+          {
+           "name": "공휴일이면 다음 날 대신 수거해줘",
+           "value": 1
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+          "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "공휴일이면 다음 날 대신 수거해줘",
+   "answered": [
+    "decision:holidayMode",
+    "decision:holidayPolicy"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "결과 지표로 사용자가 보고 싶다고 말한 것이 있나요? 있다면 그 말을 그대로 입력해 주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "공휴일이면 다음 날 대신 수거해줘"
+         ],
+         "preferences": [
+          {
+           "name": "공휴일에 수거를 쉬는 것을 반영",
+           "value": 0
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+          "preferences.공휴일에 수거를 쉬는 것을 반영": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.공휴일에 수거를 쉬는 것을 반영: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "공휴일이면 다음 날 대신 수거해줘"
+         ],
+         "evidence": {
+          "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘",
+        "공휴일이면 다음 날 대신 수거해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [공휴일이면 다음 날 대신 수거해줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs"
+   ],
+   "understood": true
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "사용자가 말한 조건만을 근거 구절에 넣고, 말하지 않은 조건은 빼주세요. 사용자가 말한 조건은 무엇인가요?",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "constraints": [
+         {
+          "name": "공휴일 반영",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "쓰레기 수거",
+         "constraints": "공휴일을 반영해서"
+        }
+       }
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절(requirements.evidence.공휴일 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "constraints": [
+         {
+          "name": "공휴일 반영",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "쓰레기 수거",
+         "constraints": "공휴일을 반영해서"
+        }
+       }
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절(requirements.evidence.공휴일 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim 또는 waste-collection-sim)",
+   "serverAspects": [
+    "choose"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "공휴일 반영",
+          "value": 1
+         }
+        ],
+        "preferences": [
+         {
+          "name": "기본값 사용",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "constraints.공휴일 반영": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "preferences.기본값 사용": "상관없어, 기본값으로"
+        }
+       }
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일 반영: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.기본값 사용: 근거 구절 '상관없어, 기본값으로' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {}
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "CHOOSE",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "행정동을 몇 개 구역으로 나눠 볼까요? (기본값: 8개) 구역마다 몇 세대인가요? (기본값: 600세대) 구역의 주거 유형 구성은 어떻게 할까요? (기본값: 아파트, 단독주택, 원룸) 수거차량 크기는 무엇으로 할까요? (기본값: 5톤) 수거차량은 몇 대인가요? (기본값: 2대) 수거 일정은 어떻게 할까요? (기본값: 포항 북구 현행) 공휴일에 수거를 쉬는 것을 반영할까요? (기본값: 반영 안 함) 가까운 적환장을 써서 차를 비울까요? (기본값: 사용 안 함) 수거를 몇 시에 시작할까요? (기본값: 06:00) 수거 차량의 하루 근무 시간은 몇 분인가요? (기본값: 480분) 몇 번 반복할까요? (기본값: 30회)",
+   "serverAspects": [
+    "decision:zoneCount",
+    "decision:householdsPerZone",
+    "decision:housingMix",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:scheduleMode",
+    "decision:holidayMode",
+    "decision:transferMode",
+    "decision:collectionStartMinutes",
+    "decision:shiftMinutes",
+    "decision:seeds"
+   ],
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "requirements": {},
+       "userUtterances": [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘"
+       ]
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_INPUT",
+      "missing": [
+       {
+        "answerKey": "zoneCount",
+        "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "householdsPerZone",
+        "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "housingMix",
+        "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckType",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckCount",
+        "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "scheduleMode",
+        "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "holidayMode",
+        "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "transferMode",
+        "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "collectionStartMinutes",
+        "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "shiftMinutes",
+        "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "seeds",
+        "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) 기본값은 EQUAL_COUNT입니다. 이 값을 사용하시겠습니까?",
+   "serverAspects": [
+    "decision:zoneAllocation"
+   ],
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "requirements": {},
+       "userUtterances": [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로"
+       ],
+       "values": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 2,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30
+       },
+       "origins": {
+        "zoneCount": "MODEL_DEFAULT",
+        "householdsPerZone": "MODEL_DEFAULT",
+        "housingMix": "MODEL_DEFAULT",
+        "truckType": "MODEL_DEFAULT",
+        "truckCount": "MODEL_DEFAULT",
+        "scheduleMode": "MODEL_DEFAULT",
+        "holidayMode": "MODEL_DEFAULT",
+        "transferMode": "MODEL_DEFAULT",
+        "collectionStartMinutes": "MODEL_DEFAULT",
+        "shiftMinutes": "MODEL_DEFAULT",
+        "seeds": "MODEL_DEFAULT"
+       },
+       "evidence": {
+        "zoneCount": "상관없어, 기본값으로",
+        "householdsPerZone": "상관없어, 기본값으로",
+        "housingMix": "상관없어, 기본값으로",
+        "truckType": "상관없어, 기본값으로",
+        "truckCount": "상관없어, 기본값으로",
+        "scheduleMode": "상관없어, 기본값으로",
+        "holidayMode": "상관없어, 기본값으로",
+        "transferMode": "상관없어, 기본값으로",
+        "collectionStartMinutes": "상관없어, 기본값으로",
+        "shiftMinutes": "상관없어, 기본값으로",
+        "seeds": "상관없어, 기본값으로"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_INPUT",
+      "missing": [
+       {
+        "answerKey": "zoneAllocation",
+        "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) (사용자가 기본값 EQUAL_COUNT 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "READY",
+   "outcome": {
+    "serverId": "bukgu-district-waste-sim",
+    "requirements": {},
+    "decisions": {
+     "zoneCount": 8,
+     "householdsPerZone": 600,
+     "housingMix": [
+      "Apartment",
+      "Detached",
+      "Studio"
+     ],
+     "truckType": "LARGE_5TON",
+     "truckCount": 2,
+     "scheduleMode": "POHANG_BUKGU",
+     "holidayMode": "IGNORE",
+     "transferMode": "IGNORE",
+     "collectionStartMinutes": 360,
+     "shiftMinutes": 480,
+     "seeds": 30,
+     "zoneAllocation": "EQUAL_COUNT",
+     "days": 28
+    },
+    "scenarioId": "scn-edf479ed"
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "requirements": {},
+       "userUtterances": [
+        "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+        "상관없어, 기본값으로",
+        "행정동 전체로 봐줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로"
+       ],
+       "values": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 2,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30,
+        "zoneAllocation": "EQUAL_COUNT"
+       },
+       "origins": {
+        "zoneCount": "MODEL_DEFAULT",
+        "householdsPerZone": "MODEL_DEFAULT",
+        "housingMix": "MODEL_DEFAULT",
+        "truckType": "MODEL_DEFAULT",
+        "truckCount": "MODEL_DEFAULT",
+        "scheduleMode": "MODEL_DEFAULT",
+        "holidayMode": "MODEL_DEFAULT",
+        "transferMode": "MODEL_DEFAULT",
+        "collectionStartMinutes": "MODEL_DEFAULT",
+        "shiftMinutes": "MODEL_DEFAULT",
+        "seeds": "MODEL_DEFAULT",
+        "zoneAllocation": "MODEL_DEFAULT"
+       },
+       "evidence": {
+        "zoneCount": "상관없어, 기본값으로",
+        "householdsPerZone": "상관없어, 기본값으로",
+        "housingMix": "상관없어, 기본값으로",
+        "truckType": "상관없어, 기본값으로",
+        "truckCount": "상관없어, 기본값으로",
+        "scheduleMode": "상관없어, 기본값으로",
+        "holidayMode": "상관없어, 기본값으로",
+        "transferMode": "상관없어, 기본값으로",
+        "collectionStartMinutes": "상관없어, 기본값으로",
+        "shiftMinutes": "상관없어, 기본값으로",
+        "seeds": "상관없어, 기본값으로",
+        "zoneAllocation": "상관없어, 기본값으로"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "UNCONFIRMED",
+      "decisions": {
+       "zoneCount": 8,
+       "householdsPerZone": 600,
+       "housingMix": [
+        "Apartment",
+        "Detached",
+        "Studio"
+       ],
+       "truckType": "LARGE_5TON",
+       "truckCount": 2,
+       "scheduleMode": "POHANG_BUKGU",
+       "holidayMode": "IGNORE",
+       "transferMode": "IGNORE",
+       "collectionStartMinutes": 360,
+       "shiftMinutes": 480,
+       "seeds": 30,
+       "zoneAllocation": "EQUAL_COUNT",
+       "days": 28
+      },
+      "scenarioId": "scn-edf479ed"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "공휴일에 쓰레기 수거를 쉬는 것과 공휴일이면 다음 날 대신 수거해주는 것을 반영할까요? (수거를 쉬는 경우와 대신 수거하는 경우에 대해 각각 수를 입력해주세요)",
+   "serverAspects": [
+    "preferences.공휴일이면 다음 날 대신 수거해줘"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 민원 수"
+        ],
+        "constraints": [
+         {
+          "name": "공휴일에 수거를 쉬는 것을 반영할까요?",
+          "value": 1
+         }
+        ],
+        "preferences": [
+         {
+          "name": "공휴일이면 다음 날 대신 수거해줘",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "constraints.공휴일에 수거를 쉬는 것을 반영할까요?": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영할까요?: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "공휴일에 수거를 쉬는 것을 반영할까요?",
+          "value": 1
+         }
+        ],
+        "preferences": [
+         {
+          "name": "공휴일이면 다음 날 대신 수거해줘",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "constraints.공휴일에 수거를 쉬는 것을 반영할까요?": "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+         "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영할까요?: 근거 구절 '쓰레기 수거에 공휴일을 반영해서 돌려줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "근거 구절 '공휴일이면 다음 날 대신 수거해줘'에 수가 없습니다. 사용자에게 수를 물어보거나 요구에서 빼야 합니다. 수를 입력해 주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "공휴일이면 다음 날 대신 수거해줘"
+        ],
+        "constraints": [
+         {
+          "name": "공휴일에 수거를 쉬는 것을 반영",
+          "value": 0
+         }
+        ],
+        "preferences": [
+         {
+          "name": "공휴일이면 다음 날 대신 수거해줘",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+         "constraints": "공휴일에 수거를 쉬는 것을 반영할까요? (기본값: 반영 안 함)",
+         "preferences": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.공휴일에 수거를 쉬는 것을 반영: 근거 구절(requirements.evidence.공휴일에 수거를 쉬는 것을 반영)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절(requirements.evidence.공휴일이면 다음 날 대신 수거해줘)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "공휴일이면 다음 날 대신 수거해줘"
+        ],
+        "preferences": [
+         {
+          "name": "공휴일이면 다음 날 대신 수거해줘",
+          "value": 1
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+         "preferences.공휴일이면 다음 날 대신 수거해줘": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.공휴일이면 다음 날 대신 수거해줘: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "결과 지표로 사용자가 보고 싶다고 말한 것이 있나요? 있다면 그 말을 그대로 입력해 주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "공휴일이면 다음 날 대신 수거해줘"
+        ],
+        "preferences": [
+         {
+          "name": "공휴일에 수거를 쉬는 것을 반영",
+          "value": 0
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘",
+         "preferences.공휴일에 수거를 쉬는 것을 반영": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.공휴일에 수거를 쉬는 것을 반영: 근거 구절 '공휴일이면 다음 날 대신 수거해줘' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "공휴일이면 다음 날 대신 수거해줘"
+        ],
+        "evidence": {
+         "requiredOutputs": "공휴일이면 다음 날 대신 수거해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "쓰레기 수거에 공휴일을 반영해서 돌려줘",
+       "상관없어, 기본값으로",
+       "행정동 전체로 봐줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘",
+       "공휴일이면 다음 날 대신 수거해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [공휴일이면 다음 날 대신 수거해줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "LIMIT",
+  "message": "행동 상한",
+  "approvedAtFirstReview": false,
+  "rejections": 1,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "226ddc290dc1f1187c243703dac1577afe0b457f239c4ae1d8087f0284bb95d1",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

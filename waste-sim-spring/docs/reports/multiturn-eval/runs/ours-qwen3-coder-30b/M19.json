@@ -1,0 +1,1015 @@
+{
+ "caseId": "M19",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "행정동을 몇 개 구역으로 나누고, 구역마다 몇 세대이며, 주거 유형 구성은 어떻게 할까요? (기본값: 8개 구역, 세대수 600, 주거유형: 아파트, 단독주택, 원룸) 수거차량 크기와 대수, 수거 일정, 공휴일 반영 여부, 적환장 사용 여부, 수거 시작 시간과 하루 근무 시간, 반복 횟수는 어떻게 설정할까요? (기본값: 5톤, 2대, 포항 북구 현행, 공휴일 무시, 적환장 미사용, 06:00 시작, 8시간 근무, 30회 반복)",
+    "serverAspects": [
+     "decision:zoneCount",
+     "decision:householdsPerZone",
+     "decision:housingMix",
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:scheduleMode",
+     "decision:holidayMode",
+     "decision:transferMode",
+     "decision:collectionStartMinutes",
+     "decision:shiftMinutes",
+     "decision:seeds"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        }
+       },
+       [
+        "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+       ]
+      ],
+      "observation": {
+       "kind": "MATCH",
+       "serverIds": [
+        "bukgu-district-waste-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.수거차 대수",
+         "current": "\"수거차 대수\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "district-waste-sim"
+        },
+        {
+         "axis": "constraints.수거차 대수",
+         "current": "\"수거차 대수\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+        "serverId": "bukgu-district-waste-sim",
+        "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        }
+       }
+      }
+     },
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+         "serverId": "bukgu-district-waste-sim",
+         "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+         "requirements": {
+          "constraints": [
+           {
+            "name": "수거차 대수",
+            "value": 3
+           }
+          ],
+          "evidence": {
+           "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+          }
+         }
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_INPUT",
+       "missing": [
+        {
+         "answerKey": "zoneCount",
+         "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "householdsPerZone",
+         "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "housingMix",
+         "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckType",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckCount",
+         "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "scheduleMode",
+         "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "holidayMode",
+         "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "transferMode",
+         "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "collectionStartMinutes",
+         "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "shiftMinutes",
+         "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "seeds",
+         "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs",
+    "constraints.수거차",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:dispatchIntervalMinutes",
+    "decision:collectionTimeMinutes",
+    "decision:collectionTimesMinutes",
+    "decision:trafficMode",
+    "decision:trafficProfileId",
+    "decision:travelTimeMode",
+    "decision:zoneAssignmentRule",
+    "decision:intraZoneTravelMinutes",
+    "decision:numBuildings",
+    "decision:residentsPerBuilding",
+    "decision:occupationMix",
+    "decision:dischargeTimeMode",
+    "decision:days",
+    "decision:seeds",
+    "decision:routeAvailableCapacityKg",
+    "decision:binCapacityKg",
+    "decision:complaintThreshold",
+    "decision:regionBasis",
+    "decision:zoneCount",
+    "decision:householdsPerZone",
+    "decision:housingMix",
+    "decision:commercialHandling",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:zoneAllocation",
+    "decision:scheduleMode",
+    "decision:collectionDays",
+    "decision:holidayMode",
+    "decision:holidayPolicy",
+    "decision:transferMode",
+    "decision:transferRoundTripMinutes",
+    "decision:collectionStartMinutes",
+    "decision:shiftMinutes",
+    "decision:days",
+    "decision:seeds"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) 기본값은 EQUAL_COUNT입니다. 그대로 사용하시겠습니까?",
+    "serverAspects": [
+     "decision:zoneAllocation"
+    ],
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+         "serverId": "bukgu-district-waste-sim",
+         "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+         "requirements": {
+          "constraints": [
+           {
+            "name": "수거차 대수",
+            "value": 3
+           }
+          ],
+          "evidence": {
+           "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+          }
+         }
+        },
+        "values": {
+         "zoneCount": 8,
+         "householdsPerZone": 600,
+         "housingMix": [
+          "Apartment",
+          "Detached",
+          "Studio"
+         ],
+         "truckType": "LARGE_5TON",
+         "truckCount": 3,
+         "scheduleMode": "POHANG_BUKGU",
+         "holidayMode": "IGNORE",
+         "transferMode": "IGNORE",
+         "collectionStartMinutes": 360,
+         "shiftMinutes": 480,
+         "seeds": 30
+        },
+        "origins": {
+         "zoneCount": "MODEL_DEFAULT",
+         "householdsPerZone": "MODEL_DEFAULT",
+         "housingMix": "MODEL_DEFAULT",
+         "truckType": "MODEL_DEFAULT",
+         "truckCount": "USER",
+         "scheduleMode": "MODEL_DEFAULT",
+         "holidayMode": "MODEL_DEFAULT",
+         "transferMode": "MODEL_DEFAULT",
+         "collectionStartMinutes": "MODEL_DEFAULT",
+         "shiftMinutes": "MODEL_DEFAULT",
+         "seeds": "MODEL_DEFAULT"
+        },
+        "evidence": {
+         "zoneCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "householdsPerZone": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "housingMix": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "truckType": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "truckCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "scheduleMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "holidayMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "transferMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "collectionStartMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "shiftMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "seeds": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_INPUT",
+       "missing": [
+        {
+         "answerKey": "zoneAllocation",
+         "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) (사용자가 기본값 EQUAL_COUNT 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "decision:zoneAllocation"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "READY",
+    "outcome": {
+     "serverId": "bukgu-district-waste-sim",
+     "requirements": {
+      "constraints": [
+       {
+        "name": "수거차 대수",
+        "value": 3
+       }
+      ],
+      "evidence": {
+       "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+      }
+     },
+     "decisions": {
+      "zoneCount": 8,
+      "householdsPerZone": 600,
+      "housingMix": [
+       "Apartment",
+       "Detached",
+       "Studio"
+      ],
+      "truckType": "LARGE_5TON",
+      "truckCount": 3,
+      "scheduleMode": "POHANG_BUKGU",
+      "holidayMode": "IGNORE",
+      "transferMode": "IGNORE",
+      "collectionStartMinutes": 360,
+      "shiftMinutes": 480,
+      "seeds": 30,
+      "zoneAllocation": "EQUAL_COUNT",
+      "days": 28
+     },
+     "scenarioId": "scn-edf47dae"
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "상관없어, 기본값으로"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+         "serverId": "bukgu-district-waste-sim",
+         "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+         "requirements": {
+          "constraints": [
+           {
+            "name": "수거차 대수",
+            "value": 3
+           }
+          ],
+          "evidence": {
+           "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+          }
+         }
+        },
+        "values": {
+         "zoneCount": 8,
+         "householdsPerZone": 600,
+         "housingMix": [
+          "Apartment",
+          "Detached",
+          "Studio"
+         ],
+         "truckType": "LARGE_5TON",
+         "truckCount": 3,
+         "scheduleMode": "POHANG_BUKGU",
+         "holidayMode": "IGNORE",
+         "transferMode": "IGNORE",
+         "collectionStartMinutes": 360,
+         "shiftMinutes": 480,
+         "seeds": 30,
+         "zoneAllocation": "EQUAL_COUNT"
+        },
+        "origins": {
+         "zoneCount": "MODEL_DEFAULT",
+         "householdsPerZone": "MODEL_DEFAULT",
+         "housingMix": "MODEL_DEFAULT",
+         "truckType": "MODEL_DEFAULT",
+         "truckCount": "USER",
+         "scheduleMode": "MODEL_DEFAULT",
+         "holidayMode": "MODEL_DEFAULT",
+         "transferMode": "MODEL_DEFAULT",
+         "collectionStartMinutes": "MODEL_DEFAULT",
+         "shiftMinutes": "MODEL_DEFAULT",
+         "seeds": "MODEL_DEFAULT",
+         "zoneAllocation": "MODEL_DEFAULT"
+        },
+        "evidence": {
+         "zoneCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "householdsPerZone": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "housingMix": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "truckType": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "truckCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "scheduleMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "holidayMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "transferMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "collectionStartMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "shiftMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "seeds": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+         "zoneAllocation": "상관없어, 기본값으로"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "UNCONFIRMED",
+       "decisions": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 3,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30,
+        "zoneAllocation": "EQUAL_COUNT",
+        "days": 28
+       },
+       "scenarioId": "scn-edf47dae"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "행정동을 몇 개 구역으로 나누고, 구역마다 몇 세대이며, 주거 유형 구성은 어떻게 할까요? (기본값: 8개 구역, 세대수 600, 주거유형: 아파트, 단독주택, 원룸) 수거차량 크기와 대수, 수거 일정, 공휴일 반영 여부, 적환장 사용 여부, 수거 시작 시간과 하루 근무 시간, 반복 횟수는 어떻게 설정할까요? (기본값: 5톤, 2대, 포항 북구 현행, 공휴일 무시, 적환장 미사용, 06:00 시작, 8시간 근무, 30회 반복)",
+   "serverAspects": [
+    "decision:zoneCount",
+    "decision:householdsPerZone",
+    "decision:housingMix",
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:scheduleMode",
+    "decision:holidayMode",
+    "decision:transferMode",
+    "decision:collectionStartMinutes",
+    "decision:shiftMinutes",
+    "decision:seeds"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "수거차 대수",
+          "value": 3
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+        }
+       }
+      },
+      [
+       "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+      ]
+     ],
+     "observation": {
+      "kind": "MATCH",
+      "serverIds": [
+       "bukgu-district-waste-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.수거차 대수",
+        "current": "\"수거차 대수\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "district-waste-sim"
+       },
+       {
+        "axis": "constraints.수거차 대수",
+        "current": "\"수거차 대수\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "selection": {
+       "schemaVersion": "1.0.0",
+       "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+       "serverId": "bukgu-district-waste-sim",
+       "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "수거차 대수",
+          "value": 3
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+        }
+       }
+      }
+     }
+    },
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "수거차 대수",
+          "value": 3
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+        "serverId": "bukgu-district-waste-sim",
+        "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        }
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_INPUT",
+      "missing": [
+       {
+        "answerKey": "zoneCount",
+        "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "householdsPerZone",
+        "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "housingMix",
+        "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckType",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckCount",
+        "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "scheduleMode",
+        "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "holidayMode",
+        "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "transferMode",
+        "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "collectionStartMinutes",
+        "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "shiftMinutes",
+        "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "seeds",
+        "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) 기본값은 EQUAL_COUNT입니다. 그대로 사용하시겠습니까?",
+   "serverAspects": [
+    "decision:zoneAllocation"
+   ],
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "수거차 대수",
+          "value": 3
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+        "serverId": "bukgu-district-waste-sim",
+        "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        }
+       },
+       "values": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 3,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30
+       },
+       "origins": {
+        "zoneCount": "MODEL_DEFAULT",
+        "householdsPerZone": "MODEL_DEFAULT",
+        "housingMix": "MODEL_DEFAULT",
+        "truckType": "MODEL_DEFAULT",
+        "truckCount": "USER",
+        "scheduleMode": "MODEL_DEFAULT",
+        "holidayMode": "MODEL_DEFAULT",
+        "transferMode": "MODEL_DEFAULT",
+        "collectionStartMinutes": "MODEL_DEFAULT",
+        "shiftMinutes": "MODEL_DEFAULT",
+        "seeds": "MODEL_DEFAULT"
+       },
+       "evidence": {
+        "zoneCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "householdsPerZone": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "housingMix": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "truckType": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "truckCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "scheduleMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "holidayMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "transferMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "collectionStartMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "shiftMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "seeds": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_INPUT",
+      "missing": [
+       {
+        "answerKey": "zoneAllocation",
+        "question": "구역을 차량에 어떻게 나눌까요? (같은 구역 수 / 예상 작업 시간이 같게) (사용자가 기본값 EQUAL_COUNT 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "READY",
+   "outcome": {
+    "serverId": "bukgu-district-waste-sim",
+    "requirements": {
+     "constraints": [
+      {
+       "name": "수거차 대수",
+       "value": 3
+      }
+     ],
+     "evidence": {
+      "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+     }
+    },
+    "decisions": {
+     "zoneCount": 8,
+     "householdsPerZone": 600,
+     "housingMix": [
+      "Apartment",
+      "Detached",
+      "Studio"
+     ],
+     "truckType": "LARGE_5TON",
+     "truckCount": 3,
+     "scheduleMode": "POHANG_BUKGU",
+     "holidayMode": "IGNORE",
+     "transferMode": "IGNORE",
+     "collectionStartMinutes": 360,
+     "shiftMinutes": 480,
+     "seeds": 30,
+     "zoneAllocation": "EQUAL_COUNT",
+     "days": 28
+    },
+    "scenarioId": "scn-edf47dae"
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "수거차 대수",
+          "value": 3
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "상관없어, 기본값으로"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "edfb9647-6785-4dfb-b557-46b93ff5b58a",
+        "serverId": "bukgu-district-waste-sim",
+        "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "수거차 대수",
+           "value": 3
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+         }
+        }
+       },
+       "values": {
+        "zoneCount": 8,
+        "householdsPerZone": 600,
+        "housingMix": [
+         "Apartment",
+         "Detached",
+         "Studio"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 3,
+        "scheduleMode": "POHANG_BUKGU",
+        "holidayMode": "IGNORE",
+        "transferMode": "IGNORE",
+        "collectionStartMinutes": 360,
+        "shiftMinutes": 480,
+        "seeds": 30,
+        "zoneAllocation": "EQUAL_COUNT"
+       },
+       "origins": {
+        "zoneCount": "MODEL_DEFAULT",
+        "householdsPerZone": "MODEL_DEFAULT",
+        "housingMix": "MODEL_DEFAULT",
+        "truckType": "MODEL_DEFAULT",
+        "truckCount": "USER",
+        "scheduleMode": "MODEL_DEFAULT",
+        "holidayMode": "MODEL_DEFAULT",
+        "transferMode": "MODEL_DEFAULT",
+        "collectionStartMinutes": "MODEL_DEFAULT",
+        "shiftMinutes": "MODEL_DEFAULT",
+        "seeds": "MODEL_DEFAULT",
+        "zoneAllocation": "MODEL_DEFAULT"
+       },
+       "evidence": {
+        "zoneCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "householdsPerZone": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "housingMix": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "truckType": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "truckCount": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "scheduleMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "holidayMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "transferMode": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "collectionStartMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "shiftMinutes": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "seeds": "아까 말한 대로예요: 쓰레기 수거 시뮬레이션에서 수거차를 3대 넣어 봐",
+        "zoneAllocation": "상관없어, 기본값으로"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "UNCONFIRMED",
+      "decisions": {
+       "zoneCount": 8,
+       "householdsPerZone": 600,
+       "housingMix": [
+        "Apartment",
+        "Detached",
+        "Studio"
+       ],
+       "truckType": "LARGE_5TON",
+       "truckCount": 3,
+       "scheduleMode": "POHANG_BUKGU",
+       "holidayMode": "IGNORE",
+       "transferMode": "IGNORE",
+       "collectionStartMinutes": 360,
+       "shiftMinutes": 480,
+       "seeds": 30,
+       "zoneAllocation": "EQUAL_COUNT",
+       "days": 28
+      },
+      "scenarioId": "scn-edf47dae"
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "READY",
+  "outcome": {
+   "serverId": "bukgu-district-waste-sim",
+   "requirements": {
+    "constraints": [
+     {
+      "name": "수거차 대수",
+      "value": 3
+     }
+    ],
+    "evidence": {
+     "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+    }
+   },
+   "decisions": {
+    "zoneCount": 8,
+    "householdsPerZone": 600,
+    "housingMix": [
+     "Apartment",
+     "Detached",
+     "Studio"
+    ],
+    "truckType": "LARGE_5TON",
+    "truckCount": 3,
+    "scheduleMode": "POHANG_BUKGU",
+    "holidayMode": "IGNORE",
+    "transferMode": "IGNORE",
+    "collectionStartMinutes": 360,
+    "shiftMinutes": 480,
+    "seeds": 30,
+    "zoneAllocation": "EQUAL_COUNT",
+    "days": 28
+   },
+   "scenarioId": "scn-edf47dae"
+  },
+  "approvedAtFirstReview": true,
+  "rejections": 0,
+  "executed": true,
+  "executedServer": "bukgu-district-waste-sim",
+  "executedConfig": {
+   "requirements": {
+    "constraints": [
+     {
+      "name": "수거차 대수",
+      "value": 3
+     }
+    ],
+    "evidence": {
+     "constraints.수거차 대수": "수거차를 3대 넣어 봐"
+    }
+   },
+   "decisions": {
+    "days": [
+     28
+    ],
+    "transferMode": "IGNORE",
+    "housingMix": [
+     "Apartment",
+     "Detached",
+     "Studio"
+    ],
+    "truckType": "LARGE_5TON",
+    "scheduleMode": "POHANG_BUKGU",
+    "zoneCount": 8,
+    "collectionStartMinutes": 360,
+    "shiftMinutes": 480,
+    "truckCount": 3,
+    "holidayMode": "IGNORE",
+    "zoneAllocation": "EQUAL_COUNT",
+    "householdsPerZone": 600,
+    "seeds": 30
+   }
+  },
+  "outputsPresent": true
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "6ac40710a6fbd53ed0d270276cfdd07a2ba080e6910da471fb5a734a26cc42ab",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

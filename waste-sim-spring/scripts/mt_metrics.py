@@ -322,7 +322,8 @@ def main(argv=None):
     t = calibrate_threshold(dev)
     result = dict(
         threshold=t, thresholdSource=threshold_source(dev),
-        notes=['형제 시뮬레이터 사례의 outputsPresent 는 하네스가 카드의 모든 지표를 관측으로 넘긴 것이다(primary.successHarnessObserved)',
+        notes=['success/successRate는 요청–실행 일치(설정·실행·지표 제공) 성공이며 사용자 목적 달성·이해·의사결정 개선을 평가하지 않는다. 사용자 시뮬레이터의 승인은 실제 사용자 이해의 근거가 아니다.',
+               '형제 시뮬레이터 사례의 outputsPresent 는 하네스가 카드의 모든 지표를 관측으로 넘긴 것이다(primary.successHarnessObserved)',
                '근거 검사는 C 에만 걸린다(A · B 는 origins 를 USER 로 적는다)',
                'infraSuspect: 끝 메시지 · runError 에 "응답 시간 초과" 가 있는 사례. successRateExclInfra 는 보조 지표',
                '기본값 목록(offered) 경로는 C 에만 있어 그 답 턴은 ease 에서 빼고 offeredTurns 로 따로 센다',

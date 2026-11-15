@@ -34,10 +34,19 @@ public final class RequirementEvidence {
     private static final List<String> PREFERENCE_WORDS = List.of("가능하면", "가능한한", "가급적", "되도록", "웬만하면", "좋겠", "이왕이면", "선호");
 
     public static EvidenceGuard.Result check(JsonNode requirements, List<String> utterances) {
+        return check(requirements, utterances, List.of());
+    }
+
+    /**
+     * @param stated 요구 밖에서 사용자 말을 옮긴 칸(규모 · 거주민 · 환경 조건 · 목적 등). 여기 든 수도 요구에 쓰인 것으로 본다
+     */
+    public static EvidenceGuard.Result check(JsonNode requirements, List<String> utterances, List<String> stated) {
         List<String> blocks = new ArrayList<>();
         List<String> unverified = new ArrayList<>();
-        if (requirements == null || !requirements.isObject()) return new EvidenceGuard.Result(blocks, unverified);
+        if (requirements != null && !requirements.isObject()) return new EvidenceGuard.Result(blocks, unverified);
+        if (requirements == null) requirements = JsonNodeFactory.instance.objectNode();
         JsonNode evidence = requirements.path("evidence");
+        omitted(requirements, utterances, stated, blocks);
         if (requirements.has("regionId")) {
             String region = requirements.get("regionId").asText();
             quote(evidence, "regionId", utterances, blocks).ifPresent(q -> {
@@ -95,6 +104,49 @@ public final class RequirementEvidence {
             quote(evidence, "requiredOutputs", utterances, blocks).ifPresent(q -> unverified.add("requiredOutputs"));
         }
         return new EvidenceGuard.Result(blocks, unverified);
+    }
+
+    private static final java.util.regex.Pattern NUMBER = java.util.regex.Pattern.compile("\\d+(?:,\\d{3})*(?:\\.\\d+)?");
+
+    /**
+     * 사용자가 말한 수가 요구 어디에도 쓰이지 않았으면 막는다 — 지금 요구에 든 항목의 근거 구절이나 요구 밖 칸(stated)에 그 수가 있어야 한다.
+     * 막힌 요구를 고치라는 메시지를 받은 LLM 이 사용자가 말한 조건을 지워 통과할 수 있다. Ollama 30b 는 "0일 동안" 이 거절되자
+     * 기간을 지우고 후보 둘을 얻었다(2026-11-06). 결과 지표처럼 수가 없는 조건의 누락은 여기서 잡지 못한다.
+     */
+    private static void omitted(JsonNode requirements, List<String> utterances, List<String> stated, List<String> blocks) {
+        Set<Double> used = new HashSet<>();
+        JsonNode evidence = requirements.path("evidence");
+        evidence.fields().forEachRemaining(e -> {
+            String key = e.getKey(), field = key.replaceFirst("^(constraints|preferences)\\.", "");
+            boolean present = requirements.has(key) || named(requirements, field);
+            if (present) used.addAll(EvidenceGuard.numbers(KoreanNumbers.normalize(e.getValue().asText(""))));
+        });
+        for (String s : stated) if (s != null) used.addAll(EvidenceGuard.numbers(KoreanNumbers.normalize(s)));
+        Set<String> missing = new LinkedHashSet<>();
+        for (String raw : utterances) {
+            String u = KoreanNumbers.normalize(raw);
+            var m = NUMBER.matcher(u);
+            while (m.find()) {
+                if (used.contains(Double.parseDouble(m.group().replace(",", "")))) continue;
+                // 수가 든 낱말과 그 다음 낱말("0일 동안")을 보인다
+                int from = u.lastIndexOf(' ', m.start()) + 1, end = u.indexOf(' ', m.end());
+                int to = end < 0 ? -1 : u.indexOf(' ', end + 1);
+                missing.add(u.substring(from, to < 0 ? u.length() : to));
+            }
+        }
+        if (!missing.isEmpty())
+            blocks.add("사용자가 말한 " + missing + " 이(가) 요구에 없습니다 — 사용자가 말한 조건을 빼지 마십시오. "
+                    + "시뮬레이터가 받지 못하는 값이면 그대로 넣어 조정 안내를 받고, 지우려면 사용자에게 먼저 물으십시오");
+    }
+
+    private static boolean named(JsonNode requirements, String name) {
+        for (String group : List.of("constraints", "preferences")) {
+            JsonNode g = requirements.path(group);
+            if (g.isObject() && g.has(name)) return true;
+            for (JsonNode c : g.isArray() ? g : JsonNodeFactory.instance.arrayNode())
+                if (c.path("name").asText().equals(name)) return true;
+        }
+        return false;
     }
 
     /**

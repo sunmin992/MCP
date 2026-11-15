@@ -1,0 +1,634 @@
+{
+ "caseId": "M05",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "수거차 크기에 대한 조건과 그에 해당하는 구절을 입력해 주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 0
+          }
+         ],
+         "preferences": [
+          {
+           "name": "수거차 크기",
+           "value": 0
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "평균 운행 시간",
+          "constraints": "수거차를 작은 걸로 바꾸면",
+          "preferences": "수거차를 작은 걸로 바꾸면"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; preferences.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 0
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "평균 운행 시간",
+          "constraints": "수거차를 작은 걸로 바꾸면"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "1톤 차로 해줘",
+   "answered": [
+    "decision:truckType"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "수거차 크기를 어떻게 설정하시겠어요? (기본값: 수거차 크기)",
+    "serverAspects": [
+     "adjust:constraints.수거차 크기"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 1,
+           "unit": "톤"
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 크기": "1톤 차로 해줘"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+        "1톤 차로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 1,
+           "unit": "톤"
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "평균 운행 시간",
+          "constraints.수거차 크기": "1톤 차로 해줘"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+        "1톤 차로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.수거차 크기",
+         "current": "\"수거차 크기\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "requiredOutputs.평균 운행 시간",
+         "current": "\"평균 운행 시간\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.수거차 크기",
+         "current": "{\"name\":\"수거차 크기\",\"value\":1,\"unit\":\"톤\"}",
+         "classification": "MISMATCH",
+         "suggestion": "ASK_USER",
+         "reason": "UNIT_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "1톤 차로 해줘",
+   "answered": [
+    "decision:truckType"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 1,
+           "unit": "톤"
+          }
+         ],
+         "evidence": {
+          "constraints.수거차 크기": "1톤 차로 해줘"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+        "1톤 차로 해줘",
+        "1톤 차로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "평균 운행 시간"
+         ],
+         "constraints": [
+          {
+           "name": "수거차 크기",
+           "value": 1,
+           "unit": "톤"
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "평균 운행 시간",
+          "constraints.수거차 크기": "1톤 차로 해줘"
+         }
+        }
+       },
+       [
+        "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+        "1톤 차로 해줘",
+        "1톤 차로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.수거차 크기",
+         "current": "\"수거차 크기\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "requiredOutputs.평균 운행 시간",
+         "current": "\"평균 운행 시간\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.수거차 크기",
+         "current": "{\"name\":\"수거차 크기\",\"value\":1,\"unit\":\"톤\"}",
+         "classification": "MISMATCH",
+         "suggestion": "ASK_USER",
+         "reason": "UNIT_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "수거차 크기에 대한 조건과 그에 해당하는 구절을 입력해 주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 0
+         }
+        ],
+        "preferences": [
+         {
+          "name": "수거차 크기",
+          "value": 0
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "평균 운행 시간",
+         "constraints": "수거차를 작은 걸로 바꾸면",
+         "preferences": "수거차를 작은 걸로 바꾸면"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; preferences.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 0
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "평균 운행 시간",
+         "constraints": "수거차를 작은 걸로 바꾸면"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.수거차 크기: 근거 구절(requirements.evidence.수거차 크기)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "수거차 크기를 어떻게 설정하시겠어요? (기본값: 수거차 크기)",
+   "serverAspects": [
+    "adjust:constraints.수거차 크기"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 1,
+          "unit": "톤"
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 크기": "1톤 차로 해줘"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+       "1톤 차로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 1,
+          "unit": "톤"
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "평균 운행 시간",
+         "constraints.수거차 크기": "1톤 차로 해줘"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+       "1톤 차로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.수거차 크기",
+        "current": "\"수거차 크기\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "requiredOutputs.평균 운행 시간",
+        "current": "\"평균 운행 시간\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.수거차 크기",
+        "current": "{\"name\":\"수거차 크기\",\"value\":1,\"unit\":\"톤\"}",
+        "classification": "MISMATCH",
+        "suggestion": "ASK_USER",
+        "reason": "UNIT_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 1,
+          "unit": "톤"
+         }
+        ],
+        "evidence": {
+         "constraints.수거차 크기": "1톤 차로 해줘"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+       "1톤 차로 해줘",
+       "1톤 차로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "평균 운행 시간"
+        ],
+        "constraints": [
+         {
+          "name": "수거차 크기",
+          "value": 1,
+          "unit": "톤"
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "평균 운행 시간",
+         "constraints.수거차 크기": "1톤 차로 해줘"
+        }
+       }
+      },
+      [
+       "수거차를 작은 걸로 바꾸면 평균 운행 시간이 어떻게 돼?",
+       "1톤 차로 해줘",
+       "1톤 차로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.수거차 크기",
+        "current": "\"수거차 크기\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "requiredOutputs.평균 운행 시간",
+        "current": "\"평균 운행 시간\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.수거차 크기",
+        "current": "{\"name\":\"수거차 크기\",\"value\":1,\"unit\":\"톤\"}",
+        "classification": "MISMATCH",
+        "suggestion": "ASK_USER",
+        "reason": "UNIT_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "07a7cfee4013f527fb925733c240165fe4c58eaa43f819416887f037b1e8a9c0",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

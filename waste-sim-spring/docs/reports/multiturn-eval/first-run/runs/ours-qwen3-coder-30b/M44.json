@@ -1,0 +1,717 @@
+{
+ "caseId": "M44",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "예약 비율 150%로 해서 이탈률을 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "이탈률과 예약 비율에 대한 값을 입력해주세요.",
+    "serverAspects": [
+     "adjust:requiredOutputs.이탈률",
+     "adjust:constraints.예약 비율"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "이탈률"
+         ],
+         "constraints": [
+          {
+           "name": "예약 비율",
+           "value": 150,
+           "unit": "%"
+          }
+         ],
+         "evidence": {
+          "constraints.예약 비율": "예약 비율 150%로 해서",
+          "requiredOutputs": "이탈률을 보여줘"
+         }
+        }
+       },
+       [
+        "예약 비율 150%로 해서 이탈률을 보여줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "50%로 해줘",
+   "answered": [
+    "adjust:simulationDuration",
+    "adjust:timeResolution",
+    "adjust:requiredOutputs",
+    "adjust:constraints.예약 비율"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "예약 비율과 이탈률에 대해 어떻게 설정하시겠습니까?",
+    "serverAspects": [
+     "adjust:constraints.예약 비율",
+     "adjust:constraints.이탈률"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "이탈률"
+         ],
+         "constraints": [
+          {
+           "name": "예약 비율",
+           "value": 150,
+           "unit": "%"
+          },
+          {
+           "name": "이탈률",
+           "value": 50,
+           "unit": "%"
+          }
+         ],
+         "evidence": {
+          "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+          "constraints.이탈률": "50%로 해줘"
+         }
+        }
+       },
+       [
+        "예약 비율 150%로 해서 이탈률을 보여줘",
+        "50%로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "예약 비율",
+           "value": 150,
+           "unit": "%"
+          },
+          {
+           "name": "이탈률",
+           "value": 50,
+           "unit": "%"
+          }
+         ],
+         "evidence": {
+          "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+          "constraints.이탈률": "50%로 해줘"
+         }
+        }
+       },
+       [
+        "예약 비율 150%로 해서 이탈률을 보여줘",
+        "50%로 해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "constraints.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "이탈률"
+         ],
+         "constraints": [
+          {
+           "name": "예약 비율",
+           "value": 150,
+           "unit": "%"
+          },
+          {
+           "name": "이탈률",
+           "value": 50,
+           "unit": "%"
+          }
+         ],
+         "evidence": {
+          "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+          "constraints.이탈률": "50%로 해줘"
+         }
+        }
+       },
+       [
+        "예약 비율 150%로 해서 이탈률을 보여줘",
+        "50%로 해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "예약 비율",
+           "value": 150,
+           "unit": "%"
+          },
+          {
+           "name": "이탈률",
+           "value": 50,
+           "unit": "%"
+          }
+         ],
+         "evidence": {
+          "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+          "constraints.이탈률": "50%로 해줘"
+         }
+        }
+       },
+       [
+        "예약 비율 150%로 해서 이탈률을 보여줘",
+        "50%로 해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.예약 비율",
+         "current": "\"예약 비율\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "constraints.이탈률",
+         "current": "\"이탈률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "이탈률과 예약 비율에 대한 값을 입력해주세요.",
+   "serverAspects": [
+    "adjust:requiredOutputs.이탈률",
+    "adjust:constraints.예약 비율"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "이탈률"
+        ],
+        "constraints": [
+         {
+          "name": "예약 비율",
+          "value": 150,
+          "unit": "%"
+         }
+        ],
+        "evidence": {
+         "constraints.예약 비율": "예약 비율 150%로 해서",
+         "requiredOutputs": "이탈률을 보여줘"
+        }
+       }
+      },
+      [
+       "예약 비율 150%로 해서 이탈률을 보여줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "예약 비율과 이탈률에 대해 어떻게 설정하시겠습니까?",
+   "serverAspects": [
+    "adjust:constraints.예약 비율",
+    "adjust:constraints.이탈률"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "이탈률"
+        ],
+        "constraints": [
+         {
+          "name": "예약 비율",
+          "value": 150,
+          "unit": "%"
+         },
+         {
+          "name": "이탈률",
+          "value": 50,
+          "unit": "%"
+         }
+        ],
+        "evidence": {
+         "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+         "constraints.이탈률": "50%로 해줘"
+        }
+       }
+      },
+      [
+       "예약 비율 150%로 해서 이탈률을 보여줘",
+       "50%로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "예약 비율",
+          "value": 150,
+          "unit": "%"
+         },
+         {
+          "name": "이탈률",
+          "value": 50,
+          "unit": "%"
+         }
+        ],
+        "evidence": {
+         "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+         "constraints.이탈률": "50%로 해줘"
+        }
+       }
+      },
+      [
+       "예약 비율 150%로 해서 이탈률을 보여줘",
+       "50%로 해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "constraints.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "이탈률"
+        ],
+        "constraints": [
+         {
+          "name": "예약 비율",
+          "value": 150,
+          "unit": "%"
+         },
+         {
+          "name": "이탈률",
+          "value": 50,
+          "unit": "%"
+         }
+        ],
+        "evidence": {
+         "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+         "constraints.이탈률": "50%로 해줘"
+        }
+       }
+      },
+      [
+       "예약 비율 150%로 해서 이탈률을 보여줘",
+       "50%로 해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "예약 비율",
+          "value": 150,
+          "unit": "%"
+         },
+         {
+          "name": "이탈률",
+          "value": 50,
+          "unit": "%"
+         }
+        ],
+        "evidence": {
+         "constraints.예약 비율": "예약 비율 150%로 해서 이탈률을 보여줘",
+         "constraints.이탈률": "50%로 해줘"
+        }
+       }
+      },
+      [
+       "예약 비율 150%로 해서 이탈률을 보여줘",
+       "50%로 해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.예약 비율",
+        "current": "\"예약 비율\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "constraints.이탈률",
+        "current": "\"이탈률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "a79bf83841a4dd63a6c655adad9608274cc244d4dd55fedd608d39b50537877d",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

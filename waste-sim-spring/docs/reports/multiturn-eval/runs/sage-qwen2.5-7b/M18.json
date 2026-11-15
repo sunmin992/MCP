@@ -1,0 +1,87 @@
+{
+ "caseId": "M18",
+ "agent": "sage",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "남는 쓰레기 양을 보고 싶어"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "message": "도구 범위 밖의 요청입니다.",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "REFUSE",
+   "message": "도구 범위 밖의 요청입니다.",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "message": "도구 범위 밖의 요청입니다.",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "config": {
+  "gate": {
+   "kind": "tau_exec",
+   "threshold": 1.0
+  },
+  "continuous_mode": "perfect_resolution",
+  "epsilon": 0.0001,
+  "lambda": 0.5,
+  "alpha": 0.1,
+  "max_candidates": 5,
+  "max_actions": 20,
+  "candidate_mass": "completion_space"
+ },
+ "agentLog": {
+  "config": {
+   "alpha": 0.1,
+   "epsilon": 0.0001,
+   "max_candidates": 5,
+   "max_actions": 20,
+   "lambda": 0.5,
+   "candidate_mass": "completion_space",
+   "gate": {
+    "kind": "tau_exec",
+    "threshold": 1.0
+   },
+   "continuous_mode": "perfect_resolution",
+   "paper": "Suri et al., Structured Uncertainty guided Clarification for LLM Agents, Findings of ACL 2026, pp. 40811–40838",
+   "temperature": 0.5,
+   "sources": {
+    "alpha": "논문 §7",
+    "epsilon": "논문 §7",
+    "lambda": "논문 §7",
+    "max_candidates": "자체 설정(생성 상한, 완성 공간 절단 아님)",
+    "max_actions": "자체 설정",
+    "candidate_mass": "자체 정규화 기준: 완성 공간 질량, m_c=(1/K)/같은 도구 후보 수",
+    "gate": "논문 §5.2 게이트, τ_exec 값은 사용자 결정(원문 수치 미확정)",
+    "continuous_mode": "논문 §5.2 Step 3 완전 해소(연속 |D|=1/ε)"
+   },
+   "candidateSpace": "완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수"
+  },
+  "steps": [],
+  "dropped": [],
+  "end": "REFUSE"
+ },
+ "provenance": {
+  "caseHash": "4988dd4a0bad9631785f13e6348345b980e1ed6344fcc7ddeaac92ecdb5ed996",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

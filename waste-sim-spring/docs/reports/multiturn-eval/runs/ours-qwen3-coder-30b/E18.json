@@ -1,0 +1,115 @@
+{
+ "caseId": "E18",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거 시뮬레이션은 가능하면 10회 반복해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim 또는 waste-collection-sim)",
+    "serverAspects": [
+     "choose"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "preferences": [
+          {
+           "name": "반복 회수",
+           "value": 10,
+           "unit": "회"
+          }
+         ],
+         "evidence": {
+          "preferences.반복 회수": "쓰레기 수거 시뮬레이션은 가능하면 10회 반복해줘"
+         }
+        }
+       },
+       [
+        "쓰레기 수거 시뮬레이션은 가능하면 10회 반복해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "CHOOSE",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim 또는 waste-collection-sim)",
+   "serverAspects": [
+    "choose"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "preferences": [
+         {
+          "name": "반복 회수",
+          "value": 10,
+          "unit": "회"
+         }
+        ],
+        "evidence": {
+         "preferences.반복 회수": "쓰레기 수거 시뮬레이션은 가능하면 10회 반복해줘"
+        }
+       }
+      },
+      [
+       "쓰레기 수거 시뮬레이션은 가능하면 10회 반복해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "CHOOSE",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": []
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "사용자 시뮬레이터: /api/chat 응답 시간 초과(300초): timed out",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "사용자 시뮬레이터: /api/chat 응답 시간 초과(300초): timed out"
+ ],
+ "provenance": {
+  "caseHash": "f8fa092e81f8456dede8867121c614cf205b497e59bc974e9de915c0fbcd5cbd",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

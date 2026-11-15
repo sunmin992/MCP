@@ -1,0 +1,141 @@
+{
+ "caseId": "M34",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "원룸촌 블록을 수거차 0대로 돌려 봐"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "원룸촌 블록을 수거차 0대로 돌려 봐",
+       "requirements": {
+        "regionId": "원룸촌 블록",
+        "truckCount": 0
+       },
+       "values": {
+        "truckCount": 0
+       },
+       "origins": {
+        "truckCount": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "원룸촌 블록을 수거차 0대로 돌려 봐",
+        "requirements": {
+         "regionId": "원룸촌 블록",
+         "truckCount": 0
+        },
+        "values": {
+         "truckCount": 0
+        },
+        "origins": {
+         "truckCount": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "원룸촌 블록을 수거차 0대로 돌려 봐",
+      "requirements": {
+       "regionId": "원룸촌 블록",
+       "truckCount": 0
+      },
+      "values": {
+       "truckCount": 0
+      },
+      "origins": {
+       "truckCount": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "원룸촌 블록을 수거차 0대로 돌려 봐",
+       "requirements": {
+        "regionId": "원룸촌 블록",
+        "truckCount": 0
+       },
+       "values": {
+        "truckCount": 0
+       },
+       "origins": {
+        "truckCount": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "165774d89bf2dd1cff4e83055739ce13575542bfe878245c0bdc66cfda91751a",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "caseId": "E22",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 창구를 4개로 운영하는 시뮬레이션을 해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "민원 창구를 4개로 운영하는 시뮬레이션을 해줘",
+       "requirements": {
+        "counterCount": "4"
+       },
+       "values": {
+        "counterCount": "4"
+       },
+       "origins": {
+        "counterCount": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "민원 창구를 4개로 운영하는 시뮬레이션을 해줘",
+        "requirements": {
+         "counterCount": "4"
+        },
+        "values": {
+         "counterCount": "4"
+        },
+        "origins": {
+         "counterCount": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: counterCount\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: counterCount\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "민원 창구를 4개로 운영하는 시뮬레이션을 해줘",
+      "requirements": {
+       "counterCount": "4"
+      },
+      "values": {
+       "counterCount": "4"
+      },
+      "origins": {
+       "counterCount": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "민원 창구를 4개로 운영하는 시뮬레이션을 해줘",
+       "requirements": {
+        "counterCount": "4"
+       },
+       "values": {
+        "counterCount": "4"
+       },
+       "origins": {
+        "counterCount": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: counterCount\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "919ed95e2621a16146078ad01136f49f52b34117cf54e809c8e8dc0bc0d71b04",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

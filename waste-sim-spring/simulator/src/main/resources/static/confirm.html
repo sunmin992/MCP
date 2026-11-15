@@ -50,6 +50,7 @@
 <div id="exposure"></div>
 <header>
   <h1>시나리오 확인</h1>
+  <a href="/scenario-builder.html">새 시나리오 만들기 →</a>
   <p>확인해야 토큰이 나오고, 토큰이 있어야 실행됩니다. 이 결과는 설정 간 비교이며 운영 예측이 아닙니다.</p>
 </header>
 <main>
@@ -143,7 +144,7 @@ async function loadDetail(id) {
       SES ${esc(d.sesId)} ${esc(d.sesVersion)} · 실행 설정 ${d.runs.length}벌
     </p>
 
-    <div class="ask"><strong>LLM 이 전달한 사용자 요청</strong>
+    <div class="ask"><strong>전달된 사용자 요청</strong>
       <p>${d.request ? esc(d.request) : '<span style="color:#666">요청 원문이 함께 전달되지 않았습니다.</span>'}</p></div>
 
     ${(() => {
@@ -151,16 +152,16 @@ async function loadDetail(id) {
       const sp = (d.validation || {}).spoken;
       if (!sp || !(sp.interpretation || []).length) return '';
       const mark = f => f === true ? '발화에 있음' : f === false ? '<strong>발화에 없음</strong>' : '확인 불가';
-      return `<div class="${sp.utterancesProvided ? 'ask' : 'warn'}"><strong>당신이 했다는 말과 그 해석</strong>
+      return `<div class="${sp.utterancesProvided ? 'ask' : 'warn'}"><strong>사용자 요청과 입력값 확인</strong>
         ${sp.utterancesProvided
-          ? `<p>LLM 이 전달한 당신의 발화:</p><ul>${(sp.utterances || []).map(u => `<li>${esc(u)}</li>`).join('')}</ul>`
-          : '<p>LLM 이 발화 목록을 넘기지 않았습니다. 아래 해석이 당신이 한 말에서 나온 것인지 직접 확인해 주세요.</p>'}
+          ? `<p>전달된 사용자 발화:</p><ul>${(sp.utterances || []).map(u => `<li>${esc(u)}</li>`).join('')}</ul>`
+          : '<p>발화 근거가 제공되지 않았습니다. GUI에서 입력한 경우를 포함해, 아래 값이 의도한 설정과 맞는지 직접 확인해 주세요.</p>'}
         <table><tr><th>항목</th><th>읽어 낸 값</th><th>근거 구절</th><th>근거 확인</th></tr>
         ${sp.interpretation.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(i.value)}</td>
           <td>${i.quote ? esc(i.quote) : '<span style="color:#666">없음</span>'}</td><td>${mark(i.quoteFound)}</td></tr>`).join('')}
         </table>
         ${d.state === 'UNCONFIRMED' ? `<label style="display:block;margin-top:8px"><input type="checkbox" id="spokenAck">
-          위 발화는 내가 한 말이고, 읽어 낸 값이 내 뜻과 맞다</label>` : ''}</div>`;
+          위 요청과 입력값을 확인했으며 내 뜻과 맞다</label>` : ''}</div>`;
     })()}
 
     ${d.validation && d.validation.scenarioMode === 'ASSUMED_BLOCK'
@@ -243,7 +244,7 @@ function readinessPanel(d) {
   const definitions = Object.fromEntries((v.taskDefinitions || []).map(t => [t.id, t]));
   const status = {COMPLETE:'완료', BLOCKED:'선행 작업·입력 대기', INVALID:'검증 실패'};
   const metricNames = {'meanComplaints':'평균 민원 수', 'avgRouteDurationMinutes':'평균 운행 소요 시간', 'judgement.meanSearchMinutesAll':'평균 주차 탐색 시간', 'judgement.meanWaitMinutesAll':'평균 대기 시간', 'judgement.leftoverKgPerCollectionDay':'수거일당 잔여 폐기물량'};
-  const pstatus = {SATISFIED:'목적 명세와 일치', MISMATCH:'목적과 불일치', NOT_SPECIFIED:'목적 명세 미제공 — 요청과 설정을 직접 확인하세요'};
+  const pstatus = {SATISFIED:'요청한 비교·관측 설정과 일치', MISMATCH:'요청한 비교·관측 설정과 불일치', NOT_SPECIFIED:'비교·관측 명세 미제공 — 요청과 설정을 직접 확인하세요'};
   return `<h3>작업 완료 판정</h3>
     ${v.current === false ? '<div class="warn">입력·데이터 또는 요청 단계가 바뀌었습니다. 시나리오를 다시 생성하고 검증해야 합니다.</div>' : ''}
     <table><tr><th>실행 조건·작업</th><th>판정</th><th>산출물·판정 근거</th></tr>
@@ -252,7 +253,8 @@ function readinessPanel(d) {
       return `<tr><td>조건 ${esc(Number(parts[0].replace('run-','')) + 1)} · ${esc(labels[key] || key)}</td><td>${esc(status[t.status] || t.status)}</td>
       <td>${esc((t.reasons?.length ? t.reasons : [{INPUTS:'필요한 입력 결정 완료', CONFIG:'실행 설정·데이터 검증 통과', ROUNDTRIP:'입력 결정의 실행 설정 반영 확인', SCENARIO:'전체 실행 준비 조건 충족'}[def.validator] || '완료 조건 충족']).join(' · '))}</td></tr>`;
     }).join('')}</table>
-    <h3>사용자 목적과의 대조</h3><p>${esc(pstatus[purpose.status] || '확인 안 됨')}</p>
+    <h3>요청과 실행 설정의 대조</h3><p>${esc(pstatus[purpose.status] || '확인 안 됨')}</p>
+    <p>실행 준비 조건의 검사입니다. 승인은 사용자의 이해나 목적 달성을 입증하지 않으며, 결과의 유용성은 아직 평가하지 않았습니다.</p>
     ${purpose.specification ? `<p>비교 변수: ${esc(d.labels?.[purpose.specification.comparisonKey] || purpose.specification.comparisonKey || '해당 없음')}<br>
       비교 값: ${esc(JSON.stringify(purpose.specification.comparisonValues || []))}<br>
       관측 지표: ${esc((purpose.specification.observations || []).map(k => metricNames[k] || k).join(', '))}</p>` : ''}

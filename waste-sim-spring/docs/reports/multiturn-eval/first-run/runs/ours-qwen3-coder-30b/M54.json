@@ -1,0 +1,283 @@
+{
+ "caseId": "M54",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "공영주차장에서 전기차 충전 대기 시간을 보고 싶어"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "전기차 충전 대기 시간 항목이 현재 \"전기차 충전 대기 시간\"으로 설정되어 있습니다. 이 값을 그대로 사용하시겠습니까?",
+    "serverAspects": [
+     "adjust:requiredOutputs.전기차 충전 대기 시간"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "requiredOutputs": [
+          "전기차 충전 대기 시간"
+         ],
+         "evidence": {
+          "requiredOutputs": "전기차 충전 대기 시간"
+         }
+        }
+       },
+       [
+        "공영주차장에서 전기차 충전 대기 시간을 보고 싶어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.전기차 충전 대기 시간",
+         "current": "\"전기차 충전 대기 시간\"",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "TERM_UNSUPPORTED",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:simulationDuration"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "requiredOutputs": [
+          "전기차 충전 대기 시간"
+         ],
+         "preferences": [
+          {
+           "name": "전기차 충전 대기 시간",
+           "value": 0
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "전기차 충전 대기 시간",
+          "preferences.전기차 충전 대기 시간": "상관없어, 기본값으로"
+         }
+        }
+       },
+       [
+        "공영주차장에서 전기차 충전 대기 시간을 보고 싶어",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.전기차 충전 대기 시간: 근거 구절 '상관없어, 기본값으로' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "requiredOutputs": [
+          "전기차 충전 대기 시간"
+         ],
+         "evidence": {
+          "requiredOutputs": "전기차 충전 대기 시간"
+         }
+        }
+       },
+       [
+        "공영주차장에서 전기차 충전 대기 시간을 보고 싶어",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.전기차 충전 대기 시간",
+         "current": "\"전기차 충전 대기 시간\"",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "TERM_UNSUPPORTED",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "전기차 충전 대기 시간 항목이 현재 \"전기차 충전 대기 시간\"으로 설정되어 있습니다. 이 값을 그대로 사용하시겠습니까?",
+   "serverAspects": [
+    "adjust:requiredOutputs.전기차 충전 대기 시간"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "requiredOutputs": [
+         "전기차 충전 대기 시간"
+        ],
+        "evidence": {
+         "requiredOutputs": "전기차 충전 대기 시간"
+        }
+       }
+      },
+      [
+       "공영주차장에서 전기차 충전 대기 시간을 보고 싶어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.전기차 충전 대기 시간",
+        "current": "\"전기차 충전 대기 시간\"",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "TERM_UNSUPPORTED",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "requiredOutputs": [
+         "전기차 충전 대기 시간"
+        ],
+        "preferences": [
+         {
+          "name": "전기차 충전 대기 시간",
+          "value": 0
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "전기차 충전 대기 시간",
+         "preferences.전기차 충전 대기 시간": "상관없어, 기본값으로"
+        }
+       }
+      },
+      [
+       "공영주차장에서 전기차 충전 대기 시간을 보고 싶어",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.전기차 충전 대기 시간: 근거 구절 '상관없어, 기본값으로' 에 수가 없습니다 — 사용자가 수를 말하지 않았으면 요구에서 빼거나 사용자에게 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "requiredOutputs": [
+         "전기차 충전 대기 시간"
+        ],
+        "evidence": {
+         "requiredOutputs": "전기차 충전 대기 시간"
+        }
+       }
+      },
+      [
+       "공영주차장에서 전기차 충전 대기 시간을 보고 싶어",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.전기차 충전 대기 시간",
+        "current": "\"전기차 충전 대기 시간\"",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "TERM_UNSUPPORTED",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "3540277330da783364ba9ecba44cf031506462bb33b49f65293be7e2a7c5d7be",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

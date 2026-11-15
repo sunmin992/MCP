@@ -1,0 +1,321 @@
+{
+ "caseId": "E10",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "건물 27개인 블록의 쓰레기 수거를 실행해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시뮬레이션 서버 ID가 'waste-collection-sim'입니다. 건물 수 제약 조건이 27개로 설정되어 있습니다. 이 값을 변경하시겠습니까?",
+    "serverAspects": [
+     "adjust:constraints.numBuildings"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "건물 수",
+           "value": 27,
+           "unit": "개"
+          }
+         ],
+         "evidence": {
+          "spatiatialScale": "블록의 쓰레기 수거",
+          "constraints.건물 수": "건물 27개인 블록"
+         }
+        },
+        "spatialScale": "한 블록"
+       },
+       [
+        "건물 27개인 블록의 쓰레기 수거를 실행해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.numBuildings",
+         "current": "27",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "spatialScale",
+         "current": "한 블록",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '행정동 전체(구역 집계)' 로 바꾸면 됩니다",
+         "reason": "행정동을 1~40개 구역으로 나눠 구역 합계로만 본다. 수거 지점 좌표가 없어 지점 수 상한이 없지만, 지점 하나하나의 적재 · 민원은 보지 못한다.",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.건물 수",
+         "current": "\"건물 수\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아니, 27개 그대로 봐야 해",
+   "answered": [
+    "adjust:constraints.건물"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "건물 수",
+           "value": 27,
+           "unit": "개"
+          }
+         ],
+         "evidence": {
+          "spatialScale": "블록의 쓰레기 수거를 실행해줘",
+          "constraints.건물 수": "아니, 27개 그대로 봐야 해"
+         }
+        },
+        "spatialScale": "한 블록"
+       },
+       [
+        "건물 27개인 블록의 쓰레기 수거를 실행해줘",
+        "아니, 27개 그대로 봐야 해"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.numBuildings",
+         "current": "27",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "spatialScale",
+         "current": "한 블록",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '행정동 전체(구역 집계)' 로 바꾸면 됩니다",
+         "reason": "행정동을 1~40개 구역으로 나눠 구역 합계로만 본다. 수거 지점 좌표가 없어 지점 수 상한이 없지만, 지점 하나하나의 적재 · 민원은 보지 못한다.",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.건물 수",
+         "current": "\"건물 수\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "시뮬레이션 서버 ID가 'waste-collection-sim'입니다. 건물 수 제약 조건이 27개로 설정되어 있습니다. 이 값을 변경하시겠습니까?",
+   "serverAspects": [
+    "adjust:constraints.numBuildings"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "건물 수",
+          "value": 27,
+          "unit": "개"
+         }
+        ],
+        "evidence": {
+         "spatiatialScale": "블록의 쓰레기 수거",
+         "constraints.건물 수": "건물 27개인 블록"
+        }
+       },
+       "spatialScale": "한 블록"
+      },
+      [
+       "건물 27개인 블록의 쓰레기 수거를 실행해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.numBuildings",
+        "current": "27",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "spatialScale",
+        "current": "한 블록",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '행정동 전체(구역 집계)' 로 바꾸면 됩니다",
+        "reason": "행정동을 1~40개 구역으로 나눠 구역 합계로만 본다. 수거 지점 좌표가 없어 지점 수 상한이 없지만, 지점 하나하나의 적재 · 민원은 보지 못한다.",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.건물 수",
+        "current": "\"건물 수\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "건물 수",
+          "value": 27,
+          "unit": "개"
+         }
+        ],
+        "evidence": {
+         "spatialScale": "블록의 쓰레기 수거를 실행해줘",
+         "constraints.건물 수": "아니, 27개 그대로 봐야 해"
+        }
+       },
+       "spatialScale": "한 블록"
+      },
+      [
+       "건물 27개인 블록의 쓰레기 수거를 실행해줘",
+       "아니, 27개 그대로 봐야 해"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.numBuildings",
+        "current": "27",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "spatialScale",
+        "current": "한 블록",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '행정동 전체(구역 집계)' 로 바꾸면 됩니다",
+        "reason": "행정동을 1~40개 구역으로 나눠 구역 합계로만 본다. 수거 지점 좌표가 없어 지점 수 상한이 없지만, 지점 하나하나의 적재 · 민원은 보지 못한다.",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.건물 수",
+        "current": "\"건물 수\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "9e4fc18dbdecbb0eca218f3b8412261cfa22574a35328cffc845a4cc56682eb1",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

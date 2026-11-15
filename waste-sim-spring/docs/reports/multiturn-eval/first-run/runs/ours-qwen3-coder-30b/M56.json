@@ -1,0 +1,447 @@
+{
+ "caseId": "M56",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": " spatialScale 항목의 값을 '행정동'에서 '원룸촌 한 블록'으로 변경하시겠습니까?",
+    "serverAspects": [
+     "adjust:spatialScale"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "북구 행정동",
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "evidence": {
+          "regionId": "북구 행정동 쓰레기 수거",
+          "simulationDuration": "3일 동안",
+          "requiredOutputs": "쓰레기 수거"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "북구 행정동",
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "regionId": "북구 행정동 쓰레기 수거",
+          "simulationDuration": "3일 동안"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+         "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "regionId",
+         "current": "\"북구 행정동\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":3,\"unit\":\"day\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "북구 행정동",
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "evidence": {
+          "regionId": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+          "simulationDuration": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+          "requiredOutputs": "쓰레기 수거"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "북구 행정동",
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "regionId": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+          "simulationDuration": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+         "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "regionId",
+         "current": "\"북구 행정동\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":3,\"unit\":\"day\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": " spatialScale 항목의 값을 '행정동'에서 '원룸촌 한 블록'으로 변경하시겠습니까?",
+   "serverAspects": [
+    "adjust:spatialScale"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "북구 행정동",
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "evidence": {
+         "regionId": "북구 행정동 쓰레기 수거",
+         "simulationDuration": "3일 동안",
+         "requiredOutputs": "쓰레기 수거"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "북구 행정동",
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "regionId": "북구 행정동 쓰레기 수거",
+         "simulationDuration": "3일 동안"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+        "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "regionId",
+        "current": "\"북구 행정동\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":3,\"unit\":\"day\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "북구 행정동",
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "evidence": {
+         "regionId": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+         "simulationDuration": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+         "requiredOutputs": "쓰레기 수거"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "북구 행정동",
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "regionId": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+         "simulationDuration": "북구 행정동 쓰레기 수거를 3일 동안 돌려줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "북구 행정동 쓰레기 수거를 3일 동안 돌려줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+        "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "regionId",
+        "current": "\"북구 행정동\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":3,\"unit\":\"day\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "472b83c9ec8e34554bd2c9a027a47af1bbe511b126aef7b42a30cad0079d6cb3",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

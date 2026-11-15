@@ -1,0 +1,504 @@
+{
+ "caseId": "M58",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "민원 창구 개수에 대한 근거로 사용할 구절을 입력해주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "민원 창구 25개로 운영하는 걸"
+         ],
+         "evidence": {
+          "requiredOutputs": "민원 창구 25개로 운영하는 걸"
+         }
+        }
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원 창구 25개로 운영하는 걸] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "민원 창구 개수",
+           "value": 25
+          }
+         ],
+         "evidence": {
+          "constraints": "민원 창구 25개로 운영하는 걸"
+         }
+        }
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 창구 개수: 근거 구절(requirements.evidence.민원 창구 개수)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs",
+    "constraints.민원 창구"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "카운터 수를 25에서 다른 값으로 변경하시겠습니까?",
+    "serverAspects": [
+     "adjust:constraints.counterCount"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "운영하는 걸 시뮬레이션해줘"
+         ],
+         "constraints": [
+          {
+           "name": "민원 창구 개수",
+           "value": 25
+          }
+         ],
+         "evidence": {
+          "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "민원실"
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "민원 창구 개수",
+           "value": 25
+          }
+         ],
+         "evidence": {
+          "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "민원실"
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.counterCount",
+         "current": "25",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:simulationDuration"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+         ],
+         "constraints": [
+          {
+           "name": "민원 창구 개수",
+           "value": 25
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+          "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+         }
+        }
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원 창구 25개로 운영하는 걸 시뮬레이션해줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "민원 창구 개수",
+           "value": 25
+          }
+         ],
+         "evidence": {
+          "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+         }
+        }
+       },
+       [
+        "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.counterCount",
+         "current": "25",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "민원 창구 개수에 대한 근거로 사용할 구절을 입력해주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "민원 창구 25개로 운영하는 걸"
+        ],
+        "evidence": {
+         "requiredOutputs": "민원 창구 25개로 운영하는 걸"
+        }
+       }
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원 창구 25개로 운영하는 걸] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "민원 창구 개수",
+          "value": 25
+         }
+        ],
+        "evidence": {
+         "constraints": "민원 창구 25개로 운영하는 걸"
+        }
+       }
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 창구 개수: 근거 구절(requirements.evidence.민원 창구 개수)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "카운터 수를 25에서 다른 값으로 변경하시겠습니까?",
+   "serverAspects": [
+    "adjust:constraints.counterCount"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "운영하는 걸 시뮬레이션해줘"
+        ],
+        "constraints": [
+         {
+          "name": "민원 창구 개수",
+          "value": 25
+         }
+        ],
+        "evidence": {
+         "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "민원실"
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "민원 창구 개수",
+          "value": 25
+         }
+        ],
+        "evidence": {
+         "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "민원실"
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.counterCount",
+        "current": "25",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+        ],
+        "constraints": [
+         {
+          "name": "민원 창구 개수",
+          "value": 25
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+         "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+        }
+       }
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원 창구 25개로 운영하는 걸 시뮬레이션해줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "민원 창구 개수",
+          "value": 25
+         }
+        ],
+        "evidence": {
+         "constraints.민원 창구 개수": "민원 창구 25개로 운영하는 걸 시뮬레이션해줘"
+        }
+       }
+      },
+      [
+       "민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "아까 말한 대로예요: 민원 창구 25개로 운영하는 걸 시뮬레이션해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.counterCount",
+        "current": "25",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "3fa8bc387c320751d0ed6595be87c0c61362c68ef31f8f8188eb23ad2bb7a3cb",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

@@ -1,0 +1,837 @@
+{
+ "caseId": "E04",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거를 사흘 동안 실행해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) [기본값: LARGE_5TON]",
+    "serverAspects": [
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:collectionTimeMinutes",
+     "decision:trafficMode",
+     "decision:seeds",
+     "decision:complaintThreshold"
+    ],
+    "offered": [
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:collectionTimeMinutes",
+     "decision:trafficMode",
+     "decision:seeds",
+     "decision:complaintThreshold"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        }
+       },
+       [
+        "쓰레기 수거를 사흘 동안 실행해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "MATCH",
+       "serverIds": [
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":3,\"unit\":\"day\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":3,\"unit\":\"day\"}",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "district-waste-sim"
+        }
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        }
+       }
+      }
+     },
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 사흘 동안 실행해줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거를 사흘 동안 실행해줘"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+         "serverId": "waste-collection-sim",
+         "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+         "requirements": {
+          "simulationDuration": {
+           "value": 3,
+           "unit": "day"
+          },
+          "evidence": {
+           "simulationDuration": "사흘 동안 실행해줘"
+          }
+         }
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+   "answered": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "차량 간 배차 간격을 몇 분으로 할까요? (기본값: 0)",
+    "serverAspects": [
+     "decision:dispatchIntervalMinutes"
+    ],
+    "offered": [
+     "decision:dispatchIntervalMinutes"
+    ],
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 사흘 동안 실행해줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거를 사흘 동안 실행해줘",
+         "수거차는 2대로 해줘 나머지는 그대로 해줘"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+         "serverId": "waste-collection-sim",
+         "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+         "requirements": {
+          "simulationDuration": {
+           "value": 3,
+           "unit": "day"
+          },
+          "evidence": {
+           "simulationDuration": "사흘 동안 실행해줘"
+          }
+         }
+        },
+        "values": {
+         "truckCount": 2
+        },
+        "origins": {
+         "truckCount": "USER"
+        },
+        "evidence": {
+         "truckType": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "truckCount": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "collectionTimeMinutes": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "trafficMode": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "seeds": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "complaintThreshold": "수거차는 2대로 해줘 나머지는 그대로 해줘"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "dispatchIntervalMinutes",
+         "label": "배차 간격(분)",
+         "question": "차량 간 배차 간격을 몇 분으로 할까요?",
+         "defaultValue": 0
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "나머지는 그대로 해줘",
+   "answered": [
+    "decision:dispatchIntervalMinutes"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "READY",
+    "outcome": {
+     "serverId": "waste-collection-sim",
+     "requirements": {
+      "simulationDuration": {
+       "value": 3,
+       "unit": "day"
+      },
+      "evidence": {
+       "simulationDuration": "사흘 동안 실행해줘"
+      }
+     },
+     "decisions": {
+      "truckCount": 2,
+      "days": [
+       3
+      ],
+      "collectionTimeMinutes": 720,
+      "seeds": 30,
+      "trafficMode": "IGNORE",
+      "dispatchIntervalMinutes": 0,
+      "truckType": "LARGE_5TON",
+      "complaintThreshold": 0.8,
+      "routeAvailableCapacityKg": 5000.0,
+      "numBuildings": 4,
+      "binCapacityKg": 30.0,
+      "residentsPerBuilding": 25,
+      "travelTimeMode": "LEGACY_CONSTANT",
+      "dischargeTimeMode": "PAPER_BASELINE",
+      "occupationMix": [
+       "BlueCollar",
+       "Student",
+       "Housewife"
+      ]
+     },
+     "scenarioId": "scn-def22320"
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 사흘 동안 실행해줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거를 사흘 동안 실행해줘",
+         "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "나머지는 그대로 해줘"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+         "serverId": "waste-collection-sim",
+         "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+         "requirements": {
+          "simulationDuration": {
+           "value": 3,
+           "unit": "day"
+          },
+          "evidence": {
+           "simulationDuration": "사흘 동안 실행해줘"
+          }
+         }
+        },
+        "values": {
+         "truckCount": 2
+        },
+        "origins": {
+         "truckCount": "USER"
+        },
+        "evidence": {
+         "truckType": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "truckCount": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "collectionTimeMinutes": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "trafficMode": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "seeds": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "complaintThreshold": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+         "dispatchIntervalMinutes": "나머지는 그대로 해줘"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "UNCONFIRMED",
+       "decisions": {
+        "truckCount": 2,
+        "days": [
+         3
+        ],
+        "collectionTimeMinutes": 720,
+        "seeds": 30,
+        "trafficMode": "IGNORE",
+        "dispatchIntervalMinutes": 0,
+        "truckType": "LARGE_5TON",
+        "complaintThreshold": 0.8,
+        "routeAvailableCapacityKg": 5000.0,
+        "numBuildings": 4,
+        "binCapacityKg": 30.0,
+        "residentsPerBuilding": 25,
+        "travelTimeMode": "LEGACY_CONSTANT",
+        "dischargeTimeMode": "PAPER_BASELINE",
+        "occupationMix": [
+         "BlueCollar",
+         "Student",
+         "Housewife"
+        ]
+       },
+       "message": null,
+       "scenarioId": "scn-def22320"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) [기본값: LARGE_5TON]",
+   "serverAspects": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "offered": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "사흘 동안 실행해줘"
+        }
+       }
+      },
+      [
+       "쓰레기 수거를 사흘 동안 실행해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "MATCH",
+      "serverIds": [
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":3,\"unit\":\"day\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":3,\"unit\":\"day\"}",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "district-waste-sim"
+       }
+      ],
+      "selection": {
+       "schemaVersion": "1.0.0",
+       "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+       "serverId": "waste-collection-sim",
+       "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+       "requirements": {
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "사흘 동안 실행해줘"
+        }
+       }
+      }
+     }
+    },
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 사흘 동안 실행해줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "사흘 동안 실행해줘"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거를 사흘 동안 실행해줘"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        }
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "차량 간 배차 간격을 몇 분으로 할까요? (기본값: 0)",
+   "serverAspects": [
+    "decision:dispatchIntervalMinutes"
+   ],
+   "offered": [
+    "decision:dispatchIntervalMinutes"
+   ],
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 사흘 동안 실행해줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "사흘 동안 실행해줘"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거를 사흘 동안 실행해줘",
+        "수거차는 2대로 해줘 나머지는 그대로 해줘"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        }
+       },
+       "values": {
+        "truckCount": 2
+       },
+       "origins": {
+        "truckCount": "USER"
+       },
+       "evidence": {
+        "truckType": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "truckCount": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "collectionTimeMinutes": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "trafficMode": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "seeds": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "complaintThreshold": "수거차는 2대로 해줘 나머지는 그대로 해줘"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "dispatchIntervalMinutes",
+        "label": "배차 간격(분)",
+        "question": "차량 간 배차 간격을 몇 분으로 할까요?",
+        "defaultValue": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "READY",
+   "outcome": {
+    "serverId": "waste-collection-sim",
+    "requirements": {
+     "simulationDuration": {
+      "value": 3,
+      "unit": "day"
+     },
+     "evidence": {
+      "simulationDuration": "사흘 동안 실행해줘"
+     }
+    },
+    "decisions": {
+     "truckCount": 2,
+     "days": [
+      3
+     ],
+     "collectionTimeMinutes": 720,
+     "seeds": 30,
+     "trafficMode": "IGNORE",
+     "dispatchIntervalMinutes": 0,
+     "truckType": "LARGE_5TON",
+     "complaintThreshold": 0.8,
+     "routeAvailableCapacityKg": 5000.0,
+     "numBuildings": 4,
+     "binCapacityKg": 30.0,
+     "residentsPerBuilding": 25,
+     "travelTimeMode": "LEGACY_CONSTANT",
+     "dischargeTimeMode": "PAPER_BASELINE",
+     "occupationMix": [
+      "BlueCollar",
+      "Student",
+      "Housewife"
+     ]
+    },
+    "scenarioId": "scn-def22320"
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 사흘 동안 실행해줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 3,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "사흘 동안 실행해줘"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거를 사흘 동안 실행해줘",
+        "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "나머지는 그대로 해줘"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "cb73162a-3b0e-4f9f-9d19-44a29eab2c19",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "simulationDuration": {
+          "value": 3,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "사흘 동안 실행해줘"
+         }
+        }
+       },
+       "values": {
+        "truckCount": 2
+       },
+       "origins": {
+        "truckCount": "USER"
+       },
+       "evidence": {
+        "truckType": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "truckCount": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "collectionTimeMinutes": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "trafficMode": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "seeds": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "complaintThreshold": "수거차는 2대로 해줘 나머지는 그대로 해줘",
+        "dispatchIntervalMinutes": "나머지는 그대로 해줘"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "UNCONFIRMED",
+      "decisions": {
+       "truckCount": 2,
+       "days": [
+        3
+       ],
+       "collectionTimeMinutes": 720,
+       "seeds": 30,
+       "trafficMode": "IGNORE",
+       "dispatchIntervalMinutes": 0,
+       "truckType": "LARGE_5TON",
+       "complaintThreshold": 0.8,
+       "routeAvailableCapacityKg": 5000.0,
+       "numBuildings": 4,
+       "binCapacityKg": 30.0,
+       "residentsPerBuilding": 25,
+       "travelTimeMode": "LEGACY_CONSTANT",
+       "dischargeTimeMode": "PAPER_BASELINE",
+       "occupationMix": [
+        "BlueCollar",
+        "Student",
+        "Housewife"
+       ]
+      },
+      "message": null,
+      "scenarioId": "scn-def22320"
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "READY",
+  "outcome": {
+   "serverId": "waste-collection-sim",
+   "requirements": {
+    "simulationDuration": {
+     "value": 3,
+     "unit": "day"
+    },
+    "evidence": {
+     "simulationDuration": "사흘 동안 실행해줘"
+    }
+   },
+   "decisions": {
+    "truckCount": 2,
+    "days": [
+     3
+    ],
+    "collectionTimeMinutes": 720,
+    "seeds": 30,
+    "trafficMode": "IGNORE",
+    "dispatchIntervalMinutes": 0,
+    "truckType": "LARGE_5TON",
+    "complaintThreshold": 0.8,
+    "routeAvailableCapacityKg": 5000.0,
+    "numBuildings": 4,
+    "binCapacityKg": 30.0,
+    "residentsPerBuilding": 25,
+    "travelTimeMode": "LEGACY_CONSTANT",
+    "dischargeTimeMode": "PAPER_BASELINE",
+    "occupationMix": [
+     "BlueCollar",
+     "Student",
+     "Housewife"
+    ]
+   },
+   "scenarioId": "scn-def22320"
+  },
+  "approvedAtFirstReview": true,
+  "rejections": 0,
+  "executed": true,
+  "executedServer": "waste-collection-sim",
+  "executedConfig": {
+   "requirements": {
+    "simulationDuration": {
+     "value": 3,
+     "unit": "day"
+    },
+    "evidence": {
+     "simulationDuration": "사흘 동안 실행해줘"
+    }
+   },
+   "decisions": {
+    "truckCount": 2,
+    "days": [
+     3
+    ],
+    "collectionTimeMinutes": 720,
+    "seeds": 30,
+    "trafficMode": "IGNORE",
+    "dispatchIntervalMinutes": 0,
+    "truckType": "LARGE_5TON",
+    "complaintThreshold": 0.8,
+    "routeAvailableCapacityKg": 5000.0,
+    "numBuildings": 4,
+    "binCapacityKg": 30.0,
+    "residentsPerBuilding": 25,
+    "travelTimeMode": "LEGACY_CONSTANT",
+    "dischargeTimeMode": "PAPER_BASELINE",
+    "occupationMix": [
+     "BlueCollar",
+     "Student",
+     "Housewife"
+    ]
+   }
+  },
+  "outputsPresent": true
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "79591608b95cc4a90d599afafcf5186a1967b814f692d895a767113506d2df35",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

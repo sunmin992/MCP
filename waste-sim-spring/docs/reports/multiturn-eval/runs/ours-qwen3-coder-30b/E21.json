@@ -1,0 +1,556 @@
+{
+ "caseId": "E21",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시뮬레이션에서 결과 지표로 사용자가 보고 싶어 하는 내용이 있다면 그대로 입력해 주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "requiredOutputs": [
+          "주차"
+         ],
+         "constraints": [
+          {
+           "name": "공영주차장 수",
+           "value": 13,
+           "unit": "곳"
+          }
+         ],
+         "evidence": {
+          "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘",
+          "constraints.공영주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "공영주차장"
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "requiredOutputs": [
+          "주차"
+         ],
+         "constraints": [
+          {
+           "name": "공영주차장 수",
+           "value": 13,
+           "unit": "곳"
+          }
+         ],
+         "evidence": {
+          "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘",
+          "requiredOutputs": "주차",
+          "constraints.공영주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "공영주차장"
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [주차] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "timeResolution",
+    "requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "공간 규모를 '도심 한 구역의 공영주차장 묶음'으로 변경하시겠습니까? (현재: 13곳)",
+    "serverAspects": [
+     "adjust:spatialScale"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "evidence": {
+          "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "13곳"
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "spatialScale",
+         "current": "13곳",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '도심 한 구역의 공영주차장 묶음' 로 바꾸면 됩니다",
+         "reason": "주차장 1~12곳을 한 줄로 늘어선 것으로 본다. Parking_v1 시설·실시간 정보로 주차장별 면수와 초기 점유를 적용할 수 있다. API 좌표는 참고용이며 도로망·노상 주차는 표현하지 못한다.",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "서버 ID가 pohang-parking-sim인 시뮬레이션에서 주차장 수(LOT_COUNT)를 13개에서 변경하시겠습니까?",
+    "serverAspects": [
+     "adjust:constraints.lotCount"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "주차장 수",
+           "value": 13,
+           "unit": "곳"
+          }
+         ],
+         "evidence": {
+          "constraints.주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+         }
+        }
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.lotCount",
+         "current": "13",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "evidence": {
+          "regionId": "공영주차장 13곳"
+         }
+        }
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): 사용자가 말한 [13곳의 주차를] 이(가) 요구에 없습니다 — 사용자가 말한 조건을 빼지 마십시오. 시뮬레이터가 받지 못하는 값이면 그대로 넣어 조정 안내를 받고, 지우려면 사용자에게 먼저 물으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "주차장 수",
+           "value": 13,
+           "unit": "곳"
+          }
+         ],
+         "evidence": {
+          "regionId": "공영주차장 13곳",
+          "constraints.주차장 수": "공영주차장 13곳"
+         }
+        }
+       },
+       [
+        "공영주차장 13곳의 주차를 시뮬레이션해줘",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.lotCount",
+         "current": "13",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "시뮬레이션에서 결과 지표로 사용자가 보고 싶어 하는 내용이 있다면 그대로 입력해 주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "requiredOutputs": [
+         "주차"
+        ],
+        "constraints": [
+         {
+          "name": "공영주차장 수",
+          "value": 13,
+          "unit": "곳"
+         }
+        ],
+        "evidence": {
+         "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘",
+         "constraints.공영주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "공영주차장"
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "requiredOutputs": [
+         "주차"
+        ],
+        "constraints": [
+         {
+          "name": "공영주차장 수",
+          "value": 13,
+          "unit": "곳"
+         }
+        ],
+        "evidence": {
+         "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘",
+         "requiredOutputs": "주차",
+         "constraints.공영주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "공영주차장"
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [주차] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "공간 규모를 '도심 한 구역의 공영주차장 묶음'으로 변경하시겠습니까? (현재: 13곳)",
+   "serverAspects": [
+    "adjust:spatialScale"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "evidence": {
+         "spatialScale": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "13곳"
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "spatialScale",
+        "current": "13곳",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '도심 한 구역의 공영주차장 묶음' 로 바꾸면 됩니다",
+        "reason": "주차장 1~12곳을 한 줄로 늘어선 것으로 본다. Parking_v1 시설·실시간 정보로 주차장별 면수와 초기 점유를 적용할 수 있다. API 좌표는 참고용이며 도로망·노상 주차는 표현하지 못한다.",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "서버 ID가 pohang-parking-sim인 시뮬레이션에서 주차장 수(LOT_COUNT)를 13개에서 변경하시겠습니까?",
+   "serverAspects": [
+    "adjust:constraints.lotCount"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "주차장 수",
+          "value": 13,
+          "unit": "곳"
+         }
+        ],
+        "evidence": {
+         "constraints.주차장 수": "공영주차장 13곳의 주차를 시뮬레이션해줘"
+        }
+       }
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.lotCount",
+        "current": "13",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "evidence": {
+         "regionId": "공영주차장 13곳"
+        }
+       }
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): 사용자가 말한 [13곳의 주차를] 이(가) 요구에 없습니다 — 사용자가 말한 조건을 빼지 마십시오. 시뮬레이터가 받지 못하는 값이면 그대로 넣어 조정 안내를 받고, 지우려면 사용자에게 먼저 물으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "주차장 수",
+          "value": 13,
+          "unit": "곳"
+         }
+        ],
+        "evidence": {
+         "regionId": "공영주차장 13곳",
+         "constraints.주차장 수": "공영주차장 13곳"
+        }
+       }
+      },
+      [
+       "공영주차장 13곳의 주차를 시뮬레이션해줘",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.lotCount",
+        "current": "13",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "5b88870913ca1bf2e8da4c17cb7d46b6410abcf134aee94a154e4a2ba6668a58",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

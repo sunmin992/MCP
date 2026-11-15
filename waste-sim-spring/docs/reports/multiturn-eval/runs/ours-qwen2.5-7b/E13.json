@@ -1,0 +1,303 @@
+{
+ "caseId": "E13",
+ "agent": "ours",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "일당 남은 폐기물량은 몇 킬로미터인가요? (기본값: 0 킬로미터)",
+    "serverAspects": [
+     "requiredOutputs"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "일당 남은 폐기물량"
+         ],
+         "evidence": {
+          "requiredOutputs": "남은 폐기물량"
+         }
+        }
+       },
+       [
+        "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.일당 남은 폐기물량",
+         "current": "\"일당 남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.일당 남은 폐기물량",
+         "current": "\"일당 남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "일당 남은 폐기물량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "waste-collection-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "무슨 뜻인지 모르겠어",
+   "answered": [],
+   "understood": false
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "일당 남은 폐기물량"
+         ],
+         "evidence": {
+          "requiredOutputs": "일당 남은 폐기물량을 알고 싶어"
+         }
+        }
+       },
+       [
+        "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+        "무슨 뜻인지 모르겠어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.일당 남은 폐기물량",
+         "current": "\"일당 남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.일당 남은 폐기물량",
+         "current": "\"일당 남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "일당 남은 폐기물량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "waste-collection-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "일당 남은 폐기물량은 몇 킬로미터인가요? (기본값: 0 킬로미터)",
+   "serverAspects": [
+    "requiredOutputs"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "일당 남은 폐기물량"
+        ],
+        "evidence": {
+         "requiredOutputs": "남은 폐기물량"
+        }
+       }
+      },
+      [
+       "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.일당 남은 폐기물량",
+        "current": "\"일당 남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.일당 남은 폐기물량",
+        "current": "\"일당 남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "일당 남은 폐기물량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "일당 남은 폐기물량"
+        ],
+        "evidence": {
+         "requiredOutputs": "일당 남은 폐기물량을 알고 싶어"
+        }
+       }
+      },
+      [
+       "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+       "무슨 뜻인지 모르겠어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.일당 남은 폐기물량",
+        "current": "\"일당 남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.일당 남은 폐기물량",
+        "current": "\"일당 남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "일당 남은 폐기물량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "4db4b23094e8eeb344560fcbd945447ac8d5410f06b4446db2a5bf195515c3c8",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

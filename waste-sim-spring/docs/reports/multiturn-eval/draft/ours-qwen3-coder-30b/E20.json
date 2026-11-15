@@ -1,0 +1,247 @@
+{
+ "caseId": "E20",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim, district-waste-sim, jangnyang-waste-sim)",
+    "serverAspects": [
+     "choose"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "건물 개수",
+           "value": 8,
+           "unit": "개"
+          }
+         ],
+         "preferences": [
+          {
+           "name": "실행 규모",
+           "value": 8,
+           "unit": "개"
+          }
+         ],
+         "evidence": {
+          "constraints.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘",
+          "preferences.실행 규모": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+         }
+        }
+       },
+       [
+        "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.건물 개수: 근거 구절 '쓰레기 수거는 가능하면 건물 8개로 실행해줘' 은(는) 선호 표현입니다 — preferences 에 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "preferences": [
+          {
+           "name": "건물 개수",
+           "value": 8,
+           "unit": "개"
+          }
+         ],
+         "evidence": {
+          "preferences.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+         }
+        }
+       },
+       [
+        "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "CHOOSE",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "jangnyang-waste-sim"
+       ],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs",
+    "preferences.건물"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "READY",
+    "outcome": {
+     "serverId": "district-waste-sim",
+     "requirements": {
+      "preferences": [
+       {
+        "name": "건물 개수",
+        "value": 8,
+        "unit": "개"
+       }
+      ],
+      "evidence": {
+       "preferences.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+      }
+     },
+     "decisions": {}
+    },
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "어떤 시뮬레이션을 실행하시겠습니까? (bukgu-district-waste-sim, district-waste-sim, jangnyang-waste-sim)",
+   "serverAspects": [
+    "choose"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "건물 개수",
+          "value": 8,
+          "unit": "개"
+         }
+        ],
+        "preferences": [
+         {
+          "name": "실행 규모",
+          "value": 8,
+          "unit": "개"
+         }
+        ],
+        "evidence": {
+         "constraints.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘",
+         "preferences.실행 규모": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+        }
+       }
+      },
+      [
+       "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.건물 개수: 근거 구절 '쓰레기 수거는 가능하면 건물 8개로 실행해줘' 은(는) 선호 표현입니다 — preferences 에 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "preferences": [
+         {
+          "name": "건물 개수",
+          "value": 8,
+          "unit": "개"
+         }
+        ],
+        "evidence": {
+         "preferences.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+        }
+       }
+      },
+      [
+       "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "CHOOSE",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "jangnyang-waste-sim"
+      ],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "READY",
+   "outcome": {
+    "serverId": "district-waste-sim",
+    "requirements": {
+     "preferences": [
+      {
+       "name": "건물 개수",
+       "value": 8,
+       "unit": "개"
+      }
+     ],
+     "evidence": {
+      "preferences.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+     }
+    },
+    "decisions": {}
+   },
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "READY",
+  "outcome": {
+   "serverId": "district-waste-sim",
+   "requirements": {
+    "preferences": [
+     {
+      "name": "건물 개수",
+      "value": 8,
+      "unit": "개"
+     }
+    ],
+    "evidence": {
+     "preferences.건물 개수": "쓰레기 수거는 가능하면 건물 8개로 실행해줘"
+    }
+   },
+   "decisions": {}
+  }
+ },
+ "errors": []
+}

@@ -1,0 +1,279 @@
+{
+ "caseId": "E17",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 창구를 61일 동안 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시뮬레이션 기간을 61일에서 다른 기간으로 변경하시겠습니까? (기본값: 61일)",
+    "serverAspects": [
+     "adjust:simulationDuration"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "simulationDuration": {
+          "value": 61,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "민원 창구"
+         ],
+         "evidence": {
+          "simulationDuration": "61일 동안 시뮬레이션해줘"
+         }
+        }
+       },
+       [
+        "민원 창구를 61일 동안 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "simulationDuration": {
+          "value": 61,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "61일 동안 시뮬레이션해줘"
+         }
+        }
+       },
+       [
+        "민원 창구를 61일 동안 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":61,\"unit\":\"day\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "61일 그대로 해야 해",
+   "answered": [
+    "adjust:simulationDuration"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "simulationDuration": {
+          "value": 61,
+          "unit": "day"
+         },
+         "evidence": {
+          "simulationDuration": "61일 그대로 해야 해"
+         }
+        }
+       },
+       [
+        "민원 창구를 61일 동안 시뮬레이션해줘",
+        "61일 그대로 해야 해"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":61,\"unit\":\"day\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "시뮬레이션 기간을 61일에서 다른 기간으로 변경하시겠습니까? (기본값: 61일)",
+   "serverAspects": [
+    "adjust:simulationDuration"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "simulationDuration": {
+         "value": 61,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "민원 창구"
+        ],
+        "evidence": {
+         "simulationDuration": "61일 동안 시뮬레이션해줘"
+        }
+       }
+      },
+      [
+       "민원 창구를 61일 동안 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "simulationDuration": {
+         "value": 61,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "61일 동안 시뮬레이션해줘"
+        }
+       }
+      },
+      [
+       "민원 창구를 61일 동안 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":61,\"unit\":\"day\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "simulationDuration": {
+         "value": 61,
+         "unit": "day"
+        },
+        "evidence": {
+         "simulationDuration": "61일 그대로 해야 해"
+        }
+       }
+      },
+      [
+       "민원 창구를 61일 동안 시뮬레이션해줘",
+       "61일 그대로 해야 해"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":61,\"unit\":\"day\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "13664b884447e54472f5693afb470462a530abde6c06ed968e44d7868e977568",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

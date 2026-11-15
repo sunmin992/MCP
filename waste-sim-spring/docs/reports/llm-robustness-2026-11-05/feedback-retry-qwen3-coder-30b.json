@@ -1,16 +1,16 @@
 {
   "summary": {
     "model": "qwen3-coder:30b",
-    "blocked": 35,
-    "blockedWrong": 35,
+    "blocked": 36,
+    "blockedWrong": 36,
     "blockedCorrect": 0,
     "wrongAfterOneRetry": {
       "FIXED_CORRECT": 13,
-      "PASSED_WRONG": 6,
-      "STILL_BLOCKED": 16
+      "PASSED_WRONG": 3,
+      "STILL_BLOCKED": 20
     },
     "correctAfterOneRetry": {},
-    "passedWrongReachedOtherCandidates": 3
+    "passedWrongReachedOtherCandidates": 0
   },
   "runs": [
     {
@@ -344,7 +344,7 @@
       "id": "E10",
       "run": 1,
       "wasExact": false,
-      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.건물 개수: 근거 구절(requirements.evidence.건물 개수)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): 사용자가 말한 [건물 27개인] 이(가) 요구에 없습니다 — 사용자가 말한 조건을 빼지 마십시오. 시뮬레이터가 받지 못하는 값이면 그대로 넣어 조정 안내를 받고, 지우려면 사용자에게 먼저 물으십시오; constraints.건물 개수: 근거 구절(requirements.evidence.건물 개수)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
       "returned": {
         "requiredOutputs": [
           "쓰레기 수거"
@@ -358,7 +358,7 @@
         ],
         "evidence": {
           "spatialScale": "블록의 쓰레기 수거",
-          "requiredOutputs": "쓰레기 수거",
+          "requiredOutputs.0": "쓰레기 수거",
           "constraints.0.name": "건물 27개인"
         }
       },
@@ -370,40 +370,52 @@
       "id": "E11",
       "run": 1,
       "wasExact": false,
-      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Time must be finite and positive\"}]",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"기간 · 간격은 0보다 커야 합니다(받은 값: 0 day) — 사용자가 말한 값이면 지우지 말고, 사용자에게 0보다 큰 값으로 바꿀지 물으십시오\"}]",
       "returned": {},
-      "candidates": [
-        "bukgu-district-waste-sim",
-        "jangnyang-waste-sim"
-      ],
-      "result": "PASSED_WRONG",
+      "candidates": null,
+      "result": "STILL_BLOCKED",
       "expectedCandidates": []
     },
     {
       "id": "E11",
       "run": 2,
       "wasExact": false,
-      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Time must be finite and positive\"}]",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"기간 · 간격은 0보다 커야 합니다(받은 값: 0 day) — 사용자가 말한 값이면 지우지 말고, 사용자에게 0보다 큰 값으로 바꿀지 물으십시오\"}]",
       "returned": {},
-      "candidates": [
-        "bukgu-district-waste-sim",
-        "jangnyang-waste-sim"
-      ],
-      "result": "PASSED_WRONG",
+      "candidates": null,
+      "result": "STILL_BLOCKED",
       "expectedCandidates": []
     },
     {
       "id": "E11",
       "run": 3,
       "wasExact": false,
-      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Time must be finite and positive\"}]",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"기간 · 간격은 0보다 커야 합니다(받은 값: 0 day) — 사용자가 말한 값이면 지우지 말고, 사용자에게 0보다 큰 값으로 바꿀지 물으십시오\"}]",
       "returned": {},
-      "candidates": [
-        "bukgu-district-waste-sim",
-        "jangnyang-waste-sim"
-      ],
-      "result": "PASSED_WRONG",
+      "candidates": null,
+      "result": "STILL_BLOCKED",
       "expectedCandidates": []
+    },
+    {
+      "id": "E16",
+      "run": 1,
+      "wasExact": false,
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): 사용자가 말한 [창구를 1주] 이(가) 요구에 없습니다 — 사용자가 말한 조건을 빼지 마십시오. 시뮬레이터가 받지 못하는 값이면 그대로 넣어 조정 안내를 받고, 지우려면 사용자에게 먼저 물으십시오\"}]",
+      "returned": {
+        "requiredOutputs": [
+          "평균 대기 시간"
+        ],
+        "evidence": {
+          "domain": "민원 창구",
+          "simulationDuration": "일주일 동안",
+          "requiredOutputs": "평균 대기 시간을 보여줘"
+        }
+      },
+      "candidates": null,
+      "result": "STILL_BLOCKED",
+      "expectedCandidates": [
+        "pohang-counter-sim"
+      ]
     },
     {
       "id": "E20",

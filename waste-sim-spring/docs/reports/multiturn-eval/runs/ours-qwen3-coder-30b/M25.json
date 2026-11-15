@@ -1,0 +1,279 @@
+{
+ "caseId": "M25",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시청 지역 ID를 사용하시겠습니까? (기본값: 시청)",
+    "serverAspects": [
+     "adjust:regionId"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "regionId": "시청",
+         "requiredOutputs": [
+          "대기 시간"
+         ],
+         "evidence": {
+          "regionId": "시청 근처",
+          "requiredOutputs": "대기 시간"
+         }
+        }
+       },
+       [
+        "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "regionId",
+         "current": "\"시청\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "regionId": "시청",
+         "requiredOutputs": [
+          "대기 시간"
+         ],
+         "evidence": {
+          "regionId": "상관없어, 기본값으로"
+         }
+        }
+       },
+       [
+        "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): regionId: 근거 구절 '상관없어, 기본값으로' 에 지역명 '시청' 이(가) 없습니다 — 사용자가 말한 지역명 그대로 넣으십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "regionId": "시청",
+         "requiredOutputs": [
+          "대기 시간"
+         ],
+         "evidence": {
+          "regionId": "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+          "requiredOutputs": "대기 시간"
+         }
+        }
+       },
+       [
+        "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "regionId",
+         "current": "\"시청\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "시청 지역 ID를 사용하시겠습니까? (기본값: 시청)",
+   "serverAspects": [
+    "adjust:regionId"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "regionId": "시청",
+        "requiredOutputs": [
+         "대기 시간"
+        ],
+        "evidence": {
+         "regionId": "시청 근처",
+         "requiredOutputs": "대기 시간"
+        }
+       }
+      },
+      [
+       "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "regionId",
+        "current": "\"시청\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "regionId": "시청",
+        "requiredOutputs": [
+         "대기 시간"
+        ],
+        "evidence": {
+         "regionId": "상관없어, 기본값으로"
+        }
+       }
+      },
+      [
+       "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): regionId: 근거 구절 '상관없어, 기본값으로' 에 지역명 '시청' 이(가) 없습니다 — 사용자가 말한 지역명 그대로 넣으십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "regionId": "시청",
+        "requiredOutputs": [
+         "대기 시간"
+        ],
+        "evidence": {
+         "regionId": "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+         "requiredOutputs": "대기 시간"
+        }
+       }
+      },
+      [
+       "시청 근처에서 사람들 대기 시간이 길다는데 시뮬레이션해 볼 수 있어?",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "regionId",
+        "current": "\"시청\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "0f8050e13e7c8f14f65efb1712543739229611b137e3b4d84104fb28d21fba54",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "caseId": "E19",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거 시뮬레이션을 반드시 101회 반복해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "101회 반복하고 싶은 쓰레기 수거 시뮬레이션 기간은 몇 일인가요? 그리고 어떤 지역에 대한 시뮬레이션을 원하시나요? 예를 들어 '포항 북구'를 말씀해주세요.",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId",
+    "simulationDuration"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "build_scenario",
+     "args": [
+      8090,
+      {
+       "request": "쓰레기 수거 시뮬레이션을 반드시 101회 반복해줘",
+       "requirements": {
+        "seeds": 101,
+        "days": 30
+       },
+       "values": {
+        "seeds": 101
+       },
+       "origins": {
+        "seeds": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8090,
+       {
+        "request": "쓰레기 수거 시뮬레이션을 반드시 101회 반복해줘",
+        "requirements": {
+         "seeds": 101,
+         "days": 30
+        },
+        "values": {
+         "seeds": 101
+        },
+        "origins": {
+         "seeds": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "형제 시뮬레이터 포트가 아님: 8090"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "build_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "형제 시뮬레이터 포트가 아님: 8090"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "101회 반복하고 싶은 쓰레기 수거 시뮬레이션 기간은 몇 일인가요? 그리고 어떤 지역에 대한 시뮬레이션을 원하시나요? 예를 들어 '포항 북구'를 말씀해주세요.",
+   "calls": []
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "build_scenario",
+    "args": [
+     8090,
+     {
+      "request": "쓰레기 수거 시뮬레이션을 반드시 101회 반복해줘",
+      "requirements": {
+       "seeds": 101,
+       "days": 30
+      },
+      "values": {
+       "seeds": 101
+      },
+      "origins": {
+       "seeds": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8090,
+      {
+       "request": "쓰레기 수거 시뮬레이션을 반드시 101회 반복해줘",
+       "requirements": {
+        "seeds": 101,
+        "days": 30
+       },
+       "values": {
+        "seeds": 101
+       },
+       "origins": {
+        "seeds": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "형제 시뮬레이터 포트가 아님: 8090"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "6d787d1b2c76cab3ccb7c83a80baa718a64cbba113d00a305a8efc04d0906d82",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

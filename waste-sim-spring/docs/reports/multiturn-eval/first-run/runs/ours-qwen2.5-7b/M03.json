@@ -1,0 +1,315 @@
+{
+ "caseId": "M03",
+ "agent": "ours",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "민원이 얼마나 늘어나는지, 이 민원이 어떤 것을 나타내는지 구체적으로 설명해 주실 수 있나요?",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "민원 창구",
+        "requirements": {
+         "requiredOutputs": [
+          "민원이 얼마나 늘어나는지"
+         ],
+         "evidence": {
+          "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+         }
+        }
+       },
+       [
+        "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원이 얼마나 늘어나는지] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "민원 창구",
+        "requirements": {
+         "requiredOutputs": [
+          "민원이 얼마나 늘어나는지"
+         ],
+         "evidence": {
+          "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+         }
+        }
+       },
+       [
+        "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원이 얼마나 늘어나는지] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "70%로 낮춰서 봐줘",
+   "answered": [
+    "decision:complaintThreshold"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "민원 기준에 대한 근거 구절이 누락되었습니다. 사용자가 말한 조건만 요구에 포함시키고, 말하지 않은 조건은 빼주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "민원이 얼마나 늘어나는지"
+         ],
+         "constraints": [
+          {
+           "name": "민원 기준",
+           "value": 70
+          }
+         ],
+         "evidence": {
+          "constraints": "70%로 낮춰서 봐줘"
+         }
+        }
+       },
+       [
+        "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘",
+        "70%로 낮춰서 봐줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 기준: 근거 구절(requirements.evidence.민원 기준)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "민원이 얼마나 늘어나는지"
+         ],
+         "constraints": [
+          {
+           "name": "민원 기준",
+           "value": 70
+          }
+         ],
+         "evidence": {
+          "constraints": "70%로 낮춰서 봐줘",
+          "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+         }
+        }
+       },
+       [
+        "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘",
+        "70%로 낮춰서 봐줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 기준: 근거 구절(requirements.evidence.민원 기준)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아까 말한 대로예요: 민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘",
+   "answered": [
+    "regionId",
+    "simulationDuration",
+    "timeResolution",
+    "requiredOutputs"
+   ],
+   "understood": true
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "민원이 얼마나 늘어나는지, 이 민원이 어떤 것을 나타내는지 구체적으로 설명해 주실 수 있나요?",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "민원 창구",
+       "requirements": {
+        "requiredOutputs": [
+         "민원이 얼마나 늘어나는지"
+        ],
+        "evidence": {
+         "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+        }
+       }
+      },
+      [
+       "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원이 얼마나 늘어나는지] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "민원 창구",
+       "requirements": {
+        "requiredOutputs": [
+         "민원이 얼마나 늘어나는지"
+        ],
+        "evidence": {
+         "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+        }
+       }
+      },
+      [
+       "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [민원이 얼마나 늘어나는지] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "민원 기준에 대한 근거 구절이 누락되었습니다. 사용자가 말한 조건만 요구에 포함시키고, 말하지 않은 조건은 빼주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "민원이 얼마나 늘어나는지"
+        ],
+        "constraints": [
+         {
+          "name": "민원 기준",
+          "value": 70
+         }
+        ],
+        "evidence": {
+         "constraints": "70%로 낮춰서 봐줘"
+        }
+       }
+      },
+      [
+       "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘",
+       "70%로 낮춰서 봐줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 기준: 근거 구절(requirements.evidence.민원 기준)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오; requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "민원이 얼마나 늘어나는지"
+        ],
+        "constraints": [
+         {
+          "name": "민원 기준",
+          "value": 70
+         }
+        ],
+        "evidence": {
+         "constraints": "70%로 낮춰서 봐줘",
+         "requiredOutputs": "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘"
+        }
+       }
+      },
+      [
+       "민원 기준을 낮추면 민원이 얼마나 늘어나는지 알려줘",
+       "70%로 낮춰서 봐줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): constraints.민원 기준: 근거 구절(requirements.evidence.민원 기준)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "/api/chat 응답 시간 초과(300초): timed out",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "/api/chat 응답 시간 초과(300초): timed out"
+ ],
+ "provenance": {
+  "caseHash": "d691948b06ae3452cdf7204572cd595f9f82e1c91655f95cdce54f4a50b1dd19",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

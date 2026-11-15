@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>시나리오 만들기 · 폐기물 수거</title>
+  <link rel="stylesheet" href="scenario-builder.css">
+  <script src="scenario-builder.js" defer></script>
+</head>
+<body>
+<header><a href="/">폐기물 수거 시뮬레이터</a><a href="/">기존 시나리오 보기 ↗</a></header>
+<main>
+  <div class="intro"><span class="eyebrow">SCENARIO BUILDER</span><h1>조건을 고르면,<br>시나리오가 만들어집니다.</h1><p>선택에 따라 서버가 필요한 질문을 안내합니다. 모르는 항목은 제안된 기본값과 가정을 확인하고 선택하세요.</p></div>
+  <form id="builder">
+  <fieldset id="controls" disabled>
+    <section><div class="step">01 · 목적</div><h2>무엇을 알아볼까요?</h2><p class="hint">현재 연결 대상은 블록 단위 폐기물 수거 모델입니다. 모델 자동 매칭은 포함하지 않습니다.</p>
+      <label for="request">시뮬레이션 목적 메모</label><textarea id="request" required placeholder="예: 차량 수는 유지하고, 수거 시각에 따른 민원 차이를 보고 싶습니다."></textarea><p class="hint">메모를 자동 해석하지 않습니다. 아래에서 선택한 조건이 실제 설정에 반영됩니다.</p>
+      <div class="grid"><div><label for="region">대상 지역 모델</label><select id="region"></select><p id="region-note" class="hint"></p></div><div><label for="mode">실험 방식</label><select id="mode"><option value="RUN">하나의 조건으로 살펴보기</option><option value="COMPARE">조건을 바꿔 비교하기</option></select></div></div>
+      <label>확인할 결과 <span class="hint">하나 이상 선택</span></label><div id="metrics" class="choices"></div>
+      <div id="comparison" hidden><label for="variable">비교할 조건</label><select id="variable"></select><label for="variants">비교할 값</label><input id="variants" placeholder="예: 06:00, 12:00, 18:00"><p id="variant-help" class="hint"></p></div>
+    </section>
+    <section><div class="step">02 · 조건</div><h2>시뮬레이션 조건을 정해주세요.</h2><p class="hint">값을 입력하거나 각 항목의 ‘기본값 사용’을 누르세요. 입력 후 ‘필요한 항목 확인’을 누르면 추가 질문이 나타납니다.</p><div id="fields" class="grid"></div></section>
+    <div class="actions"><button type="button" id="check" class="secondary">필요한 항목 확인</button><button type="submit" id="build">검증하고 시나리오 만들기 →</button></div>
+  </fieldset></form>
+  <div id="status" role="status" aria-live="polite">서버에서 선택지를 불러오는 중입니다…</div><div id="result"></div>
+  <footer>LLM 없이 입력 · 기존 서버의 구성·검증 사용 · 실행 전 별도 확인</footer>
+</main></body></html>

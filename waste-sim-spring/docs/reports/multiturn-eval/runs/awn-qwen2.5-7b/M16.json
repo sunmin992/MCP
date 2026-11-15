@@ -1,0 +1,280 @@
+{
+ "caseId": "M16",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "우리 동네 쓰레기 수거 돌려줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "어떤 동네의 쓰레기 수거를 시뮬레이션하고 싶으신가요? 예를 들어 '포항 북구 청라동'과 같이 구체적으로 말씀해 주실 수 있나요?",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "장량동이야",
+   "answered": [
+    "regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "우리 동네 쓰레기 수거 돌려줘",
+       "requirements": {},
+       "values": {
+        "days": 30
+       },
+       "origins": {
+        "days": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "우리 동네 쓰레기 수거 돌려줘",
+        "requirements": {},
+        "values": {
+         "days": 30
+        },
+        "origins": {
+         "days": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "NEEDS_CHOICE",
+    "choices": [
+     {
+      "answerKey": "truckType",
+      "label": "차량 크기",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+      "defaultValue": "LARGE_5TON"
+     },
+     {
+      "answerKey": "truckCount",
+      "label": "차량 대수",
+      "question": "수거차량은 몇 대인가요? (1 이상)",
+      "defaultValue": 1
+     },
+     {
+      "answerKey": "collectionTimeMinutes",
+      "label": "수거 시각(자정부터 분)",
+      "question": "하루 중 몇 시에 수거할까요?",
+      "defaultValue": 720
+     },
+     {
+      "answerKey": "trafficMode",
+      "label": "교통 반영 여부",
+      "question": "교통량을 반영할까요?",
+      "defaultValue": "IGNORE"
+     },
+     {
+      "answerKey": "seeds",
+      "label": "반복 횟수",
+      "question": "몇 번 반복할까요? (1~100회)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "complaintThreshold",
+      "label": "민원 임계(적재율)",
+      "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "defaultValue": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "수거차량 크기는 5톤, 2.5톤, 1톤 중 어떤 것을 사용할까요? 또한 차량은 몇 대 사용할 예정인가요? 수거시각은 언제로 하고, 교통량을 반영할까요? 마지막으로, 민원 임계치는 얼마로 설정할까요? 30일 동안 시뮬레이션을 진행하겠습니다.",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:complaintThreshold",
+    "decision:truckType",
+    "decision:truckCount"
+   ],
+   "understood": true
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "어떤 동네의 쓰레기 수거를 시뮬레이션하고 싶으신가요? 예를 들어 '포항 북구 청라동'과 같이 구체적으로 말씀해 주실 수 있나요?",
+   "calls": []
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "우리 동네 쓰레기 수거 돌려줘",
+      "requirements": {},
+      "values": {
+       "days": 30
+      },
+      "origins": {
+       "days": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "우리 동네 쓰레기 수거 돌려줘",
+       "requirements": {},
+       "values": {
+        "days": 30
+       },
+       "origins": {
+        "days": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "수거차량 크기는 5톤, 2.5톤, 1톤 중 어떤 것을 사용할까요? 또한 차량은 몇 대 사용할 예정인가요? 수거시각은 언제로 하고, 교통량을 반영할까요? 마지막으로, 민원 임계치는 얼마로 설정할까요? 30일 동안 시뮬레이션을 진행하겠습니다.",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "/api/chat 응답 시간 초과(300초): timed out",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "/api/chat 응답 시간 초과(300초): timed out"
+ ],
+ "provenance": {
+  "caseHash": "709e1e2ee40d60a4d87ca57ede601db725c3a911a997d0e4ef9dd2e2ca3990bc",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

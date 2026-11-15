@@ -131,7 +131,11 @@ public class FindSimulatorsTool implements McpToolProvider {
         List<String> utterances = java.util.Objects.requireNonNullElse(strings(args, "userUtterances"), List.of());
         com.wastesim.evidence.EvidenceGuard.Result evidenceCheck = null;
         if (!utterances.isEmpty()) {
-            evidenceCheck = com.wastesim.evidence.RequirementEvidence.check(args.get("requirements"), utterances);
+            // 요구 밖 칸에 옮긴 사용자 말(규모 · 거주민 · 환경 · 목적 · 비교 축)의 수도 쓰인 것으로 본다.
+            List<String> stated = new ArrayList<>();
+            for (String f : List.of("spatialScale", "objective")) stated.add(args.path(f).asText(null));
+            for (String f : List.of("population", "environmentConditions", "comparisonAxes")) args.path(f).forEach(v -> stated.add(v.asText()));
+            evidenceCheck = com.wastesim.evidence.RequirementEvidence.check(args.get("requirements"), utterances, stated);
             if (!evidenceCheck.blocks().isEmpty())
                 return ToolFailure.of("evidence", "근거 검사(GUARD): " + String.join("; ", evidenceCheck.blocks()));
             List<String> notMeasures = notMeasures(args.path("requirements").path("requiredOutputs"));

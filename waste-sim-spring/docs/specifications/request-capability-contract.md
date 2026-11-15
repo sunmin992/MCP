@@ -1,11 +1,11 @@
-# 요구·능력 계약 기준과 변경 정책
+# 요구·능력 계약 P0 조사와 변경 정책
 
-2026-11-03 P0. 기준 코드 0ddc071. 아래의 현행 계약과 P1 도입 정책을 구분한다.
+2026-11-03 P0. 기준 코드 0ddc071. 아래의 P0 당시 계약과 P1 도입 정책을 구분한다. 현재 동작은 [명세 인덱스](README.md)의 문서를 따른다.
 P0 당시에는 정책만 정리했다. 후속 구현은 [구현 결과](../reports/implementation-2026-11-03/REPORT.md)를 따른다.
 
-## 현행 요청과 책임
+## P0 당시 요청과 책임
 
-| 경계 | 현행 계약 | 한계 / 후속 변경 |
+| 경계 | P0 당시 계약 | 한계 / 후속 변경 |
 |---|---|---|
 | 자연어 → 브로커 | RequestProfile: domain 필수, spatialScale/environmentConditions/objective/comparisonAxes/population 선택. find_simulators에는 matchId/targetServerId도 있음 | 지역 ID·기간·시간 해상도·필수/선호 조건이 독립 필드로 없음 |
 | 브로커 → 후보 | 카드의 domainAliases, analysisUnit.matchKeys, unsupported 등 제공자 어휘로 비교 | 일반화된 수치/단위/시간 계약 없음. region 문자열은 지원 지역 판정 계약이 아님 |

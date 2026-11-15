@@ -1,0 +1,290 @@
+{
+ "caseId": "M21",
+ "agent": "sage",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 창구 3개로 일주일 돌려서 평균 대기 시간을 보여줘"
+  },
+  {
+   "role": "agent",
+   "text": "창구 3개, 7일, 대기 한도 30분으로 실행 준비를 마쳤습니다."
+  },
+  {
+   "role": "user",
+   "text": "2주로도 해 볼래?"
+  },
+  {
+   "role": "agent",
+   "text": "14일로도 실행 준비를 마쳤습니다."
+  },
+  {
+   "role": "user",
+   "text": "아까 그 기간으로 창구만 5개로 바꿔서 다시 해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "5개 창구로 1주일 동안의 민원 대기 시간 평균을 시뮬레이션할까요?",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:regionId",
+    "adjust:simulationDuration",
+    "adjust:timeResolution",
+    "adjust:requiredOutputs",
+    "adjust:constraints.민원 창구"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ERROR",
+    "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "5개 창구로 1주일 동안의 민원 대기 시간 평균을 시뮬레이션할까요?",
+   "calls": []
+  },
+  {
+   "kind": "ERROR",
+   "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "후보 생성 실패(후보 없음 또는 모두 모순)"
+ ],
+ "config": {
+  "gate": {
+   "kind": "tau_exec",
+   "threshold": 1.0
+  },
+  "continuous_mode": "perfect_resolution",
+  "epsilon": 0.0001,
+  "lambda": 0.5,
+  "alpha": 0.1,
+  "max_candidates": 5,
+  "max_actions": 20,
+  "candidate_mass": "completion_space"
+ },
+ "agentLog": {
+  "config": {
+   "alpha": 0.1,
+   "epsilon": 0.0001,
+   "max_candidates": 5,
+   "max_actions": 20,
+   "lambda": 0.5,
+   "candidate_mass": "completion_space",
+   "gate": {
+    "kind": "tau_exec",
+    "threshold": 1.0
+   },
+   "continuous_mode": "perfect_resolution",
+   "paper": "Suri et al., Structured Uncertainty guided Clarification for LLM Agents, Findings of ACL 2026, pp. 40811–40838",
+   "temperature": 0.5,
+   "sources": {
+    "alpha": "논문 §7",
+    "epsilon": "논문 §7",
+    "lambda": "논문 §7",
+    "max_candidates": "자체 설정(생성 상한, 완성 공간 절단 아님)",
+    "max_actions": "자체 설정",
+    "candidate_mass": "자체 정규화 기준: 완성 공간 질량, m_c=(1/K)/같은 도구 후보 수",
+    "gate": "논문 §5.2 게이트, τ_exec 값은 사용자 결정(원문 수치 미확정)",
+    "continuous_mode": "논문 §5.2 Step 3 완전 해소(연속 |D|=1/ε)"
+   },
+   "candidateSpace": "완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수"
+  },
+  "steps": [
+   {
+    "candidates": [
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "civil-service-counter",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 7,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 대기 시간"
+       ],
+       "constraints": [
+        {
+         "name": "counterCount",
+         "value": 5,
+         "unit": null
+        }
+       ],
+       "evidence": {}
+      },
+      "pi": 0.5
+     },
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "civil-service-counter",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 14,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 대기 시간"
+       ],
+       "constraints": [
+        {
+         "name": "counterCount",
+         "value": 5,
+         "unit": null
+        }
+       ],
+       "evidence": {}
+      },
+      "pi": 0.5
+     }
+    ],
+    "piMax": 0.5,
+    "action": "ASK",
+    "reason": "score",
+    "gateValue": 0.5,
+    "threshold": 0.05,
+    "questions": [
+     {
+      "id": "q1",
+      "text": "5개 창구로 1주일 동안의 민원 대기 시간 평균을 시뮬레이션할까요?",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "pohang-counter-sim",
+        "counterCount"
+       ],
+       [
+        "pohang-counter-sim",
+        "simulationDuration"
+       ]
+      ],
+      "evpi": 0.5,
+      "cost": 0.0,
+      "score": 0.5,
+      "responseMass": 1.0
+     },
+     {
+      "id": "q2",
+      "text": "5개 창구로 2주 동안의 민원 대기 시간 평균을 시뮬레이션할까요?",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "pohang-counter-sim",
+        "counterCount"
+       ],
+       [
+        "pohang-counter-sim",
+        "simulationDuration"
+       ]
+      ],
+      "evpi": 0.5,
+      "cost": 0.0,
+      "score": 0.5,
+      "responseMass": 1.0
+     },
+     {
+      "id": "q3",
+      "text": "실행한 시뮬레이션에 대한 평균 대기 시간 결과는 정확합니까?",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "pohang-counter-sim",
+        "requiredOutputs"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "q4",
+      "text": "오류가 발생했을 때 알림 메시지는 정확합니까?",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "pohang-counter-sim",
+        "evidence"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "civil-service-counter",
+      "args": {
+       "counterCount": 5,
+       "simulationDuration": {
+        "value": 1,
+        "unit": "week"
+       },
+       "requiredOutputs": [
+        "평균 대기 시간"
+       ],
+       "timeResolution": 1
+      },
+      "pi": 0
+     }
+    ],
+    "piMax": 0,
+    "action": "ERROR",
+    "reason": "살아 있는 후보 없음"
+   }
+  ],
+  "dropped": [],
+  "end": "ERROR"
+ },
+ "provenance": {
+  "caseHash": "7e2538a9386892813792ab031cba134820d63a12a63acf761ad876a7349a4fc1",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

@@ -1,38 +1,30 @@
 # Waste Sim Spring
 
 생활폐기물 수거 정책을 실험하는 Spring Boot 기반 DEVS 시뮬레이션 및 MCP 서버다.
-장량동 원룸촌 모델을 기반으로 하며, 덕명동 등 미등록 지역도 공통 기본값의 가상 블록으로 구성하고
-사용자 확인 후 실행할 수 있다. 자연어 해석은 MCP 클라이언트 LLM이, 구성과 검증은 서버가 담당한다.
-[지역명으로 가상 시나리오 구성하기](docs/guides/NEIGHBORHOOD_SCENARIOS.md)를 참고한다.
-
-> **라즈베리파이 엣지 발열·냉각 도메인은 이 저장소에서 분리됐다.** 코드는 삭제됐고,
-> 과거 이력은 `git log -- src/main/java/com/wastesim/edge/`로 조회할 수 있다.
-> 명세는 `docs/specifications/raspberrypi_thermal_simulator_SRS_SDD_TDD_v1_0.md`에 남아 있다.
+장량동 원룸촌 모델을 기반으로 하며, 다른 지역은 공개 지도에서 최대 26동의 주거 블록을 찾아 구성한다.
+자료를 확보하지 못하면 사유와 함께 가상 블록을 제안한다. 자연어 해석은 MCP 클라이언트 LLM이, 구성과 검증은 서버가 담당한다.
+미제시 INTENT 기본값은 `NEEDS_CHOICE`로 사용자에게 사용 여부를 묻고, 답을 반영해 구성한 뒤 확인 화면에서 별도로 실행 승인을 받는다.
+[지역 시나리오 구성 가이드](docs/guides/NEIGHBORHOOD_SCENARIOS.md)를 참고한다.
 
 ## 문서
 
-- [시나리오 준비 상태·근거 검사 공통 규칙](docs/specifications/scenario-readiness.md) — Task 완료 판정, 미검증 값의 사용자 확인, 의존 깊이 지표, 독립 시뮬레이터 빌드 순서
+연구의 검증 범위는 **자연어 요청 → 요구·선택과 일치하는 실행 조건 → 실행 및 요청 지표 제공**이다.
+평가의 성공은 이 절차의 성공을 뜻하며, 사용자의 이해·현실 모델의 타당성·의사결정 개선·사용자 목적 달성을 입증하지 않는다.
+AwN·SAGE와의 비교도 각 보고서의 사례·모델·검사 범위에서 해석한다. 결과 해석의 제공 자체는 사용자 유용성 검증이 아니다.
+[평가 주장 범위와 결과 해석](docs/reports/multiturn-eval/INTERPRETATION-SCOPE.md)을 참고한다.
 
 - [문서 인덱스](docs/README.md)
-- [통합 명세서 (파일 v1.15 · 문서 버전 2.3)](docs/specifications/waste-sim-spring_SRS_SDD_TDD_v1.15.md) — 기준 문서
-- [엣지 발열 명세서 (v1.0)](docs/specifications/raspberrypi_thermal_simulator_SRS_SDD_TDD_v1_0.md) — 분리된 도메인
-- [확인된 디버깅 항목](docs/reference/DEBUGGING_ISSUES.md)
+- [현재 명세와 과거 기준선](docs/specifications/README.md)
+- [역할 분리와 사용자 선택](docs/specifications/roles-and-boundaries.md)
+- [시나리오 준비 상태·근거 검사](docs/specifications/scenario-readiness.md)
 
-기준 명세는 하나다. 도메인 분리(v2.0)·고정 서브태스크 계층(v2.1)·이동시간과 좌표
-계층(v2.2)·고정 세트 v3(v2.3)로 이어진 판들이 **파일 `v1.15` · 문서 버전 `2.3`** 하나에
-담겨 있고, 이 판의 수치·클래스명·도구명은 작업 트리와 대조한 것이다. 파일명 번호(1.15)와
-문서 버전(2.3)이 다른 축이라는 점만 주의한다.
-
-문서 버전과 애플리케이션 버전(`pom.xml` 1.1.1)은 별개 축으로 매긴다 —
-[버전 체계](docs/specifications/README.md#버전-체계--문서-버전과-애플리케이션-버전은-다르다) 참고.
-`/actuator/info`가 세 값을 함께 알려준다 — `app.version` 1.1.1, `spec.version` 1.15,
-`spec.doc-version` 2.3. 표기는 "명세 v1.15(문서 2.3) / 앱 1.1.1"처럼 붙여 쓴다.
+과거 통합 명세 v1.15는 2026-09-03 기록이며 현재 동작 전체를 설명하지 않는다. 연구 결과는 각 보고서의 실행 시점과 검사 범위를 함께 읽는다.
 
 ## 실행
 
 요구 환경은 Java 21이다. Maven은 래퍼가 받아 오므로 따로 설치하지 않아도 된다.
 
-MCP 서버는 **둘**이고 별개 프로세스로 뜬다(명세 §1). 모듈도 따로다.
+이 프로젝트에서 실행하는 MCP 서버는 브로커와 블록 폐기물 제공자 두 프로세스다. 별도 프로젝트의 구 단위 폐기물·주차·민원 창구 제공자도 브로커에 등록한다.
 
 | 모듈 | 서버 | 주소 | 하는 일 |
 |---|---|---|---|
@@ -80,8 +72,8 @@ MCP 클라이언트(Claude Code 등)는 `.mcp.json` 으로 두 서버를 따로 
 ## 시뮬레이터 구성
 
 "시뮬레이터를 만들어 줘"류 요청은 한 문장으로 답할 수 없으므로, 서버가 질문의 규칙을 소유하고
-LLM 이 그 규칙대로 물어 구성을 모은다. 규칙은 서브태스크 템플릿 16개
-([`ses/jangnyang-templates.json`](simulator/src/main/resources/ses/jangnyang-templates.json))다 —
+LLM 이 그 규칙대로 물어 구성을 모은다. 장량동의 규칙 원본은
+[`ses/jangnyang-ses.json`](simulator/src/main/resources/ses/jangnyang-ses.json)이며 템플릿은 SES에서 파생된다.
 무엇을 묻는지, 언제 묻는지(생성 조건), 답이 실행 설정의 어느 필드로 가는지를 적는다. 조회 경로에
 LLM 호출이 없다. 해석은 LLM 이, 완료 판정 · 값 검증 · 실행 허용은 서버가 한다.
 
@@ -99,13 +91,13 @@ LLM 호출이 없다. 해석은 LLM 이, 완료 판정 · 값 검증 · 실행 �
 ## 검증
 
 전체 테스트는 래퍼로 돌린다 — 개발 머신과 CI가 같은 Maven(3.9.14)을 쓰게 하려는 것이다.
-로컬에 설치된 `mvn`을 쓰면 버전이 머신마다 달라 회귀 재현이 깨진다.
+래퍼를 사용하면 개발 환경마다 Maven 버전이 달라지는 것을 줄일 수 있다.
 
 ```powershell
 .\mvnw.cmd -B test
 ```
 
-macOS·Linux에서는 `./mvnw -B test`를 쓴다. 현재 루트 기준선은 **902건 중 899건 통과, 3건 스킵**이다
+macOS·Linux에서는 `./mvnw -B test`를 쓴다. 2026-11-03 지역 일반화 보고서의 당시 루트 기준선은 **902건 중 899건 통과, 3건 스킵**이다
 (브로커 156 · 시뮬레이터 701 · 템플릿 생성기 45). Python 참조 엔진(`adev-master/waste_sim`)이 없는 머신에서는
 3건(`PythonWasteSimAdapterTest`)이 조건부 중단된다. 독립 제공자를 포함한 결과와 보완 범위는
 [지역 일반화 구현 결과](docs/reports/neighborhood-generalization-2026-11-03/REPORT.md)를 참고한다.

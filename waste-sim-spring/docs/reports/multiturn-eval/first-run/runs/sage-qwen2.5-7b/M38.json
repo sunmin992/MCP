@@ -1,0 +1,1233 @@
+{
+ "caseId": "M38",
+ "agent": "sage",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 30,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "<UNK>"
+         ],
+         "constraints": [
+          {
+           "name": "collectionTimeMinutes",
+           "value": 30,
+           "unit": "hour"
+          }
+         ]
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"현재 모델의 기간은 1~365일 정수입니다\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"현재 모델의 기간은 1~365일 정수입니다\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8091,
+       {
+        "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 30,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "<UNK>"
+         ],
+         "constraints": [
+          {
+           "name": "collectionTimeMinutes",
+           "value": 30,
+           "unit": "hour"
+          }
+         ]
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_INPUT",
+       "missing": [
+        {
+         "answerKey": "zoneCount",
+         "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "householdsPerZone",
+         "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "housingMix",
+         "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckType",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "truckCount",
+         "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "scheduleMode",
+         "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "holidayMode",
+         "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "transferMode",
+         "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "collectionStartMinutes",
+         "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "shiftMinutes",
+         "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        },
+        {
+         "answerKey": "seeds",
+         "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "build_scenario",
+   "observation": {
+    "kind": "NEEDS_INPUT",
+    "missing": [
+     {
+      "answerKey": "zoneCount",
+      "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "householdsPerZone",
+      "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "housingMix",
+      "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "truckType",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "truckCount",
+      "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "scheduleMode",
+      "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "holidayMode",
+      "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "transferMode",
+      "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "collectionStartMinutes",
+      "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "shiftMinutes",
+      "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     },
+     {
+      "answerKey": "seeds",
+      "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection-sim",
+       "requirements": {
+        "regionId": "포항 북구",
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       }
+      },
+      null
+     ]
+    },
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection-sim",
+        "requirements": {
+         "regionId": "포항 북구",
+         "simulationDuration": {
+          "value": 30,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "<UNK>"
+         ],
+         "constraints": [
+          {
+           "name": "collectionTimeMinutes",
+           "value": 30,
+           "unit": "hour"
+          }
+         ]
+        }
+       },
+       null
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.<UNK>",
+         "current": "\"<UNK>\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "timeResolution",
+         "current": "{\"value\":1,\"unit\":\"hour\"}",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "constraints.collectionTimeMinutes",
+         "current": "1800",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        },
+        {
+         "axis": "requiredOutputs.<UNK>",
+         "current": "\"<UNK>\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "constraints.collectionTimeMinutes",
+         "current": "\"collectionTimeMinutes\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "regionId",
+         "current": "\"포항 북구\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "timeResolution",
+         "current": "{\"value\":1,\"unit\":\"hour\"}",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "simulationDuration",
+         "current": "{\"value\":30,\"unit\":\"hour\"}",
+         "classification": "MISMATCH",
+         "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+         "reason": "CAPABILITY_MISMATCH",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "find_simulators",
+   "observation": {
+    "kind": "ADJUST",
+    "serverIds": [
+     "bukgu-district-waste-sim",
+     "district-waste-sim",
+     "waste-collection-sim"
+    ],
+    "adjustments": [
+     {
+      "axis": "requiredOutputs.<UNK>",
+      "current": "\"<UNK>\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "ASK_USER_OR_PROVIDER",
+      "reason": "TERM_UNMATCHED",
+      "changesPurpose": false,
+      "serverId": "waste-collection-sim"
+     },
+     {
+      "axis": "timeResolution",
+      "current": "{\"value\":1,\"unit\":\"hour\"}",
+      "classification": "AMBIGUOUS",
+      "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+      "reason": "CAPABILITY_UNDECLARED",
+      "changesPurpose": false,
+      "serverId": "waste-collection-sim"
+     },
+     {
+      "axis": "constraints.collectionTimeMinutes",
+      "current": "1800",
+      "classification": "MISMATCH",
+      "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+      "reason": "CAPABILITY_MISMATCH",
+      "changesPurpose": false,
+      "serverId": "waste-collection-sim"
+     },
+     {
+      "axis": "requiredOutputs.<UNK>",
+      "current": "\"<UNK>\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "ASK_USER_OR_PROVIDER",
+      "reason": "TERM_UNMATCHED",
+      "changesPurpose": false,
+      "serverId": "bukgu-district-waste-sim"
+     },
+     {
+      "axis": "constraints.collectionTimeMinutes",
+      "current": "\"collectionTimeMinutes\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "ASK_USER_OR_PROVIDER",
+      "reason": "TERM_UNMATCHED",
+      "changesPurpose": false,
+      "serverId": "bukgu-district-waste-sim"
+     },
+     {
+      "axis": "regionId",
+      "current": "\"포항 북구\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+      "reason": "CAPABILITY_UNDECLARED",
+      "changesPurpose": false,
+      "serverId": "bukgu-district-waste-sim"
+     },
+     {
+      "axis": "timeResolution",
+      "current": "{\"value\":1,\"unit\":\"hour\"}",
+      "classification": "AMBIGUOUS",
+      "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+      "reason": "CAPABILITY_UNDECLARED",
+      "changesPurpose": false,
+      "serverId": "bukgu-district-waste-sim"
+     },
+     {
+      "axis": "simulationDuration",
+      "current": "{\"value\":30,\"unit\":\"hour\"}",
+      "classification": "MISMATCH",
+      "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+      "reason": "CAPABILITY_MISMATCH",
+      "changesPurpose": false,
+      "serverId": "bukgu-district-waste-sim"
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "message": "도구 범위 밖의 요청입니다.",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"현재 모델의 기간은 1~365일 정수입니다\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "build_scenario",
+    "args": [
+     8091,
+     {
+      "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8091,
+      {
+       "request": "행정동 수거 차량 근무 시간을 하루 30시간으로 해서 돌려줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_INPUT",
+      "missing": [
+       {
+        "answerKey": "zoneCount",
+        "question": "행정동을 몇 개 구역으로 나눠 볼까요? (1~40) (사용자가 기본값 8 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "householdsPerZone",
+        "question": "구역마다 몇 세대인가요? (상가 구역이면 점포 수, 50~5000) (사용자가 기본값 600 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "housingMix",
+        "question": "구역의 주거 유형 구성을 어떻게 할까요? 구역 번호 순서대로 돌아가며 배정하고, 같은 유형을 여러 번 적으면 비중이 커집니다. (Apartment 아파트 — 거점 수거함, 세대당 1.0kg / Detached 단독주택 — 문전 수거, 1.3kg / Studio 원룸 0.6kg / Commercial 상가 — 점포당 3.0kg) (사용자가 기본값 [Apartment, Detached, Studio] 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckType",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) (사용자가 기본값 LARGE_5TON 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "truckCount",
+        "question": "수거차량은 몇 대인가요? (1~20대) (사용자가 기본값 2 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "scheduleMode",
+        "question": "수거 일정은 어떻게 할까요? (포항 북구 현행 월·화·목·금 / 매일(일요일 제외) / 격일 월·수·금 / 요일 직접 지정) (사용자가 기본값 POHANG_BUKGU 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "holidayMode",
+        "question": "공휴일(2026년 달력, 추석 연휴 포함)에 수거를 쉬는 것을 반영할까요? (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "transferMode",
+        "question": "가까운 적환장을 써서 차를 비울까요? (쓰지 않으면 소각장까지 왕복) (사용자가 기본값 IGNORE 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "collectionStartMinutes",
+        "question": "몇 시에 수거를 시작할까요? (자정 기준 분, 360 = 06:00 — 06:00 전이면 지난밤 배출 일부를 못 싣습니다) (사용자가 기본값 360 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "shiftMinutes",
+        "question": "수거 차량의 하루 근무 시간은 몇 분인가요? (120~720분, 480 = 8시간 — 차고지 왕복 시간을 포함합니다) (사용자가 기본값 480 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       },
+       {
+        "answerKey": "seeds",
+        "question": "몇 번 반복할까요? (1~100회) (사용자가 기본값 30 을(를) 받아들였으면 그 값을 MODEL_DEFAULT 출처로 넣으십시오)"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "find_simulators",
+    "args": [
+     {
+      "domain": "waste-collection-sim",
+      "requirements": {
+       "regionId": "포항 북구",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      }
+     },
+     null
+    ]
+   },
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection-sim",
+       "requirements": {
+        "regionId": "포항 북구",
+        "simulationDuration": {
+         "value": 30,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "<UNK>"
+        ],
+        "constraints": [
+         {
+          "name": "collectionTimeMinutes",
+          "value": 30,
+          "unit": "hour"
+         }
+        ]
+       }
+      },
+      null
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.<UNK>",
+        "current": "\"<UNK>\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "timeResolution",
+        "current": "{\"value\":1,\"unit\":\"hour\"}",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "constraints.collectionTimeMinutes",
+        "current": "1800",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       },
+       {
+        "axis": "requiredOutputs.<UNK>",
+        "current": "\"<UNK>\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "constraints.collectionTimeMinutes",
+        "current": "\"collectionTimeMinutes\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "regionId",
+        "current": "\"포항 북구\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "timeResolution",
+        "current": "{\"value\":1,\"unit\":\"hour\"}",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "simulationDuration",
+        "current": "{\"value\":30,\"unit\":\"hour\"}",
+        "classification": "MISMATCH",
+        "suggestion": "CHANGE_REQUEST_OR_PROVIDER",
+        "reason": "CAPABILITY_MISMATCH",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "message": "도구 범위 밖의 요청입니다.",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "message": "도구 범위 밖의 요청입니다.",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "config": {
+  "gate": {
+   "kind": "tau_exec",
+   "threshold": 1.0
+  },
+  "continuous_mode": "perfect_resolution",
+  "epsilon": 0.0001,
+  "lambda": 0.5,
+  "alpha": 0.1,
+  "max_candidates": 5,
+  "max_actions": 20,
+  "candidate_mass": "completion_space"
+ },
+ "agentLog": {
+  "config": {
+   "alpha": 0.1,
+   "epsilon": 0.0001,
+   "max_candidates": 5,
+   "max_actions": 20,
+   "lambda": 0.5,
+   "candidate_mass": "completion_space",
+   "gate": {
+    "kind": "tau_exec",
+    "threshold": 1.0
+   },
+   "continuous_mode": "perfect_resolution",
+   "paper": "Suri et al., Structured Uncertainty guided Clarification for LLM Agents, Findings of ACL 2026, pp. 40811–40838",
+   "temperature": 0.5,
+   "sources": {
+    "alpha": "논문 §7",
+    "epsilon": "논문 §7",
+    "lambda": "논문 §7",
+    "max_candidates": "자체 설정(생성 상한, 완성 공간 절단 아님)",
+    "max_actions": "자체 설정",
+    "candidate_mass": "자체 정규화 기준: 완성 공간 질량, m_c=(1/K)/같은 도구 후보 수",
+    "gate": "논문 §5.2 게이트, τ_exec 값은 사용자 결정(원문 수치 미확정)",
+    "continuous_mode": "논문 §5.2 Step 3 완전 해소(연속 |D|=1/ε)"
+   },
+   "candidateSpace": "완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수"
+  },
+  "steps": [
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ],
+       "evidence": {
+        "collectionTimeMinutes": "하루 30시간"
+       }
+      },
+      "pi": 0.0001
+     }
+    ],
+    "piMax": 0.0001,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.0001,
+    "threshold": 1e-05,
+    "questions": [
+     {
+      "id": "waste-collection-sim_aspect_regionId",
+      "text": "수거를 수행할 행정동은 어디인가요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "serverId",
+        "regionId"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "pi": 1.25e-05
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "serverId": "bukgu-district-waste-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "pohang-parking-sim",
+      "domain": "public-parking",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "civil-service-counter",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ]
+      },
+      "pi": 1.25e-05
+     }
+    ],
+    "piMax": 2.5e-05,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 2.5e-05,
+    "threshold": 2.5e-06,
+    "questions": [
+     {
+      "id": "waste-collection-sim",
+      "text": "시뮬레이션 기간을 30시간으로 설정해야 하나요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "value"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "text": "시뮬레이션 기간을 30시간으로 설정해야 하나요?",
+      "targetCandidateId": "bukgu-district-waste-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "value"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "pohang-parking-sim",
+      "text": "시뮬레이션 기간을 30시간으로 설정해야 하나요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "value"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "pohang-counter-sim",
+      "text": "시뮬레이션 기간을 30시간으로 설정해야 하나요?",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "value"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "waste-collection-sim",
+      "text": "시뮬레이션 기간을 30시간으로 설정해야 하나요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "value"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "error",
+      "text": "현재 모델의 기간은 1~365일 정수입니다. 시뮬레이션 기간을 올바르게 설정해야 합니다.",
+      "targetCandidateId": "",
+      "aspects": [],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "[8091, 'waste-collection-sim', {'regionId': '포항 북구', 'simulationDuration': {'value': 30, 'unit': 'hour'}, 'timeResolution': {'value': 1, 'unit': 'hour'}, 'requiredOutputs': ['<UNK>'], 'constraints': [{'name': 'collectionTimeMinutes', 'value': 30, 'unit': 'hour'}], 'values': {}}]",
+      "serverId": "[8091, 'waste-collection-sim']",
+      "domain": "waste-collection-sim",
+      "args": {
+       "regionId": "포항 북구",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "<UNK>"
+       ],
+       "constraints": [
+        {
+         "name": "collectionTimeMinutes",
+         "value": 30,
+         "unit": "hour"
+        }
+       ],
+       "values": {}
+      },
+      "pi": 1.0
+     }
+    ],
+    "piMax": 1.0,
+    "action": "CALL",
+    "reason": "gate",
+    "gateValue": 1.0,
+    "threshold": 0.1,
+    "questions": []
+   }
+  ],
+  "dropped": [],
+  "end": "REFUSE"
+ },
+ "provenance": {
+  "caseHash": "9d90a2eff6445bfacabd3d9b10e848ddb003d93aa6e34c89884c325256697f4e",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

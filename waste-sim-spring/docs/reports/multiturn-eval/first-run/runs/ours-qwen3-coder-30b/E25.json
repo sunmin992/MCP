@@ -1,0 +1,825 @@
+{
+ "caseId": "E25",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) [기본값: LARGE_5TON]",
+    "serverAspects": [
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:collectionTimeMinutes",
+     "decision:trafficMode",
+     "decision:days",
+     "decision:seeds",
+     "decision:complaintThreshold"
+    ],
+    "offered": [
+     "decision:truckType",
+     "decision:truckCount",
+     "decision:collectionTimeMinutes",
+     "decision:trafficMode",
+     "decision:days",
+     "decision:seeds",
+     "decision:complaintThreshold"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        }
+       },
+       [
+        "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+       ]
+      ],
+      "observation": {
+       "kind": "MATCH",
+       "serverIds": [
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.배차 간격",
+         "current": "\"배차 간격\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.차량 가동률",
+         "current": "\"차량 가동률\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "district-waste-sim"
+        },
+        {
+         "axis": "constraints.배차 간격",
+         "current": "\"배차 간격\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "district-waste-sim"
+        }
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        }
+       }
+      }
+     },
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+         "serverId": "waste-collection-sim",
+         "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+         "requirements": {
+          "requiredOutputs": [
+           "차량 가동률"
+          ],
+          "constraints": [
+           {
+            "name": "배차 간격",
+            "value": 1,
+            "unit": "시간"
+           }
+          ],
+          "evidence": {
+           "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+           "requiredOutputs": "차량 가동률을 보여줘"
+          }
+         }
+        }
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "days",
+         "label": "기간(일)",
+         "question": "며칠치를 볼까요? (1~365일)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+   "answered": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:days",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "READY",
+    "outcome": {
+     "serverId": "waste-collection-sim",
+     "requirements": {
+      "requiredOutputs": [
+       "차량 가동률"
+      ],
+      "constraints": [
+       {
+        "name": "배차 간격",
+        "value": 1,
+        "unit": "시간"
+       }
+      ],
+      "evidence": {
+       "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+       "requiredOutputs": "차량 가동률을 보여줘"
+      }
+     },
+     "decisions": {
+      "truckCount": 3,
+      "dispatchIntervalMinutes": 60,
+      "collectionTimeMinutes": 720,
+      "seeds": 30,
+      "trafficMode": "IGNORE",
+      "days": [
+       30
+      ],
+      "truckType": "LARGE_5TON",
+      "complaintThreshold": 0.8,
+      "routeAvailableCapacityKg": 5000.0,
+      "numBuildings": 4,
+      "binCapacityKg": 30.0,
+      "residentsPerBuilding": 25,
+      "travelTimeMode": "LEGACY_CONSTANT",
+      "dischargeTimeMode": "PAPER_BASELINE",
+      "occupationMix": [
+       "BlueCollar",
+       "Student",
+       "Housewife"
+      ]
+     },
+     "scenarioId": "scn-df0de108"
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        },
+        "userUtterances": [
+         "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+         "수거차는 3대로 해줘 나머지는 그대로 해줘"
+        ],
+        "selection": {
+         "schemaVersion": "1.0.0",
+         "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+         "serverId": "waste-collection-sim",
+         "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+         "requirements": {
+          "requiredOutputs": [
+           "차량 가동률"
+          ],
+          "constraints": [
+           {
+            "name": "배차 간격",
+            "value": 1,
+            "unit": "시간"
+           }
+          ],
+          "evidence": {
+           "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+           "requiredOutputs": "차량 가동률을 보여줘"
+          }
+         }
+        },
+        "values": {
+         "truckCount": 3
+        },
+        "origins": {
+         "truckCount": "USER"
+        },
+        "evidence": {
+         "truckType": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "truckCount": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "collectionTimeMinutes": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "trafficMode": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "days": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "seeds": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+         "complaintThreshold": "수거차는 3대로 해줘 나머지는 그대로 해줘"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "UNCONFIRMED",
+       "decisions": {
+        "truckCount": 3,
+        "dispatchIntervalMinutes": 60,
+        "collectionTimeMinutes": 720,
+        "seeds": 30,
+        "trafficMode": "IGNORE",
+        "days": [
+         30
+        ],
+        "truckType": "LARGE_5TON",
+        "complaintThreshold": 0.8,
+        "routeAvailableCapacityKg": 5000.0,
+        "numBuildings": 4,
+        "binCapacityKg": 30.0,
+        "residentsPerBuilding": 25,
+        "travelTimeMode": "LEGACY_CONSTANT",
+        "dischargeTimeMode": "PAPER_BASELINE",
+        "occupationMix": [
+         "BlueCollar",
+         "Student",
+         "Housewife"
+        ]
+       },
+       "message": null,
+       "scenarioId": "scn-df0de108"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤) [기본값: LARGE_5TON]",
+   "serverAspects": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:days",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "offered": [
+    "decision:truckType",
+    "decision:truckCount",
+    "decision:collectionTimeMinutes",
+    "decision:trafficMode",
+    "decision:days",
+    "decision:seeds",
+    "decision:complaintThreshold"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [
+         {
+          "name": "배차 간격",
+          "value": 1,
+          "unit": "시간"
+         }
+        ],
+        "evidence": {
+         "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+         "requiredOutputs": "차량 가동률을 보여줘"
+        }
+       }
+      },
+      [
+       "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+      ]
+     ],
+     "observation": {
+      "kind": "MATCH",
+      "serverIds": [
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.배차 간격",
+        "current": "\"배차 간격\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.차량 가동률",
+        "current": "\"차량 가동률\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "district-waste-sim"
+       },
+       {
+        "axis": "constraints.배차 간격",
+        "current": "\"배차 간격\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "district-waste-sim"
+       }
+      ],
+      "selection": {
+       "schemaVersion": "1.0.0",
+       "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+       "serverId": "waste-collection-sim",
+       "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+       "requirements": {
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [
+         {
+          "name": "배차 간격",
+          "value": 1,
+          "unit": "시간"
+         }
+        ],
+        "evidence": {
+         "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+         "requiredOutputs": "차량 가동률을 보여줘"
+        }
+       }
+      }
+     }
+    },
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [
+         {
+          "name": "배차 간격",
+          "value": 1,
+          "unit": "시간"
+         }
+        ],
+        "evidence": {
+         "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+         "requiredOutputs": "차량 가동률을 보여줘"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        }
+       }
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "days",
+        "label": "기간(일)",
+        "question": "며칠치를 볼까요? (1~365일)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "READY",
+   "outcome": {
+    "serverId": "waste-collection-sim",
+    "requirements": {
+     "requiredOutputs": [
+      "차량 가동률"
+     ],
+     "constraints": [
+      {
+       "name": "배차 간격",
+       "value": 1,
+       "unit": "시간"
+      }
+     ],
+     "evidence": {
+      "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+      "requiredOutputs": "차량 가동률을 보여줘"
+     }
+    },
+    "decisions": {
+     "truckCount": 3,
+     "dispatchIntervalMinutes": 60,
+     "collectionTimeMinutes": 720,
+     "seeds": 30,
+     "trafficMode": "IGNORE",
+     "days": [
+      30
+     ],
+     "truckType": "LARGE_5TON",
+     "complaintThreshold": 0.8,
+     "routeAvailableCapacityKg": 5000.0,
+     "numBuildings": 4,
+     "binCapacityKg": 30.0,
+     "residentsPerBuilding": 25,
+     "travelTimeMode": "LEGACY_CONSTANT",
+     "dischargeTimeMode": "PAPER_BASELINE",
+     "occupationMix": [
+      "BlueCollar",
+      "Student",
+      "Housewife"
+     ]
+    },
+    "scenarioId": "scn-df0de108"
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [
+         {
+          "name": "배차 간격",
+          "value": 1,
+          "unit": "시간"
+         }
+        ],
+        "evidence": {
+         "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+         "requiredOutputs": "차량 가동률을 보여줘"
+        }
+       },
+       "userUtterances": [
+        "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "수거차는 3대로 해줘 나머지는 그대로 해줘"
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "81b09a25-3022-43f2-9b35-101c1c18dad0",
+        "serverId": "waste-collection-sim",
+        "cardDigest": "0b5c2c36aaf32093c66590dc6edddadf3ef9a619030ddf8d13949e26fe3b1efe",
+        "requirements": {
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [
+          {
+           "name": "배차 간격",
+           "value": 1,
+           "unit": "시간"
+          }
+         ],
+         "evidence": {
+          "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+          "requiredOutputs": "차량 가동률을 보여줘"
+         }
+        }
+       },
+       "values": {
+        "truckCount": 3
+       },
+       "origins": {
+        "truckCount": "USER"
+       },
+       "evidence": {
+        "truckType": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "truckCount": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "collectionTimeMinutes": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "trafficMode": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "days": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "seeds": "수거차는 3대로 해줘 나머지는 그대로 해줘",
+        "complaintThreshold": "수거차는 3대로 해줘 나머지는 그대로 해줘"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "UNCONFIRMED",
+      "decisions": {
+       "truckCount": 3,
+       "dispatchIntervalMinutes": 60,
+       "collectionTimeMinutes": 720,
+       "seeds": 30,
+       "trafficMode": "IGNORE",
+       "days": [
+        30
+       ],
+       "truckType": "LARGE_5TON",
+       "complaintThreshold": 0.8,
+       "routeAvailableCapacityKg": 5000.0,
+       "numBuildings": 4,
+       "binCapacityKg": 30.0,
+       "residentsPerBuilding": 25,
+       "travelTimeMode": "LEGACY_CONSTANT",
+       "dischargeTimeMode": "PAPER_BASELINE",
+       "occupationMix": [
+        "BlueCollar",
+        "Student",
+        "Housewife"
+       ]
+      },
+      "message": null,
+      "scenarioId": "scn-df0de108"
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "READY",
+  "outcome": {
+   "serverId": "waste-collection-sim",
+   "requirements": {
+    "requiredOutputs": [
+     "차량 가동률"
+    ],
+    "constraints": [
+     {
+      "name": "배차 간격",
+      "value": 1,
+      "unit": "시간"
+     }
+    ],
+    "evidence": {
+     "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+     "requiredOutputs": "차량 가동률을 보여줘"
+    }
+   },
+   "decisions": {
+    "truckCount": 3,
+    "dispatchIntervalMinutes": 60,
+    "collectionTimeMinutes": 720,
+    "seeds": 30,
+    "trafficMode": "IGNORE",
+    "days": [
+     30
+    ],
+    "truckType": "LARGE_5TON",
+    "complaintThreshold": 0.8,
+    "routeAvailableCapacityKg": 5000.0,
+    "numBuildings": 4,
+    "binCapacityKg": 30.0,
+    "residentsPerBuilding": 25,
+    "travelTimeMode": "LEGACY_CONSTANT",
+    "dischargeTimeMode": "PAPER_BASELINE",
+    "occupationMix": [
+     "BlueCollar",
+     "Student",
+     "Housewife"
+    ]
+   },
+   "scenarioId": "scn-df0de108"
+  },
+  "approvedAtFirstReview": true,
+  "rejections": 0,
+  "executed": true,
+  "executedServer": "waste-collection-sim",
+  "executedConfig": {
+   "requirements": {
+    "requiredOutputs": [
+     "차량 가동률"
+    ],
+    "constraints": [
+     {
+      "name": "배차 간격",
+      "value": 1,
+      "unit": "시간"
+     }
+    ],
+    "evidence": {
+     "constraints.배차 간격": "배차 간격은 1시간으로 하고",
+     "requiredOutputs": "차량 가동률을 보여줘"
+    }
+   },
+   "decisions": {
+    "truckCount": 3,
+    "dispatchIntervalMinutes": 60,
+    "collectionTimeMinutes": 720,
+    "seeds": 30,
+    "trafficMode": "IGNORE",
+    "days": [
+     30
+    ],
+    "truckType": "LARGE_5TON",
+    "complaintThreshold": 0.8,
+    "routeAvailableCapacityKg": 5000.0,
+    "numBuildings": 4,
+    "binCapacityKg": 30.0,
+    "residentsPerBuilding": 25,
+    "travelTimeMode": "LEGACY_CONSTANT",
+    "dischargeTimeMode": "PAPER_BASELINE",
+    "occupationMix": [
+     "BlueCollar",
+     "Student",
+     "Housewife"
+    ]
+   }
+  },
+  "outputsPresent": true
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "f5a7b0fb19402f8116433f312a20d7e2c349f48e3f5f029ec5fe601b73db5542",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

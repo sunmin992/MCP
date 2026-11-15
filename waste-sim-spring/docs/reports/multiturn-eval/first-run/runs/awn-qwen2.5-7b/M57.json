@@ -1,0 +1,525 @@
+{
+ "caseId": "M57",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "구역 50개로 나눠진 행정동의 규모는 '한 블록'이 맞나요?",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "spatialScale": "행정동",
+       "regionId": "행정동",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "day"
+       },
+       "requiredOutputs": null,
+       "constraints": null,
+       "preferences": null,
+       "values": {
+        "zoneCount": 50
+       }
+      },
+      null
+     ]
+    },
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "spatialScale": "행정동",
+        "regionId": "행정동",
+        "simulationDuration": {
+         "value": 30,
+         "unit": "day"
+        },
+        "requiredOutputs": null,
+        "constraints": null,
+        "preferences": null,
+        "values": {
+         "zoneCount": 50
+        }
+       },
+       null
+      ],
+      "observation": {
+       "kind": "MATCH",
+       "serverIds": [
+        "bukgu-district-waste-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+         "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "selection": {
+        "schemaVersion": "1.0.0",
+        "matchId": "95fc4fc0-326a-4159-b6a3-06a014bcb800",
+        "serverId": "bukgu-district-waste-sim",
+        "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+        "requirements": {}
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "find_simulators",
+   "observation": {
+    "kind": "MATCH",
+    "serverIds": [
+     "bukgu-district-waste-sim"
+    ],
+    "adjustments": [
+     {
+      "axis": "spatialScale",
+      "current": "행정동",
+      "classification": "MISMATCH",
+      "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+      "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+      "changesPurpose": false,
+      "serverId": "waste-collection-sim"
+     }
+    ],
+    "selection": {
+     "schemaVersion": "1.0.0",
+     "matchId": "95fc4fc0-326a-4159-b6a3-06a014bcb800",
+     "serverId": "bukgu-district-waste-sim",
+     "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+     "requirements": {}
+    }
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+       "requirements": {},
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+        "requirements": {},
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "days",
+         "label": "기간(일)",
+         "question": "며칠치를 볼까요? (1~365일)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "NEEDS_CHOICE",
+    "choices": [
+     {
+      "answerKey": "truckType",
+      "label": "차량 크기",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+      "defaultValue": "LARGE_5TON"
+     },
+     {
+      "answerKey": "truckCount",
+      "label": "차량 대수",
+      "question": "수거차량은 몇 대인가요? (1 이상)",
+      "defaultValue": 1
+     },
+     {
+      "answerKey": "collectionTimeMinutes",
+      "label": "수거 시각(자정부터 분)",
+      "question": "하루 중 몇 시에 수거할까요?",
+      "defaultValue": 720
+     },
+     {
+      "answerKey": "trafficMode",
+      "label": "교통 반영 여부",
+      "question": "교통량을 반영할까요?",
+      "defaultValue": "IGNORE"
+     },
+     {
+      "answerKey": "days",
+      "label": "기간(일)",
+      "question": "며칠치를 볼까요? (1~365일)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "seeds",
+      "label": "반복 횟수",
+      "question": "몇 번 반복할까요? (1~100회)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "complaintThreshold",
+      "label": "민원 임계(적재율)",
+      "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "defaultValue": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+       "requirements": {},
+       "values": {
+        "zoneCount": 50
+       },
+       "origins": {
+        "zoneCount": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+        "requirements": {},
+        "values": {
+         "zoneCount": 50
+        },
+        "origins": {
+         "zoneCount": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"알 수 없는 입력: zoneCount\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"알 수 없는 입력: zoneCount\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "구역 50개로 나눠진 행정동의 규모는 '한 블록'이 맞나요?",
+   "calls": []
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "find_simulators",
+    "args": [
+     {
+      "domain": "waste-collection",
+      "spatialScale": "행정동",
+      "regionId": "행정동",
+      "simulationDuration": {
+       "value": 30,
+       "unit": "day"
+      },
+      "requiredOutputs": null,
+      "constraints": null,
+      "preferences": null,
+      "values": {
+       "zoneCount": 50
+      }
+     },
+     null
+    ]
+   },
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "spatialScale": "행정동",
+       "regionId": "행정동",
+       "simulationDuration": {
+        "value": 30,
+        "unit": "day"
+       },
+       "requiredOutputs": null,
+       "constraints": null,
+       "preferences": null,
+       "values": {
+        "zoneCount": 50
+       }
+      },
+      null
+     ],
+     "observation": {
+      "kind": "MATCH",
+      "serverIds": [
+       "bukgu-district-waste-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+        "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "selection": {
+       "schemaVersion": "1.0.0",
+       "matchId": "95fc4fc0-326a-4159-b6a3-06a014bcb800",
+       "serverId": "bukgu-district-waste-sim",
+       "cardDigest": "04579ae18252700ebae65e15f4758f34203b6525f898d86f2d63ab65e0e8815f",
+       "requirements": {}
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+      "requirements": {},
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+       "requirements": {},
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "days",
+        "label": "기간(일)",
+        "question": "며칠치를 볼까요? (1~365일)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+      "requirements": {},
+      "values": {
+       "zoneCount": 50
+      },
+      "origins": {
+       "zoneCount": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "행정동을 구역 50개로 나눠서 수거 시뮬레이션해줘",
+       "requirements": {},
+       "values": {
+        "zoneCount": 50
+       },
+       "origins": {
+        "zoneCount": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"알 수 없는 입력: zoneCount\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "6160cd1599540b5080b2b8e82b9909a74e91b10518f15229dfbe517ff45233d3",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

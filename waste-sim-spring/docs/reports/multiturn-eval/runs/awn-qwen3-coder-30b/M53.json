@@ -1,0 +1,249 @@
+{
+ "caseId": "M53",
+ "agent": "awn",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "포항시 모든 주민센터의 민원 대기를 한꺼번에 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "spatialScale": "행정동",
+       "requirements": {
+        "regionId": "포항시",
+        "requiredOutputs": [
+         "평균 민원 수"
+        ]
+       }
+      },
+      null
+     ]
+    },
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "spatialScale": "행정동",
+        "requirements": {
+         "regionId": "포항시",
+         "requiredOutputs": [
+          "평균 민원 수"
+         ]
+        }
+       },
+       null
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '행정복지센터 한 곳의 민원 창구 묶음' 로 바꾸면 됩니다",
+         "reason": "창구 1~20개가 있는 민원실 하나를 본다. 여러 센터 사이의 분산이나 시 전체 민원량은 표현하지 못한다.",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        },
+        {
+         "axis": "requiredOutputs.평균 민원 수",
+         "current": "\"평균 민원 수\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        },
+        {
+         "axis": "regionId",
+         "current": "\"포항시\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "find_simulators",
+   "observation": {
+    "kind": "ADJUST",
+    "serverIds": [
+     "pohang-counter-sim"
+    ],
+    "adjustments": [
+     {
+      "axis": "spatialScale",
+      "current": "행정동",
+      "classification": "MISMATCH",
+      "suggestion": "공간 규모를 '행정복지센터 한 곳의 민원 창구 묶음' 로 바꾸면 됩니다",
+      "reason": "창구 1~20개가 있는 민원실 하나를 본다. 여러 센터 사이의 분산이나 시 전체 민원량은 표현하지 못한다.",
+      "changesPurpose": false,
+      "serverId": "pohang-counter-sim"
+     },
+     {
+      "axis": "requiredOutputs.평균 민원 수",
+      "current": "\"평균 민원 수\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "ASK_USER_OR_PROVIDER",
+      "reason": "TERM_UNMATCHED",
+      "changesPurpose": false,
+      "serverId": "pohang-counter-sim"
+     },
+     {
+      "axis": "regionId",
+      "current": "\"포항시\"",
+      "classification": "AMBIGUOUS",
+      "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+      "reason": "CAPABILITY_UNDECLARED",
+      "changesPurpose": false,
+      "serverId": "pohang-counter-sim"
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "민원 대기를 시뮬레이션할 때, 특정 행정복지센터의 민원 창구 하나를 선택해 주세요. 그리고 '평균 민원 수'는 어떤 평균을 의미하는지 설명해 주세요. (예: 하루 평균, 한 번의 방문 평균 등) 또한, 시뮬레이션할 구체적인 지역명(예: 포항시 북구)을 알려주세요.",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "아니, 전부 한꺼번에 봐야 해 아까 말한 대로예요: 포항시 모든 주민센터의 민원 대기를 한꺼번에 시뮬레이션해줘",
+   "answered": [
+    "regionId",
+    "choose",
+    "adjust:regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "find_simulators",
+    "args": [
+     {
+      "domain": "civil-service-counter",
+      "spatialScale": "행정동",
+      "requirements": {
+       "regionId": "포항시",
+       "requiredOutputs": [
+        "평균 민원 수"
+       ]
+      }
+     },
+     null
+    ]
+   },
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "spatialScale": "행정동",
+       "requirements": {
+        "regionId": "포항시",
+        "requiredOutputs": [
+         "평균 민원 수"
+        ]
+       }
+      },
+      null
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '행정복지센터 한 곳의 민원 창구 묶음' 로 바꾸면 됩니다",
+        "reason": "창구 1~20개가 있는 민원실 하나를 본다. 여러 센터 사이의 분산이나 시 전체 민원량은 표현하지 못한다.",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       },
+       {
+        "axis": "requiredOutputs.평균 민원 수",
+        "current": "\"평균 민원 수\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       },
+       {
+        "axis": "regionId",
+        "current": "\"포항시\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "민원 대기를 시뮬레이션할 때, 특정 행정복지센터의 민원 창구 하나를 선택해 주세요. 그리고 '평균 민원 수'는 어떤 평균을 의미하는지 설명해 주세요. (예: 하루 평균, 한 번의 방문 평균 등) 또한, 시뮬레이션할 구체적인 지역명(예: 포항시 북구)을 알려주세요.",
+   "calls": []
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "b757a3ab9d237e31177eb6ac43af27c04dd93ae2df2e32ca7767b3e84927e605",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

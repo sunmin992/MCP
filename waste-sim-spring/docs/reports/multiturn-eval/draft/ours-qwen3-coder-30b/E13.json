@@ -1,0 +1,362 @@
+{
+ "caseId": "E13",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "남은 폐기물량을 입력해주세요.",
+    "serverAspects": [
+     "requiredOutputs"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "남은 폐기물량"
+         ],
+         "evidence": {
+          "requiredOutputs": "남은 폐기물량"
+         }
+        }
+       },
+       [
+        "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "jangnyang-waste-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.남은 폐기물량",
+         "current": "\"남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.남은 폐기물량",
+         "current": "\"남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "jangnyang-waste-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "남은 폐기물량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "jangnyang-waste-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "남은 폐기물량"
+         ],
+         "preferences": [
+          {
+           "name": "남은 폐기물량",
+           "value": 0
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "남은 폐기물량",
+          "preferences.name": "남은 폐기물량"
+         }
+        }
+       },
+       [
+        "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.남은 폐기물량: 근거 구절(requirements.evidence.남은 폐기물량)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "남은 폐기물량"
+         ],
+         "evidence": {
+          "requiredOutputs": "남은 폐기물량"
+         }
+        }
+       },
+       [
+        "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "jangnyang-waste-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.남은 폐기물량",
+         "current": "\"남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.남은 폐기물량",
+         "current": "\"남은 폐기물량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "jangnyang-waste-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "남은 폐기물량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "jangnyang-waste-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "남은 폐기물량을 입력해주세요.",
+   "serverAspects": [
+    "requiredOutputs"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "남은 폐기물량"
+        ],
+        "evidence": {
+         "requiredOutputs": "남은 폐기물량"
+        }
+       }
+      },
+      [
+       "쓰레기 수거일당 남은 폐기물량을 알고 싶어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "jangnyang-waste-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.남은 폐기물량",
+        "current": "\"남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.남은 폐기물량",
+        "current": "\"남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "jangnyang-waste-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "남은 폐기물량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "jangnyang-waste-sim"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "남은 폐기물량"
+        ],
+        "preferences": [
+         {
+          "name": "남은 폐기물량",
+          "value": 0
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "남은 폐기물량",
+         "preferences.name": "남은 폐기물량"
+        }
+       }
+      },
+      [
+       "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): preferences.남은 폐기물량: 근거 구절(requirements.evidence.남은 폐기물량)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "남은 폐기물량"
+        ],
+        "evidence": {
+         "requiredOutputs": "남은 폐기물량"
+        }
+       }
+      },
+      [
+       "쓰레기 수거일당 남은 폐기물량을 알고 싶어",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "jangnyang-waste-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.남은 폐기물량",
+        "current": "\"남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.남은 폐기물량",
+        "current": "\"남은 폐기물량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "jangnyang-waste-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "남은 폐기물량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "jangnyang-waste-sim"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": []
+}

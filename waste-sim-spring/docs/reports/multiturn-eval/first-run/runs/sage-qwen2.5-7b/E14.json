@@ -1,0 +1,864 @@
+{
+ "caseId": "E14",
+ "agent": "sage",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "build_scenario",
+     "args": [
+      8092,
+      {
+       "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8092,
+       {
+        "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+        "requirements": {
+         "regionId": null,
+         "simulationDuration": {
+          "value": 10,
+          "unit": "day"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "평균 주차 탐색 시간"
+         ]
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"regionId must be nonempty text\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "build_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"regionId must be nonempty text\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ]
+       }
+      },
+      null
+     ]
+    },
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "public-parking",
+        "requirements": {
+         "simulationDuration": {
+          "value": 10,
+          "unit": "day"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "평균 주차 탐색 시간"
+         ]
+        }
+       },
+       null
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-parking-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "timeResolution",
+         "current": "{\"value\":1,\"unit\":\"day\"}",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "pohang-parking-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "find_simulators",
+   "observation": {
+    "kind": "ADJUST",
+    "serverIds": [
+     "pohang-parking-sim"
+    ],
+    "adjustments": [
+     {
+      "axis": "timeResolution",
+      "current": "{\"value\":1,\"unit\":\"day\"}",
+      "classification": "AMBIGUOUS",
+      "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+      "reason": "CAPABILITY_UNDECLARED",
+      "changesPurpose": false,
+      "serverId": "pohang-parking-sim"
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "build_scenario",
+     "args": [
+      8092,
+      {
+       "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 1,
+        "dispatchIntervalMinutes": 0,
+        "collectionTimeMinutes": 720,
+        "collectionTimesMinutes": null,
+        "trafficMode": "IGNORE",
+        "trafficProfileId": "jangryang-weekday",
+        "travelTimeMode": "LEGACY_CONSTANT",
+        "zoneAssignmentRule": null,
+        "intraZoneTravelMinutes": null,
+        "numBuildings": 4,
+        "residentsPerBuilding": 25,
+        "occupationMix": [
+         "BlueCollar",
+         "Student",
+         "Housewife"
+        ],
+        "dischargeTimeMode": "PAPER_BASELINE",
+        "routeAvailableCapacityKg": null,
+        "binCapacityKg": 30.0,
+        "complaintThreshold": 0.8
+       },
+       "values": {
+        "days": 10,
+        "seeds": 30
+       },
+       "origins": {
+        "days": "USER",
+        "seeds": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "build_scenario",
+      "args": [
+       8092,
+       {
+        "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 10,
+          "unit": "day"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "day"
+         },
+         "requiredOutputs": [
+          "평균 주차 탐색 시간"
+         ],
+         "truckType": "LARGE_5TON",
+         "truckCount": 1,
+         "dispatchIntervalMinutes": 0,
+         "collectionTimeMinutes": 720,
+         "collectionTimesMinutes": null,
+         "trafficMode": "IGNORE",
+         "trafficProfileId": "jangryang-weekday",
+         "travelTimeMode": "LEGACY_CONSTANT",
+         "zoneAssignmentRule": null,
+         "intraZoneTravelMinutes": null,
+         "numBuildings": 4,
+         "residentsPerBuilding": 25,
+         "occupationMix": [
+          "BlueCollar",
+          "Student",
+          "Housewife"
+         ],
+         "dischargeTimeMode": "PAPER_BASELINE",
+         "routeAvailableCapacityKg": null,
+         "binCapacityKg": 30.0,
+         "complaintThreshold": 0.8
+        },
+        "values": {
+         "days": 10,
+         "seeds": 30
+        },
+        "origins": {
+         "days": "USER",
+         "seeds": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"Unknown requirement: truckType\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "build_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"Unknown requirement: truckType\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ERROR",
+    "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "build_scenario",
+    "args": [
+     8092,
+     {
+      "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+      "requirements": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ]
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8092,
+      {
+       "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ]
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"regionId must be nonempty text\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "find_simulators",
+    "args": [
+     {
+      "domain": "public-parking",
+      "requirements": {
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ]
+      }
+     },
+     null
+    ]
+   },
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "public-parking",
+       "requirements": {
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ]
+       }
+      },
+      null
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-parking-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "timeResolution",
+        "current": "{\"value\":1,\"unit\":\"day\"}",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "pohang-parking-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "build_scenario",
+    "args": [
+     8092,
+     {
+      "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ],
+       "truckType": "LARGE_5TON",
+       "truckCount": 1,
+       "dispatchIntervalMinutes": 0,
+       "collectionTimeMinutes": 720,
+       "collectionTimesMinutes": null,
+       "trafficMode": "IGNORE",
+       "trafficProfileId": "jangryang-weekday",
+       "travelTimeMode": "LEGACY_CONSTANT",
+       "zoneAssignmentRule": null,
+       "intraZoneTravelMinutes": null,
+       "numBuildings": 4,
+       "residentsPerBuilding": 25,
+       "occupationMix": [
+        "BlueCollar",
+        "Student",
+        "Housewife"
+       ],
+       "dischargeTimeMode": "PAPER_BASELINE",
+       "routeAvailableCapacityKg": null,
+       "binCapacityKg": 30.0,
+       "complaintThreshold": 0.8
+      },
+      "values": {
+       "days": 10,
+       "seeds": 30
+      },
+      "origins": {
+       "days": "USER",
+       "seeds": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "build_scenario",
+     "args": [
+      8092,
+      {
+       "request": "도심 공영주차장을 열흘 동안 시뮬레이션하고 평균 주차 탐색 시간을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 10,
+         "unit": "day"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "day"
+        },
+        "requiredOutputs": [
+         "평균 주차 탐색 시간"
+        ],
+        "truckType": "LARGE_5TON",
+        "truckCount": 1,
+        "dispatchIntervalMinutes": 0,
+        "collectionTimeMinutes": 720,
+        "collectionTimesMinutes": null,
+        "trafficMode": "IGNORE",
+        "trafficProfileId": "jangryang-weekday",
+        "travelTimeMode": "LEGACY_CONSTANT",
+        "zoneAssignmentRule": null,
+        "intraZoneTravelMinutes": null,
+        "numBuildings": 4,
+        "residentsPerBuilding": 25,
+        "occupationMix": [
+         "BlueCollar",
+         "Student",
+         "Housewife"
+        ],
+        "dischargeTimeMode": "PAPER_BASELINE",
+        "routeAvailableCapacityKg": null,
+        "binCapacityKg": 30.0,
+        "complaintThreshold": 0.8
+       },
+       "values": {
+        "days": 10,
+        "seeds": 30
+       },
+       "origins": {
+        "days": "USER",
+        "seeds": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"values\",\"message\":\"Unknown requirement: truckType\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ERROR",
+   "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "후보 생성 실패(후보 없음 또는 모두 모순)"
+ ],
+ "config": {
+  "gate": {
+   "kind": "tau_exec",
+   "threshold": 1.0
+  },
+  "continuous_mode": "perfect_resolution",
+  "epsilon": 0.0001,
+  "lambda": 0.5,
+  "alpha": 0.1,
+  "max_candidates": 5,
+  "max_actions": 20,
+  "candidate_mass": "completion_space"
+ },
+ "agentLog": {
+  "config": {
+   "alpha": 0.1,
+   "epsilon": 0.0001,
+   "max_candidates": 5,
+   "max_actions": 20,
+   "lambda": 0.5,
+   "candidate_mass": "completion_space",
+   "gate": {
+    "kind": "tau_exec",
+    "threshold": 1.0
+   },
+   "continuous_mode": "perfect_resolution",
+   "paper": "Suri et al., Structured Uncertainty guided Clarification for LLM Agents, Findings of ACL 2026, pp. 40811–40838",
+   "temperature": 0.5,
+   "sources": {
+    "alpha": "논문 §7",
+    "epsilon": "논문 §7",
+    "lambda": "논문 §7",
+    "max_candidates": "자체 설정(생성 상한, 완성 공간 절단 아님)",
+    "max_actions": "자체 설정",
+    "candidate_mass": "자체 정규화 기준: 완성 공간 질량, m_c=(1/K)/같은 도구 후보 수",
+    "gate": "논문 §5.2 게이트, τ_exec 값은 사용자 결정(원문 수치 미확정)",
+    "continuous_mode": "논문 §5.2 Step 3 완전 해소(연속 |D|=1/ε)"
+   },
+   "candidateSpace": "완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수"
+  },
+  "steps": [
+   {
+    "candidates": [
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "pohang-parking-sim",
+      "domain": "public-parking",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ]
+      },
+      "pi": 1.0
+     }
+    ],
+    "piMax": 1.0,
+    "action": "CALL",
+    "reason": "gate",
+    "gateValue": 1.0,
+    "threshold": 0.1,
+    "questions": []
+   },
+   {
+    "candidates": [
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "[8092]",
+      "domain": "public-parking",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ]
+      },
+      "pi": 0.0001
+     }
+    ],
+    "piMax": 0.0001,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.0001,
+    "threshold": 1e-05,
+    "questions": [
+     {
+      "id": "regionId",
+      "text": "시뮬레이션 지역 ID는 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "인수"
+       ],
+       [
+        "regionId",
+        "인수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "pohang-parking-sim",
+      "domain": "public-parking",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ],
+       "truckType": "LARGE_5TON",
+       "truckCount": 1,
+       "dispatchIntervalMinutes": 0,
+       "collectionTimeMinutes": 720,
+       "collectionTimesMinutes": null,
+       "trafficMode": "IGNORE",
+       "trafficProfileId": "jangryang-weekday",
+       "travelTimeMode": "LEGACY_CONSTANT",
+       "zoneAssignmentRule": null,
+       "intraZoneTravelMinutes": null,
+       "numBuildings": 4,
+       "residentsPerBuilding": 25,
+       "occupationMix": [
+        "BlueCollar",
+        "Student",
+        "Housewife"
+       ],
+       "dischargeTimeMode": "PAPER_BASELINE",
+       "days": 10,
+       "seeds": 30,
+       "routeAvailableCapacityKg": null,
+       "binCapacityKg": 30.0,
+       "complaintThreshold": 0.8
+      },
+      "pi": 0.0001
+     }
+    ],
+    "piMax": 0.0001,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.0001,
+    "threshold": 1e-05,
+    "questions": [
+     {
+      "id": "regionId_question",
+      "text": "시뮬레이션을 수행하기 위해 도시 지역은 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "regionId"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "truckType_question",
+      "text": "주차 탐색 시간을 계산하기 위해 트럭 유형은 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "truckType"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "dischargeTimeMode_question",
+      "text": "주차 탐색 시간을 계산하기 위해 폐기 시간 모드는 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "dischargeTimeMode"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "travelTimeMode_question",
+      "text": "주차 탐색 시간을 계산하기 위해 여행 시간 모드는 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "travelTimeMode"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "error_question",
+      "text": "도구 실행이 실패했습니다. 에러 메시지는 무엇인가요?",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "error"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "pohang-parking-sim",
+      "domain": "public-parking",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 10,
+        "unit": "day"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "day"
+       },
+       "requiredOutputs": [
+        "평균 주차 탐색 시간"
+       ],
+       "lotCount": "<UNK>",
+       "spacesPerLot": "<UNK>",
+       "pricingPolicy": "FLAT",
+       "baseFeePer30Min": 500,
+       "peakSurchargeRate": null,
+       "userMix": [
+        "Commuter",
+        "Shopper",
+        "Visitor"
+       ],
+       "residentPriorityShare": null,
+       "dailyArrivals": 900,
+       "guidanceMode": "NONE",
+       "guidanceRefreshMinutes": 5,
+       "congestionMode": "IGNORE",
+       "congestionProfileId": "weekday-downtown",
+       "maxSearchMinutes": null,
+       "lotSpacingMinutes": 3.0,
+       "days": 10,
+       "seeds": 30
+      },
+      "pi": 0.0
+     }
+    ],
+    "piMax": 0.0,
+    "action": "ERROR",
+    "reason": "살아 있는 후보 없음"
+   }
+  ],
+  "dropped": [],
+  "end": "ERROR"
+ },
+ "provenance": {
+  "caseHash": "86e35849afb3c9552593c77b4505d54c9ae7bfa4f318980987f131a836c3fcbc",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

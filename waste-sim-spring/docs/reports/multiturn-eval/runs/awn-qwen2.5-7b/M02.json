@@ -1,0 +1,187 @@
+{
+ "caseId": "M02",
+ "agent": "awn",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여주려면 몇 일 동안 시뮬레이션을 돌릴까요? 그리고 차량 대수를 몇 대로 설정하길 원하세요?",
+    "calls": []
+   }
+  },
+  {
+   "role": "user",
+   "text": "3대로 늘려서 봐줘",
+   "answered": [
+    "simulationDuration",
+    "decision:truckCount"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "day"
+        },
+        "truckCount": {
+         "value": 3,
+         "unit": "대"
+        }
+       },
+       "values": {
+        "truckCount": 3
+       },
+       "origins": {
+        "truckCount": "USER"
+       }
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 30,
+          "unit": "day"
+         },
+         "truckCount": {
+          "value": 3,
+          "unit": "대"
+         }
+        },
+        "values": {
+         "truckCount": 3
+        },
+        "origins": {
+         "truckCount": "USER"
+        }
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "REFUSE",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여주려면 몇 일 동안 시뮬레이션을 돌릴까요? 그리고 차량 대수를 몇 대로 설정하길 원하세요?",
+   "calls": []
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 30,
+        "unit": "day"
+       },
+       "truckCount": {
+        "value": 3,
+        "unit": "대"
+       }
+      },
+      "values": {
+       "truckCount": 3
+      },
+      "origins": {
+       "truckCount": "USER"
+      }
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "원룸촌 블록에서 수거차를 늘리면 차량 가동률이 어떻게 되는지 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 30,
+         "unit": "day"
+        },
+        "truckCount": {
+         "value": 3,
+         "unit": "대"
+        }
+       },
+       "values": {
+        "truckCount": 3
+       },
+       "origins": {
+        "truckCount": "USER"
+       }
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"Unknown requirement: truckCount\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "REFUSE",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "REFUSE",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "335a4d8e87b2b4b2791730645d7997298ba29569ee9f5a95c8b46bcac71926ce",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

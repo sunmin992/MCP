@@ -17,10 +17,10 @@
    4. 모두 실패하면 공통 기본값의 가상 블록(ASSUMED_BLOCK)과 실패 사유(fallbackReason)
 5. 같은 이름의 지역이 여러 곳이면 고르지 않는다. `state=NEEDS_REGION`과 `regionCandidates`를 반환하므로
    사용자에게 어느 곳인지 묻고, 고른 후보의 regionName(예: "중앙동 중구 부산광역시")으로 다시 호출한다.
-6. 사용자 지정 값과 필수 조건을 먼저 적용하고, 남은 필수 결정은 지역 자료 → 템플릿 기본값 순으로 채운다.
-7. Task·설정·목적·지역 제약 검증을 거쳐 UNCONFIRMED로 저장하고 confirmUrl을 반환한다.
-   확인 화면에는 지역 자료의 출처 등급표가 함께 나온다.
-8. 사용자가 승인하면 get_scenario_status로 토큰을 조회하고 run_scenario_by_token으로 실행한다.
+6. 사용자 지정 값과 필수 조건을 먼저 적용하고, 남은 활성 결정은 지역 자료 → 템플릿 기본값 순으로 준비한다. 필요한 값이 없거나 조건을 확정할 수 없으면 `NEEDS_INPUT`으로 반환한다.
+7. 기본값으로 준비한 INTENT 결정에 사용 근거가 없으면 `NEEDS_CHOICE`와 `choices` 목록을 반환한다. LLM은 목록을 사용자에게 보여 주고 그대로 사용할지 묻는다. 지정한 값은 `values`, 기본값 사용 답 구절은 해당 `evidence[answerKey]`, 실제 발화는 `userUtterances`에 넣어 다시 호출한다. 이때 아직 시나리오 승인이나 실행은 하지 않는다.
+8. 필요한 입력과 선택을 확보하면 Task·설정·목적·지역 제약 검증을 거쳐 UNCONFIRMED로 저장하고 confirmUrl을 반환한다. 확인 화면에는 지역 자료의 출처 등급표가 함께 나온다.
+9. 사용자가 확인 화면에서 최종 승인하면 get_scenario_status로 토큰을 조회하고 run_scenario_by_token으로 실행한다. 기본값 사용에 대한 답과 실행 승인은 별개다.
 
 시나리오 생성 도구는 실행하거나 승인하지 않는다.
 

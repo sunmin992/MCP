@@ -1,0 +1,404 @@
+{
+ "caseId": "E08",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시뮬레이션 결과로 보여주고 싶은 항목이 있다면 그 내용을 입력해 주세요.",
+    "serverAspects": [],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "덕명동",
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "evidence": {
+          "regionId": "덕명동 전체",
+          "spatiatialScale": "덕명동 전체"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "덕명동",
+         "requiredOutputs": [
+          "쓰레기 수거"
+         ],
+         "evidence": {
+          "regionId": "덕명동 전체",
+          "spatialScale": "덕명동 전체",
+          "requiredOutputs": "쓰레기 수거"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "시뮬레이션 지역ID가 \"덕명동\"으로 설정되어 있습니다. 이 값을 사용하시겠습니까?",
+    "serverAspects": [
+     "adjust:regionId"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "덕명동",
+         "evidence": {
+          "regionId": "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+          "spatialScale": "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "regionId",
+         "current": "\"덕명동\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+         "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아니, 덕명동 전체가 필요해",
+   "answered": [
+    "adjust:regionId"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "regionId": "덕명동",
+         "evidence": {
+          "regionId": "덕명동 전체",
+          "spatialScale": "덕명동 전체가 필요해"
+         }
+        },
+        "spatialScale": "행정동"
+       },
+       [
+        "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+        "상관없어, 기본값으로",
+        "아니, 덕명동 전체가 필요해"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "regionId",
+         "current": "\"덕명동\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+         "reason": "CAPABILITY_UNDECLARED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "spatialScale",
+         "current": "행정동",
+         "classification": "MISMATCH",
+         "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+         "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "시뮬레이션 결과로 보여주고 싶은 항목이 있다면 그 내용을 입력해 주세요.",
+   "serverAspects": [],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "덕명동",
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "evidence": {
+         "regionId": "덕명동 전체",
+         "spatiatialScale": "덕명동 전체"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs: 근거 구절(requirements.evidence.requiredOutputs)이 없습니다 — 사용자가 말한 조건만 요구에 넣고, 말한 구절을 함께 넣으십시오. 말하지 않은 조건은 빼십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "덕명동",
+        "requiredOutputs": [
+         "쓰레기 수거"
+        ],
+        "evidence": {
+         "regionId": "덕명동 전체",
+         "spatialScale": "덕명동 전체",
+         "requiredOutputs": "쓰레기 수거"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [쓰레기 수거] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ASK",
+   "question": "시뮬레이션 지역ID가 \"덕명동\"으로 설정되어 있습니다. 이 값을 사용하시겠습니까?",
+   "serverAspects": [
+    "adjust:regionId"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "덕명동",
+        "evidence": {
+         "regionId": "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+         "spatialScale": "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "regionId",
+        "current": "\"덕명동\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+        "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "regionId": "덕명동",
+        "evidence": {
+         "regionId": "덕명동 전체",
+         "spatialScale": "덕명동 전체가 필요해"
+        }
+       },
+       "spatialScale": "행정동"
+      },
+      [
+       "덕명동 전체의 쓰레기 수거를 시뮬레이션해줘",
+       "상관없어, 기본값으로",
+       "아니, 덕명동 전체가 필요해"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "regionId",
+        "current": "\"덕명동\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "PROVIDER_DECLARATION_REQUIRED",
+        "reason": "CAPABILITY_UNDECLARED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "spatialScale",
+        "current": "행정동",
+        "classification": "MISMATCH",
+        "suggestion": "공간 규모를 '원룸촌 한 블록' 로 바꾸면 됩니다",
+        "reason": "수거 지점이 건물마다 1개이고 건물이 최대 26동이므로 지점 상한이 26개다. 행정동 전체는 수거 지점이 수천 개라 표현할 수 없다.",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "8fc3bd52179a1ad7115e252240aa5fe6689c5e59402f7cff8e10e28710e7f002",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

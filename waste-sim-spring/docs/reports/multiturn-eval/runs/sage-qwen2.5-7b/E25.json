@@ -1,0 +1,1930 @@
+{
+ "caseId": "E25",
+ "agent": "sage",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "regionId": null,
+         "simulationDuration": {
+          "value": 24,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [],
+         "preferences": []
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 24,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [],
+         "preferences": []
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "NEEDS_CHOICE",
+    "choices": [
+     {
+      "answerKey": "truckType",
+      "label": "차량 크기",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+      "defaultValue": "LARGE_5TON"
+     },
+     {
+      "answerKey": "truckCount",
+      "label": "차량 대수",
+      "question": "수거차량은 몇 대인가요? (1 이상)",
+      "defaultValue": 1
+     },
+     {
+      "answerKey": "collectionTimeMinutes",
+      "label": "수거 시각(자정부터 분)",
+      "question": "하루 중 몇 시에 수거할까요?",
+      "defaultValue": 720
+     },
+     {
+      "answerKey": "trafficMode",
+      "label": "교통 반영 여부",
+      "question": "교통량을 반영할까요?",
+      "defaultValue": "IGNORE"
+     },
+     {
+      "answerKey": "seeds",
+      "label": "반복 횟수",
+      "question": "몇 번 반복할까요? (1~100회)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "complaintThreshold",
+      "label": "민원 임계(적재율)",
+      "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "defaultValue": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 24,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [],
+         "preferences": []
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "NEEDS_CHOICE",
+    "choices": [
+     {
+      "answerKey": "truckType",
+      "label": "차량 크기",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+      "defaultValue": "LARGE_5TON"
+     },
+     {
+      "answerKey": "truckCount",
+      "label": "차량 대수",
+      "question": "수거차량은 몇 대인가요? (1 이상)",
+      "defaultValue": 1
+     },
+     {
+      "answerKey": "collectionTimeMinutes",
+      "label": "수거 시각(자정부터 분)",
+      "question": "하루 중 몇 시에 수거할까요?",
+      "defaultValue": 720
+     },
+     {
+      "answerKey": "trafficMode",
+      "label": "교통 반영 여부",
+      "question": "교통량을 반영할까요?",
+      "defaultValue": "IGNORE"
+     },
+     {
+      "answerKey": "seeds",
+      "label": "반복 횟수",
+      "question": "몇 번 반복할까요? (1~100회)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "complaintThreshold",
+      "label": "민원 임계(적재율)",
+      "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "defaultValue": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "regionId": null,
+         "simulationDuration": {
+          "value": 24,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [],
+         "preferences": []
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "ERROR",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "ERROR",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ]
+    },
+    "calls": [
+     {
+      "tool": "create_neighborhood_scenario",
+      "args": [
+       {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+        "requirements": {
+         "simulationDuration": {
+          "value": 24,
+          "unit": "hour"
+         },
+         "timeResolution": {
+          "value": 1,
+          "unit": "hour"
+         },
+         "requiredOutputs": [
+          "차량 가동률"
+         ],
+         "constraints": [],
+         "preferences": []
+        },
+        "values": {},
+        "origins": {}
+       }
+      ],
+      "observation": {
+       "kind": "NEEDS_CHOICE",
+       "choices": [
+        {
+         "answerKey": "truckType",
+         "label": "차량 크기",
+         "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+         "defaultValue": "LARGE_5TON"
+        },
+        {
+         "answerKey": "truckCount",
+         "label": "차량 대수",
+         "question": "수거차량은 몇 대인가요? (1 이상)",
+         "defaultValue": 1
+        },
+        {
+         "answerKey": "collectionTimeMinutes",
+         "label": "수거 시각(자정부터 분)",
+         "question": "하루 중 몇 시에 수거할까요?",
+         "defaultValue": 720
+        },
+        {
+         "answerKey": "trafficMode",
+         "label": "교통 반영 여부",
+         "question": "교통량을 반영할까요?",
+         "defaultValue": "IGNORE"
+        },
+        {
+         "answerKey": "seeds",
+         "label": "반복 횟수",
+         "question": "몇 번 반복할까요? (1~100회)",
+         "defaultValue": 30
+        },
+        {
+         "answerKey": "complaintThreshold",
+         "label": "민원 임계(적재율)",
+         "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+         "defaultValue": 0.8
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "create_neighborhood_scenario",
+   "observation": {
+    "kind": "NEEDS_CHOICE",
+    "choices": [
+     {
+      "answerKey": "truckType",
+      "label": "차량 크기",
+      "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+      "defaultValue": "LARGE_5TON"
+     },
+     {
+      "answerKey": "truckCount",
+      "label": "차량 대수",
+      "question": "수거차량은 몇 대인가요? (1 이상)",
+      "defaultValue": 1
+     },
+     {
+      "answerKey": "collectionTimeMinutes",
+      "label": "수거 시각(자정부터 분)",
+      "question": "하루 중 몇 시에 수거할까요?",
+      "defaultValue": 720
+     },
+     {
+      "answerKey": "trafficMode",
+      "label": "교통 반영 여부",
+      "question": "교통량을 반영할까요?",
+      "defaultValue": "IGNORE"
+     },
+     {
+      "answerKey": "seeds",
+      "label": "반복 횟수",
+      "question": "몇 번 반복할까요? (1~100회)",
+      "defaultValue": 30
+     },
+     {
+      "answerKey": "complaintThreshold",
+      "label": "민원 임계(적재율)",
+      "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "defaultValue": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "CALL",
+    "call": {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "wasteCollection",
+       "requirements": {
+        "truckType": "LARGE_5TON",
+        "truckCount": 4,
+        "collectionTimeMinutes": 180,
+        "trafficMode": "IGNORE",
+        "seeds": 30,
+        "complaintThreshold": 0.8,
+        "simulationDuration": 24,
+        "timeResolution": 1,
+        "requiredOutputs": [
+         "vehicleOperationalRate"
+        ]
+       }
+      },
+      null
+     ]
+    },
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "wasteCollection",
+        "requirements": {
+         "truckType": "LARGE_5TON",
+         "truckCount": 4,
+         "collectionTimeMinutes": 180,
+         "trafficMode": "IGNORE",
+         "seeds": 30,
+         "complaintThreshold": 0.8,
+         "simulationDuration": 24,
+         "timeResolution": 1,
+         "requiredOutputs": [
+          "vehicleOperationalRate"
+         ]
+        }
+       },
+       null
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Unknown requirement: truckType\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "tool",
+   "tool": "find_simulators",
+   "observation": {
+    "kind": "BLOCKED",
+    "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Unknown requirement: truckType\"}]",
+    "serverIds": [],
+    "adjustments": []
+   }
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ERROR",
+    "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+    "calls": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+      "requirements": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+      "requirements": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "regionId": null,
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "ERROR",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"neighborhood\",\"message\":\"regionId must be nonempty text\"}]"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "create_neighborhood_scenario",
+    "args": [
+     {
+      "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+      "requirements": {
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "values": {},
+      "origins": {}
+     }
+    ]
+   },
+   "calls": [
+    {
+     "tool": "create_neighborhood_scenario",
+     "args": [
+      {
+       "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘",
+       "requirements": {
+        "simulationDuration": {
+         "value": 24,
+         "unit": "hour"
+        },
+        "timeResolution": {
+         "value": 1,
+         "unit": "hour"
+        },
+        "requiredOutputs": [
+         "차량 가동률"
+        ],
+        "constraints": [],
+        "preferences": []
+       },
+       "values": {},
+       "origins": {}
+      }
+     ],
+     "observation": {
+      "kind": "NEEDS_CHOICE",
+      "choices": [
+       {
+        "answerKey": "truckType",
+        "label": "차량 크기",
+        "question": "수거차량 크기를 무엇으로 할까요? (5톤 / 2.5톤 / 1톤)",
+        "defaultValue": "LARGE_5TON"
+       },
+       {
+        "answerKey": "truckCount",
+        "label": "차량 대수",
+        "question": "수거차량은 몇 대인가요? (1 이상)",
+        "defaultValue": 1
+       },
+       {
+        "answerKey": "collectionTimeMinutes",
+        "label": "수거 시각(자정부터 분)",
+        "question": "하루 중 몇 시에 수거할까요?",
+        "defaultValue": 720
+       },
+       {
+        "answerKey": "trafficMode",
+        "label": "교통 반영 여부",
+        "question": "교통량을 반영할까요?",
+        "defaultValue": "IGNORE"
+       },
+       {
+        "answerKey": "seeds",
+        "label": "반복 횟수",
+        "question": "몇 번 반복할까요? (1~100회)",
+        "defaultValue": 30
+       },
+       {
+        "answerKey": "complaintThreshold",
+        "label": "민원 임계(적재율)",
+        "question": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+        "defaultValue": 0.8
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "CALL",
+   "call": {
+    "tool": "find_simulators",
+    "args": [
+     {
+      "domain": "wasteCollection",
+      "requirements": {
+       "truckType": "LARGE_5TON",
+       "truckCount": 4,
+       "collectionTimeMinutes": 180,
+       "trafficMode": "IGNORE",
+       "seeds": 30,
+       "complaintThreshold": 0.8,
+       "simulationDuration": 24,
+       "timeResolution": 1,
+       "requiredOutputs": [
+        "vehicleOperationalRate"
+       ]
+      }
+     },
+     null
+    ]
+   },
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "wasteCollection",
+       "requirements": {
+        "truckType": "LARGE_5TON",
+        "truckCount": 4,
+        "collectionTimeMinutes": 180,
+        "trafficMode": "IGNORE",
+        "seeds": 30,
+        "complaintThreshold": 0.8,
+        "simulationDuration": 24,
+        "timeResolution": 1,
+        "requiredOutputs": [
+         "vehicleOperationalRate"
+        ]
+       }
+      },
+      null
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"request\",\"message\":\"Unknown requirement: truckType\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ERROR",
+   "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+   "calls": []
+  }
+ ],
+ "end": {
+  "kind": "ERROR",
+  "message": "후보 생성 실패(후보 없음 또는 모두 모순)",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [
+  "후보 생성 실패(후보 없음 또는 모두 모순)"
+ ],
+ "config": {
+  "gate": {
+   "kind": "tau_exec",
+   "threshold": 1.0
+  },
+  "continuous_mode": "perfect_resolution",
+  "epsilon": 0.0001,
+  "lambda": 0.5,
+  "alpha": 0.1,
+  "max_candidates": 5,
+  "max_actions": 20,
+  "candidate_mass": "completion_space"
+ },
+ "agentLog": {
+  "config": {
+   "alpha": 0.1,
+   "epsilon": 0.0001,
+   "max_candidates": 5,
+   "max_actions": 20,
+   "lambda": 0.5,
+   "candidate_mass": "completion_space",
+   "gate": {
+    "kind": "tau_exec",
+    "threshold": 1.0
+   },
+   "continuous_mode": "perfect_resolution",
+   "paper": "Suri et al., Structured Uncertainty guided Clarification for LLM Agents, Findings of ACL 2026, pp. 40811–40838",
+   "temperature": 0.5,
+   "sources": {
+    "alpha": "논문 §7",
+    "epsilon": "논문 §7",
+    "lambda": "논문 §7",
+    "max_candidates": "자체 설정(생성 상한, 완성 공간 절단 아님)",
+    "max_actions": "자체 설정",
+    "candidate_mass": "자체 정규화 기준: 완성 공간 질량, m_c=(1/K)/같은 도구 후보 수",
+    "gate": "논문 §5.2 게이트, τ_exec 값은 사용자 결정(원문 수치 미확정)",
+    "continuous_mode": "논문 §5.2 Step 3 완전 해소(연속 |D|=1/ε)"
+   },
+   "candidateSpace": "완성 공간 위 분포: 후보 c 의 완성 하나 = π_c, 후보 묶음 질량 m_c=(1/K)/같은 도구 후보 수"
+  },
+  "steps": [
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "pi": 1.0
+     }
+    ],
+    "piMax": 1.0,
+    "action": "CALL",
+    "reason": "gate",
+    "gateValue": 1.0,
+    "threshold": 0.1,
+    "questions": []
+   },
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {
+        "regionId": "없음",
+        "simulationDuration": "24시간",
+        "timeResolution": "1시간",
+        "requiredOutputs": "차량 가동률",
+        "constraints": [],
+        "preferences": []
+       }
+      },
+      "pi": 0.0001
+     }
+    ],
+    "piMax": 0.0001,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.0001,
+    "threshold": 1e-05,
+    "questions": [
+     {
+      "id": "waste-collection-sim",
+      "text": "쓰레기 수거를 위한 시나리오에서 지역 ID는 무엇인가요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "serverId",
+        "regionId"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {}
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "serverId": "bukgu-district-waste-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {}
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "pohang-parking-sim",
+      "serverId": "pohang-parking-sim",
+      "domain": "public-parking",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {}
+      },
+      "pi": 2.5e-05
+     },
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "civil-service-counter",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {}
+      },
+      "pi": 2.5e-05
+     }
+    ],
+    "piMax": 2.5e-05,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 2.5e-05,
+    "threshold": 2.5e-06,
+    "questions": [
+     {
+      "id": "waste-collection-sim",
+      "text": "쓰레기 수거를 위한 시뮬레이션을 진행하되, 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "serverId",
+        "waste-collection-sim"
+       ],
+       [
+        "regionId",
+        "필요한 지역 ID"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "text": "부구구 지역의 쓰레기 수거 시뮬레이션을 진행하되, 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "bukgu-district-waste-sim",
+      "aspects": [
+       [
+        "serverId",
+        "bukgu-district-waste-sim"
+       ],
+       [
+        "regionId",
+        "필요한 지역 ID"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "pohang-parking-sim",
+      "text": "포항 주차 시뮬레이션을 진행하되, 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "pohang-parking-sim",
+      "aspects": [
+       [
+        "serverId",
+        "pohang-parking-sim"
+       ],
+       [
+        "regionId",
+        "필요한 지역 ID"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "pohang-counter-sim",
+      "text": "포항 공공 서비스 카운터 시뮬레이션을 진행하되, 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "serverId",
+        "pohang-counter-sim"
+       ],
+       [
+        "regionId",
+        "필요한 지역 ID"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+       }
+      },
+      "pi": 0.3333333333333333
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "serverId": "bukgu-district-waste-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+       }
+      },
+      "pi": 0.3333333333333333
+     },
+     {
+      "id": "pohang-counter-sim",
+      "serverId": "pohang-counter-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": null,
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": [],
+       "evidence": {
+        "request": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여줘"
+       }
+      },
+      "pi": 0.3333333333333333
+     }
+    ],
+    "piMax": 0.3333333333333333,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.3333333333333333,
+    "threshold": 0.03333333333333333,
+    "questions": [
+     {
+      "id": "waste-collection-sim",
+      "text": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "serverId",
+        "waste-collection-sim"
+       ],
+       [
+        "regionId",
+        "필수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "bukgu-district-waste-sim",
+      "text": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "bukgu-district-waste-sim",
+      "aspects": [
+       [
+        "serverId",
+        "bukgu-district-waste-sim"
+       ],
+       [
+        "regionId",
+        "필수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "pohang-counter-sim",
+      "text": "쓰레기 수거를 하는데 배차 간격은 1시간으로 하고 차량 가동률을 보여주세요.",
+      "targetCandidateId": "pohang-counter-sim",
+      "aspects": [
+       [
+        "serverId",
+        "pohang-counter-sim"
+       ],
+       [
+        "regionId",
+        "필수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "waste-collection-sim",
+      "serverId": "waste-collection-sim",
+      "domain": "waste-collection",
+      "args": {
+       "regionId": "<UNK>",
+       "simulationDuration": {
+        "value": 24,
+        "unit": "hour"
+       },
+       "timeResolution": {
+        "value": 1,
+        "unit": "hour"
+       },
+       "requiredOutputs": [
+        "차량 가동률"
+       ],
+       "constraints": [],
+       "preferences": []
+      },
+      "pi": 0.0001
+     }
+    ],
+    "piMax": 0.0001,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.0001,
+    "threshold": 1e-05,
+    "questions": [
+     {
+      "id": "waste-collection-sim",
+      "text": "쓰레기 수거 지역을 선택해주세요.",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "regionId",
+        "지역"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "waste-collection-sim",
+      "text": "차량 가동률을 확인하기 위해 쓰레기 수거 시뮬레이션을 24시간 동안 진행하겠습니다. 이에 동의하시나요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "simulationDuration",
+        "시뮬레이션 기간"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "waste-collection-sim",
+      "text": "차량 가동률을 정확히 측정하기 위해 1시간 단위로 시뮬레이션을 진행하겠습니다. 이에 동의하시나요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "timeResolution",
+        "시간 해상도"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "waste-collection-sim",
+      "text": "차량 가동률을 확인하기 위해 어떤 항목을 포함시킬까요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "requiredOutputs",
+        "필요한 출력"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "waste-collection-sim",
+      "text": "실행 중에 발생한 오류를 확인해보겠습니다. 오류 메시지를 확인하고 해결책을 찾겠습니다. 문제가 해결되지 않는다면 다시 시도해보겠습니다. 이 절차에 동의하시나요?",
+      "targetCandidateId": "waste-collection-sim",
+      "aspects": [
+       [
+        "errorHandling",
+        "오류 처리"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [
+     {
+      "id": "1",
+      "serverId": "0001",
+      "domain": "wasteCollection",
+      "args": {
+       "truckType": "LARGE_5TON",
+       "truckCount": 4,
+       "collectionTimeMinutes": 180,
+       "trafficMode": "IGNORE",
+       "seeds": 30,
+       "complaintThreshold": 0.8,
+       "simulationDuration": 24,
+       "timeResolution": 1,
+       "requiredOutputs": [
+        "vehicleOperationalRate"
+       ]
+      },
+      "pi": 0.3333333333333333
+     },
+     {
+      "id": "2",
+      "serverId": "0002",
+      "domain": "wasteCollection",
+      "args": {
+       "truckType": "MEDIUM_2T5TON",
+       "truckCount": 3,
+       "collectionTimeMinutes": 180,
+       "trafficMode": "IGNORE",
+       "seeds": 30,
+       "complaintThreshold": 0.8,
+       "simulationDuration": 24,
+       "timeResolution": 1,
+       "requiredOutputs": [
+        "vehicleOperationalRate"
+       ]
+      },
+      "pi": 0.3333333333333333
+     },
+     {
+      "id": "3",
+      "serverId": "0003",
+      "domain": "wasteCollection",
+      "args": {
+       "truckType": "SMALL_1TON",
+       "truckCount": 5,
+       "collectionTimeMinutes": 180,
+       "trafficMode": "IGNORE",
+       "seeds": 30,
+       "complaintThreshold": 0.8,
+       "simulationDuration": 24,
+       "timeResolution": 1,
+       "requiredOutputs": [
+        "vehicleOperationalRate"
+       ]
+      },
+      "pi": 0.3333333333333333
+     }
+    ],
+    "piMax": 0.3333333333333333,
+    "action": "CALL",
+    "reason": "stop",
+    "gateValue": 0.3333333333333333,
+    "threshold": 0.03333333333333333,
+    "questions": [
+     {
+      "id": "1",
+      "text": "쓰레기 수거를 위한 지역은 어디인가요?",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "regionId",
+        "지역"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "2",
+      "text": "쓰레기 수거 차량의 크기는 무엇을 선택할까요? (5톤 / 2.5톤 / 1톤)",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "truckType",
+        "차량 크기"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "3",
+      "text": "쓰레기 수거 차량의 대수는 몇 대인가요? (1 이상)",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "truckCount",
+        "차량 대수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "4",
+      "text": "하루 중 몇 시에 쓰레기 수거를 시작할까요?",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "collectionTimeMinutes",
+        "수거 시각"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "5",
+      "text": "교통량을 반영할까요?",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "trafficMode",
+        "교통 반영 여부"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "6",
+      "text": "몇 번의 시뮬레이션을 반복할까요? (1~100회)",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "seeds",
+        "반복 횟수"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "7",
+      "text": "배출할 때 수거장 적재율이 얼마 이상이면 민원으로 볼까요? (0~1 비율, 기본 0.8 = 80%)",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "complaintThreshold",
+        "민원 임계(적재율)"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "8",
+      "text": "차량 가동률을 확인하기 위한 시뮬레이션 시간은 24시간이고, 1시간 단위로 분석합니다.",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "simulationDuration",
+        "시뮬레이션 시간"
+       ],
+       [
+        "timeResolution",
+        "시간 해상도"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     },
+     {
+      "id": "9",
+      "text": "차량 가동률을 확인하기 위해 필요한 결과만을 보여줍니다.",
+      "targetCandidateId": "1",
+      "aspects": [
+       [
+        "requiredOutputs",
+        "필요한 결과"
+       ]
+      ],
+      "evpi": 0.0,
+      "cost": 0.0,
+      "score": 0.0,
+      "responseMass": 1.0
+     }
+    ]
+   },
+   {
+    "candidates": [],
+    "piMax": 0,
+    "action": "ERROR",
+    "reason": "살아 있는 후보 없음"
+   }
+  ],
+  "dropped": [],
+  "end": "ERROR"
+ },
+ "provenance": {
+  "caseHash": "f5a7b0fb19402f8116433f312a20d7e2c349f48e3f5f029ec5fe601b73db5542",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

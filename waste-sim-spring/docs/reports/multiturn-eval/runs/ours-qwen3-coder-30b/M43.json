@@ -1,0 +1,309 @@
+{
+ "caseId": "M43",
+ "agent": "ours",
+ "model": "qwen3-coder:30b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "민원 한 건 처리에 걸리는 시간에 대한 조정이 필요합니다. 현재 설정된 값은 \"민원 한 건 처리에 걸리는 시간\"입니다. 이 값을 그대로 사용하시겠습니까?",
+    "serverAspects": [
+     "adjust:constraints.민원 한 건 처리에 걸리는 시간"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "대기 시간"
+         ],
+         "constraints": [
+          {
+           "name": "민원 한 건 처리에 걸리는 시간",
+           "value": 0,
+           "unit": "분"
+          }
+         ],
+         "evidence": {
+          "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고",
+          "requiredOutputs": "대기 시간을 보여줘"
+         }
+        }
+       },
+       [
+        "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.민원 한 건 처리에 걸리는 시간",
+         "current": "\"민원 한 건 처리에 걸리는 시간\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "상관없어, 기본값으로",
+   "answered": [
+    "adjust:simulationDuration"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "requiredOutputs": [
+          "대기 시간을 보여줘"
+         ],
+         "constraints": [
+          {
+           "name": "민원 한 건 처리에 걸리는 시간",
+           "value": 0,
+           "unit": "분"
+          }
+         ],
+         "evidence": {
+          "requiredOutputs": "대기 시간을 보여줘",
+          "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고"
+         }
+        }
+       },
+       [
+        "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "BLOCKED",
+       "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [대기 시간을 보여줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+       "serverIds": [],
+       "adjustments": []
+      }
+     },
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "civil-service-counter",
+        "requirements": {
+         "constraints": [
+          {
+           "name": "민원 한 건 처리에 걸리는 시간",
+           "value": 0,
+           "unit": "분"
+          }
+         ],
+         "evidence": {
+          "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고"
+         }
+        }
+       },
+       [
+        "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘",
+        "상관없어, 기본값으로"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "pohang-counter-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "constraints.민원 한 건 처리에 걸리는 시간",
+         "current": "\"민원 한 건 처리에 걸리는 시간\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "pohang-counter-sim"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "민원 한 건 처리에 걸리는 시간에 대한 조정이 필요합니다. 현재 설정된 값은 \"민원 한 건 처리에 걸리는 시간\"입니다. 이 값을 그대로 사용하시겠습니까?",
+   "serverAspects": [
+    "adjust:constraints.민원 한 건 처리에 걸리는 시간"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "대기 시간"
+        ],
+        "constraints": [
+         {
+          "name": "민원 한 건 처리에 걸리는 시간",
+          "value": 0,
+          "unit": "분"
+         }
+        ],
+        "evidence": {
+         "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고",
+         "requiredOutputs": "대기 시간을 보여줘"
+        }
+       }
+      },
+      [
+       "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.민원 한 건 처리에 걸리는 시간",
+        "current": "\"민원 한 건 처리에 걸리는 시간\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "requiredOutputs": [
+         "대기 시간을 보여줘"
+        ],
+        "constraints": [
+         {
+          "name": "민원 한 건 처리에 걸리는 시간",
+          "value": 0,
+          "unit": "분"
+         }
+        ],
+        "evidence": {
+         "requiredOutputs": "대기 시간을 보여줘",
+         "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고"
+        }
+       }
+      },
+      [
+       "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "BLOCKED",
+      "message": "검증 실패: [{\"code\":\"EXECUTION_ERROR\",\"field\":\"evidence\",\"message\":\"근거 검사(GUARD): requiredOutputs [대기 시간을 보여줘] 은(는) 측정값(수 · 양 · 율 · 시간 등)도 시뮬레이터 지표 이름도 아닙니다 — 무엇을 시뮬레이션할지는 결과 지표가 아니므로 requiredOutputs 에서 빼십시오. 사용자가 보고 싶다고 말한 결과가 있으면 그 말을 그대로 넣으십시오\"}]",
+      "serverIds": [],
+      "adjustments": []
+     }
+    },
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "civil-service-counter",
+       "requirements": {
+        "constraints": [
+         {
+          "name": "민원 한 건 처리에 걸리는 시간",
+          "value": 0,
+          "unit": "분"
+         }
+        ],
+        "evidence": {
+         "constraints.민원 한 건 처리에 걸리는 시간": "민원 한 건 처리에 0분 걸린다고 하고"
+        }
+       }
+      },
+      [
+       "민원 한 건 처리에 0분 걸린다고 하고 대기 시간을 보여줘",
+       "상관없어, 기본값으로"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "pohang-counter-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "constraints.민원 한 건 처리에 걸리는 시간",
+        "current": "\"민원 한 건 처리에 걸리는 시간\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "pohang-counter-sim"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "6f3a39f9f7864c647e9fff53ba6ab8a29722e71b729c76018586bff0c4c9f154",
+  "harnessHash": "d62ecacd1b3d8c456cf422fe1a755759af83f700d8bd941dd937606aff707fb7",
+  "agentModel": "qwen3-coder:30b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

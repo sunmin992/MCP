@@ -137,7 +137,10 @@ public final class RequirementContract {
             default -> throw new IllegalArgumentException("Unsupported time unit");
         };
         double n = q.get("value").asDouble() * factor;
-        if (!Double.isFinite(n) || n <= 0) throw new IllegalArgumentException("Time must be finite and positive");
+        // LLM 에게 가는 거절 사유다. 고치라고만 하면 사용자가 말한 값을 지워 통과한다(2026-11-06, "0일 동안").
+        if (!Double.isFinite(n) || n <= 0)
+            throw new IllegalArgumentException("기간 · 간격은 0보다 커야 합니다(받은 값: " + q.get("value").asText() + " " + q.path("unit").asText()
+                    + ") — 사용자가 말한 값이면 지우지 말고, 사용자에게 0보다 큰 값으로 바꿀지 물으십시오");
         return n;
     }
     private static List<String> strings(JsonNode a) {

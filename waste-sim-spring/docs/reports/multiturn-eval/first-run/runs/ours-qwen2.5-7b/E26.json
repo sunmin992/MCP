@@ -1,0 +1,306 @@
+{
+ "caseId": "E26",
+ "agent": "ours",
+ "model": "qwen2.5:7b",
+ "turns": [
+  {
+   "role": "user",
+   "text": "쓰레기 수거에서 탄소 배출량을 알고 싶어"
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ASK",
+    "question": "탄소 배출량은 얼마인가요? (기본값: 0)",
+    "serverAspects": [
+     "requiredOutputs"
+    ],
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "탄소 배출량"
+         ],
+         "evidence": {
+          "requiredOutputs": "탄소 배출량을 알고 싶어"
+         }
+        }
+       },
+       [
+        "쓰레기 수거에서 탄소 배출량을 알고 싶어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.탄소 배출량",
+         "current": "\"탄소 배출량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.탄소 배출량",
+         "current": "\"탄소 배출량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "탄소 배출량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "waste-collection-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "role": "user",
+   "text": "아까 말한 대로예요: 쓰레기 수거에서 탄소 배출량을 알고 싶어",
+   "answered": [
+    "simulationDuration",
+    "requiredOutputs"
+   ],
+   "understood": true
+  },
+  {
+   "role": "agent",
+   "action": {
+    "kind": "ADJUST",
+    "calls": [
+     {
+      "tool": "find_simulators",
+      "args": [
+       {
+        "domain": "waste-collection",
+        "requirements": {
+         "requiredOutputs": [
+          "탄소 배출량"
+         ],
+         "evidence": {
+          "requiredOutputs": "쓰레기 수거에서 탄소 배출량을 알고 싶어"
+         }
+        }
+       },
+       [
+        "쓰레기 수거에서 탄소 배출량을 알고 싶어",
+        "아까 말한 대로예요: 쓰레기 수거에서 탄소 배출량을 알고 싶어"
+       ]
+      ],
+      "observation": {
+       "kind": "ADJUST",
+       "serverIds": [
+        "bukgu-district-waste-sim",
+        "district-waste-sim",
+        "waste-collection-sim"
+       ],
+       "adjustments": [
+        {
+         "axis": "requiredOutputs.탄소 배출량",
+         "current": "\"탄소 배출량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "bukgu-district-waste-sim"
+        },
+        {
+         "axis": "requiredOutputs.탄소 배출량",
+         "current": "\"탄소 배출량\"",
+         "classification": "AMBIGUOUS",
+         "suggestion": "ASK_USER_OR_PROVIDER",
+         "reason": "TERM_UNMATCHED",
+         "changesPurpose": false,
+         "serverId": "waste-collection-sim"
+        }
+       ],
+       "interpretationCheck": {
+        "field": "requiredOutputs",
+        "doubtful": [
+         "탄소 배출량"
+        ],
+        "unsaid": [],
+        "unblocks": [
+         "bukgu-district-waste-sim",
+         "waste-collection-sim"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "actions": [
+  {
+   "kind": "ASK",
+   "question": "탄소 배출량은 얼마인가요? (기본값: 0)",
+   "serverAspects": [
+    "requiredOutputs"
+   ],
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "탄소 배출량"
+        ],
+        "evidence": {
+         "requiredOutputs": "탄소 배출량을 알고 싶어"
+        }
+       }
+      },
+      [
+       "쓰레기 수거에서 탄소 배출량을 알고 싶어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.탄소 배출량",
+        "current": "\"탄소 배출량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.탄소 배출량",
+        "current": "\"탄소 배출량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "탄소 배출량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "kind": "ADJUST",
+   "calls": [
+    {
+     "tool": "find_simulators",
+     "args": [
+      {
+       "domain": "waste-collection",
+       "requirements": {
+        "requiredOutputs": [
+         "탄소 배출량"
+        ],
+        "evidence": {
+         "requiredOutputs": "쓰레기 수거에서 탄소 배출량을 알고 싶어"
+        }
+       }
+      },
+      [
+       "쓰레기 수거에서 탄소 배출량을 알고 싶어",
+       "아까 말한 대로예요: 쓰레기 수거에서 탄소 배출량을 알고 싶어"
+      ]
+     ],
+     "observation": {
+      "kind": "ADJUST",
+      "serverIds": [
+       "bukgu-district-waste-sim",
+       "district-waste-sim",
+       "waste-collection-sim"
+      ],
+      "adjustments": [
+       {
+        "axis": "requiredOutputs.탄소 배출량",
+        "current": "\"탄소 배출량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "bukgu-district-waste-sim"
+       },
+       {
+        "axis": "requiredOutputs.탄소 배출량",
+        "current": "\"탄소 배출량\"",
+        "classification": "AMBIGUOUS",
+        "suggestion": "ASK_USER_OR_PROVIDER",
+        "reason": "TERM_UNMATCHED",
+        "changesPurpose": false,
+        "serverId": "waste-collection-sim"
+       }
+      ],
+      "interpretationCheck": {
+       "field": "requiredOutputs",
+       "doubtful": [
+        "탄소 배출량"
+       ],
+       "unsaid": [],
+       "unblocks": [
+        "bukgu-district-waste-sim",
+        "waste-collection-sim"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "end": {
+  "kind": "ADJUST",
+  "approvedAtFirstReview": false,
+  "rejections": 0,
+  "executed": false
+ },
+ "errors": [],
+ "provenance": {
+  "caseHash": "d4a706d997086e889304e3dd098e3f99fe4846627085410bb8730aa9abaa1875",
+  "harnessHash": "b79934e323005acce0c2e953a911b9c675c03091d91a3713e0f2302d413a3233",
+  "agentModel": "qwen2.5:7b",
+  "userModel": "gemma2:9b",
+  "judgeModel": "exaone3.5:7.8b",
+  "agentTemperature": 0.5,
+  "userTemperature": 0
+ }
+}

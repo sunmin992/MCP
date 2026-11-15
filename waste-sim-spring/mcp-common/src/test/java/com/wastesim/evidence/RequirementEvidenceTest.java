@@ -87,6 +87,22 @@ class RequirementEvidenceTest {
             {"timeResolution":{"value":15,"unit":"minute"},"evidence":{"timeResolution":"배차 간격 15분으로"}}"""), List.of(bus)).blocks().isEmpty());
     }
 
+    @Test void spokenNumbersMustNotBeDroppedFromTheRequirements() throws Exception {
+        // 30b 가 "0일 동안" 이 거절되자 기간을 지우고 통과했다
+        var dropped = RequirementEvidence.check(j("{}"), List.of("쓰레기 수거를 0일 동안 실행해줘"));
+        assertEquals(1, dropped.blocks().size(), dropped.blocks().toString());
+        assertTrue(dropped.blocks().get(0).contains("[0일 동안]"), dropped.blocks().toString());
+        assertFalse(RequirementEvidence.check(null, List.of("쓰레기 수거를 0일 동안 실행해줘")).blocks().isEmpty(), "요구를 통째로 빼도 막는다");
+        // 지운 항목의 근거 구절이 남아 있어도 쓰인 것으로 보지 않는다
+        assertFalse(RequirementEvidence.check(j("""
+            {"evidence":{"simulationDuration":"0일 동안"}}"""), List.of("쓰레기 수거를 0일 동안 실행해줘")).blocks().isEmpty());
+        // 요구 밖 칸(규모 · 거주민)에 옮긴 수와 한국어 수 표현은 쓰인 것으로 본다
+        var stated = RequirementEvidence.check(j("""
+            {"simulationDuration":{"value":2,"unit":"day"},"evidence":{"simulationDuration":"이틀 동안"}}"""),
+                List.of("1인 가구가 많은 한 블록에서 이틀 동안 돌려줘"), List.of("1인 가구"));
+        assertTrue(stated.blocks().isEmpty(), stated.blocks().toString());
+    }
+
     @Test void numericConstraintsAcceptKnownUnitConversions() throws Exception {
         var r = RequirementEvidence.check(j("""
             {"constraints":{"threshold":0.7,"headwayMinutes":90},"evidence":{"threshold":"70% 넘으면","headwayMinutes":"1시간 30분마다"}}"""),

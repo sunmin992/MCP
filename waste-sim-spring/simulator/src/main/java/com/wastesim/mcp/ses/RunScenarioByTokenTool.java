@@ -58,7 +58,7 @@ public class RunScenarioByTokenTool implements McpToolProvider {
         return "확인 토큰이 맞는 시나리오를 실행한다. 토큰이 없거나 발급 이후 설정이 바뀌었으면 "
                 + "실행하지 않는다. 실행 설정마다 반복 횟수(seeds)만큼 돌려 평균을 낸다 — 민원 수(평균·표준편차·"
                 + "직업별), 수거장 최대 적재량과 적재율, 잔여량, 차량 가동률, 운행 소요 시간. "
-                + "결과는 설정 간 비교이며 운영 예측이 아니다.";
+                + "interpretation의 답·반복 변동·가정을 함께 사용자에게 설명한다. 단일 조건은 탐색 결과이며 운영 예측이 아니다.";
     }
 
     @Override
@@ -144,6 +144,7 @@ public class RunScenarioByTokenTool implements McpToolProvider {
                 // 사용자가 확인한 것과 다른 실험의 값이다.
                 SimulationResult r = simulations.runExperiment(cfg);
                 var node = runs.addObject();
+                node.set("conditions", mapper.valueToTree(cfg));
                 node.put("collectionTimeMinutes", cfg.getCollectionTimeMinutes());
                 // 하루 여러 번 수거면 엔진은 이 목록으로 돈다. 빠뜨리면 행마다 기본 시각(720)만
                 // 보여 어느 조건의 결과인지 알 수 없다.
@@ -207,13 +208,15 @@ public class RunScenarioByTokenTool implements McpToolProvider {
             root.put("state", store.entry(scenarioId)
                     .map(ScenarioStore.Entry::state).orElse("EXECUTED"));
             root.put("notForOperationalUse", true);
-            root.put("limitation", "이 결과는 설정 간 비교이며 운영 예측이 아니다.");
+            root.put("limitation", "이 결과는 가정한 설정의 탐색·비교 결과이며 운영 예측이 아니다.");
             root.set("runs", runs);
+            root.set("interpretation", ResultInterpretation.summarize(mapper, runs, store.validation(scenarioId)));
             root.set("validation", store.validation(scenarioId));
             root.set("region", store.validation(scenarioId).path("region"));
             root.set("scenarioMode", store.validation(scenarioId).path("scenarioMode"));
             root.set("dataNotice", store.validation(scenarioId).path("dataNotice"));
             root.put("purposeResultCheck", requestedPurpose.isObject() ? "VERIFIED" : "NOT_SPECIFIED");
+            root.put("purposeResultCheckMeaning", "요청한 결과 지표의 존재 검사이며 사용자 목적 달성 판정이 아닙니다.");
             return ToolResult.ok(mapper.writeValueAsString(root));
         } catch (Exception e) {
             return ToolFailure.of("scenario", "실행에 실패했습니다: " + e.getMessage());
