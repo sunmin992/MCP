@@ -149,7 +149,7 @@ class BrokerVerdictTest {
 
         JsonNode adj = 조정(제안(out, "waste-collection-sim"), "spatialScale");
         assertEquals("장량동 전체", adj.path("current").asText());
-        assertTrue(adj.path("suggestion").asText().contains("원룸촌 한 블록"),
+        assertTrue(adj.path("suggestion").asText().contains("주거 블록 하나"),
                 "무엇으로 줄이면 되는지 말하지 않으면 사용자가 다시 물을 수 없다: " + adj);
         assertFalse(adj.path("reason").asText().isBlank(), "왜 안 되는지가 카드에 적혀 있다");
     }
