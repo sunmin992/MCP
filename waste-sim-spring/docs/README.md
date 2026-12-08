@@ -13,6 +13,7 @@
 - [환경 설정](guides/ENV_SETUP.md)
 - [MCP 모델 연결](guides/MCP_MODEL_INTEGRATION.md)
 - [교통 CSV 연결](guides/CONNECT_TRAFFIC_CSV.md)
+- [장량동 데이터와 시스템 데이터 출처 목록](reference/장량동-데이터-출처-목록.md): 지역 실측 · 행정 자료 · 모델 가정 구분
 
 ## 연구 결과와 남은 검증
 
