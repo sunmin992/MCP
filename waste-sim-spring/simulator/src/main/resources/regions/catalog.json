@@ -9,10 +9,19 @@
   },
   "regions": [
     {
-      "id": "jangnyang", "version": "1.0.0", "label": "장량동 블록 모델",
-      "source": "장량동 검증용 지역 데이터(교통 · 수거 지점 · 일정) 및 기본값", "synthetic": false,
+      "id": "jangnyang", "version": "1.1.0", "label": "장량동 등록 지역 — 실제 교통 · 배출 일정 + 공통 가정 블록",
+      "source": "장량동 교통(SK TMAP 조회 · OSRM 산출), 포항시 북구 생활쓰레기 배출 일정(행정안전부 표준데이터). 블록 규모 · 1인 배출량 · 통 용량은 공통 모델 가정값이며 장량동 실측이 아니다",
+      "synthetic": false, "basis": "REGIONAL_TRAFFIC_AND_SCHEDULE",
       "defaults": {}, "supportedTravelModes": ["LEGACY_CONSTANT", "ZONE_PROXY_HYBRID", "OSRM_HYBRID"],
-      "allowProviderTraffic": true
+      "allowProviderTraffic": true,
+      "provenance": {
+        "traffic": {"grade": "OBSERVED", "basis": "SK TMAP 예측 API 288회 조회(traffic/jangryang-weekday.json). 구역 간 주행시간은 OSRM 산출"},
+        "dischargeSchedule": {"grade": "ADMINISTRATIVE", "basis": "포항시 북구 전역 표준데이터(schedule/pohang-bukgu-collection-schedule.json). 장량동 단위 아님, 수거 요일은 해석"},
+        "collectionSites": {"grade": "MISSING", "basis": "수거 지점 좌표 0곳(collection/jangnyang-collection-sites.json)"},
+        "blockSize": {"grade": "ASSUMED", "basis": "defaults 가 비어 있어 공통 모델 기본값(4동 × 25명)을 쓴다"},
+        "wastePerPerson": {"grade": "ASSUMED", "basis": "원 논문 가정값 0.9kg/인·일"},
+        "capacity": {"grade": "ASSUMED", "basis": "모델 기본값 30kg, 임계 0.8"}
+      }
     },
     {
       "id": "synthetic-block", "version": "1.0.0", "label": "다른 지역 구성 검증용 합성 블록",
